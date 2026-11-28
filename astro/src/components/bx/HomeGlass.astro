@@ -8,7 +8,7 @@ import type { ProjectItem } from '~/types/project'
 import type { StatusItem } from '~/data/home'
 import BxContact from '~/components/bx/BxContact.vue'
 import { pad, shortLabel, sized, srcset } from '~/lib/bx'
-import { penArrow, penCircle } from '~/lib/proof'
+import { penCircle } from '~/lib/proof'
 
 interface Props {
   projects: ProjectItem[]
@@ -52,7 +52,6 @@ const external = (href: string) => /^https?:/i.test(href)
           <span class="intro__hi">Howdy!</span>
           <span class="intro__name">I'm Bryan.</span>
         </h1>
-        <p class="bx-spec intro__spec" aria-hidden="true">INTER TIGHT BOLD · <span data-bx-size>187</span> PX</p>
         <p class="intro__tag">
           {tagline.map((seg) => (seg.em ? <em>{seg.text}</em> : seg.text))}
         </p>
@@ -65,10 +64,6 @@ const external = (href: string) => /^https?:/i.test(href)
       </div>
 
       <div class="intro__card-wrap">
-        <p class="bx-pen intro__pen" aria-hidden="true">placed one pixel at a time</p>
-        <svg class="bx-proof bx-proof--draw intro__leader" aria-hidden="true" viewBox="0 0 140 100">
-          <path d={penArrow(120, 8, 30, 92, -0.3)} pathLength="1"></path>
-        </svg>
         <div class="intro__card bx-crop">
           <span class="bx-crop__m bx-crop__m--tl"></span>
           <span class="bx-crop__m bx-crop__m--tr"></span>
@@ -169,12 +164,6 @@ const external = (href: string) => /^https?:/i.test(href)
       <div id="index" class="index">
         <div class="index__head">
           <p class="bx-label index__label"><span class="bx-q">Index</span></p>
-          <span class="index__mark" aria-hidden="true">
-            <svg class="bx-proof index__arrow" viewBox="0 0 70 46">
-              <path d={penArrow(64, 6, 10, 42, -0.3)} pathLength="1"></path>
-            </svg>
-            <span class="bx-pen index__pen">in the order I'd present them</span>
-          </span>
         </div>
         <ol class="index__list">
           {
@@ -250,9 +239,7 @@ const external = (href: string) => /^https?:/i.test(href)
 
 <script>
   import { initReveal } from '~/scripts/bxReveal'
-  import { initSpecSizes } from '~/scripts/bxCaseStudy'
   initReveal()
-  initSpecSizes()
 </script>
 
 <style>
@@ -300,9 +287,6 @@ const external = (href: string) => /^https?:/i.test(href)
     white-space: nowrap;
   }
 
-  .intro__spec {
-    margin-top: 18px;
-  }
 
   .intro__tag {
     margin: 36px 0 0;
@@ -330,12 +314,6 @@ const external = (href: string) => /^https?:/i.test(href)
     padding-top: 150px;
   }
 
-  .intro__pen {
-    position: absolute;
-    top: 44px;
-    right: 0;
-    white-space: nowrap;
-  }
 
   .intro__circled {
     position: relative;
@@ -352,13 +330,6 @@ const external = (href: string) => /^https?:/i.test(href)
     stroke-width: 1.6;
   }
 
-  .intro__leader {
-    position: absolute;
-    top: 70px;
-    right: 210px;
-    width: 140px;
-    height: 100px;
-  }
 
   .intro__card {
     display: flex;
@@ -466,24 +437,8 @@ const external = (href: string) => /^https?:/i.test(href)
     margin-bottom: 0;
   }
 
-  .index__mark {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-  }
 
-  .index__pen {
-    display: block;
-    white-space: nowrap;
-  }
 
-  .index__arrow {
-    position: relative;
-    flex: none;
-    width: 70px;
-    height: 46px;
-    margin: 14px 0 -34px;
-  }
 
   /* ---------- work ---------- */
 
@@ -752,11 +707,6 @@ const external = (href: string) => /^https?:/i.test(href)
       padding-top: 0;
     }
 
-    .intro__pen,
-    .intro__leader,
-    .index__mark {
-      display: none;
-    }
 
     .intro__scroll {
       display: none;

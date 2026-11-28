@@ -3,24 +3,12 @@
  * The page as a print sheet. A fixed layer behind every page that carries the
  * Redline motif into the background: paper grain, dotted gutter rules, crop
  * marks at the sheet corners, a ruler that reads the scroll position in
- * pixels, a sheet stamp naming the page, and a color bar of the palette.
+ * pixels, and a color bar of the palette.
  * Decorative only (aria-hidden), never takes clicks.
  */
 interface Props {
   currentPath: string
 }
-const path = (Astro.props.currentPath.replace(/\/+$/, '') || '/').toLowerCase()
-
-const sheet = path === '/'
-  ? { n: '01', name: 'Index' }
-  : path.startsWith('/projects') || path.startsWith('/password')
-    ? { n: '02', name: 'Work' }
-    : path.startsWith('/about')
-      ? { n: '03', name: 'About' }
-      : path.startsWith('/privacy')
-        ? { n: '04', name: 'Privacy' }
-        : { n: '00', name: 'Lost' }
-
 const swatches = ['#101a2c', '#2a55c9', '#cfe0ff', '#c8f0e8', '#b0e6ff', '#e2dcff', '#fef0c8']
 ---
 
@@ -41,7 +29,6 @@ const swatches = ['#101a2c', '#2a55c9', '#cfe0ff', '#c8f0e8', '#b0e6ff', '#e2dcf
     <span class="sheet__bar">
       {swatches.map((c) => <span class="sheet__sw" data-sw={c}></span>)}
     </span>
-    <span class="sheet__label">BXM · SHEET {sheet.n} · <span class="sheet__q">"{sheet.name.toUpperCase()}"</span></span>
   </span>
 </div>
 
@@ -157,18 +144,7 @@ const swatches = ['#101a2c', '#2a55c9', '#cfe0ff', '#c8f0e8', '#b0e6ff', '#e2dcf
     writing-mode: vertical-rl;
   }
 
-  .sheet__label {
-    font-family: var(--bx-mono);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    white-space: nowrap;
-  }
 
-  .sheet__q {
-    font-family: var(--bx-sans);
-    font-weight: 800;
-    letter-spacing: 0.03em;
-  }
 
   .sheet__bar {
     display: flex;
