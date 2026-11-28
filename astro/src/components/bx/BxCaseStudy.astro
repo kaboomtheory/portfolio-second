@@ -7,6 +7,7 @@
  */
 import type { ProjectItem, ProjectStorySection } from '~/types/project'
 import { pad, sanityDims, shortLabel, sized, srcset } from '~/lib/bx'
+import { penArrow } from '~/lib/proof'
 import { sanitizeEmbedUrl } from '~/utils/embed'
 
 interface Props {
@@ -195,10 +196,12 @@ function isTall(src: string) {
                         </span>
                       )}
                       {f.caption && (
-                        <p class="bx-note story__note">
-                          <span class="bx-note__n">NOTE {pad(i + 1)}</span>
-                          {f.caption}
-                        </p>
+                        <div class="story__proof">
+                          <svg class="bx-proof story__arrow" viewBox="0 0 90 70">
+                            <path d={penArrow(80, 62, 8, 10, i % 2 ? 0.3 : -0.3)} pathLength="1" />
+                          </svg>
+                          <p class="bx-pen story__pen">{f.caption}</p>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -651,10 +654,38 @@ function isTall(src: string) {
     white-space: nowrap;
   }
 
-  .story__note {
+  /* Proof mark: the caption as a pen line, with an arrow back into the plate. */
+  .story__proof {
     position: absolute;
-    right: -150px;
-    bottom: 12%;
+    left: calc(100% - 40px);
+    bottom: 10%;
+    width: 190px;
+  }
+
+  .story__arrow {
+    position: relative;
+    display: block;
+    width: 90px;
+    height: 70px;
+  }
+
+  .story__pen {
+    margin: 6px 0 0 34px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .story__arrow path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.35s;
+    }
+
+    [data-step='0'] .story__fig.s0 .story__arrow path,
+    [data-step='1'] .story__fig.s1 .story__arrow path,
+    [data-step='2'] .story__fig.s2 .story__arrow path,
+    [data-step='3'] .story__fig.s3 .story__arrow path {
+      stroke-dashoffset: 0;
+    }
   }
 
   .story__words {
@@ -1117,7 +1148,7 @@ function isTall(src: string) {
 
   @media (max-width: 1100px) {
     .story__rail,
-    .story__note {
+    .story__proof {
       display: none;
     }
 

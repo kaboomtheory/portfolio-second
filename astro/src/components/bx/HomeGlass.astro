@@ -8,6 +8,7 @@ import type { ProjectItem } from '~/types/project'
 import type { StatusItem } from '~/data/home'
 import BxContact from '~/components/bx/BxContact.vue'
 import { pad, shortLabel, sized, srcset } from '~/lib/bx'
+import { penArrow, penCircle } from '~/lib/proof'
 
 interface Props {
   projects: ProjectItem[]
@@ -64,21 +65,24 @@ const external = (href: string) => /^https?:/i.test(href)
       </div>
 
       <div class="intro__card-wrap">
-        <p class="bx-note intro__note" aria-hidden="true">
-          <span class="bx-note__n">NOTE 01</span>Self-portrait, placed one pixel at a time.
-        </p>
-        <svg class="intro__leader" aria-hidden="true" viewBox="0 0 200 120" preserveAspectRatio="none">
-          <path d="M 150 10 C 120 30, 80 60, 30 110" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+        <p class="bx-pen intro__pen" aria-hidden="true">placed one pixel at a time</p>
+        <svg class="bx-proof bx-proof--draw intro__leader" aria-hidden="true" viewBox="0 0 140 100">
+          <path d={penArrow(120, 8, 30, 92, -0.3)} pathLength="1"></path>
         </svg>
         <div class="intro__card bx-crop">
           <span class="bx-crop__m bx-crop__m--tl"></span>
           <span class="bx-crop__m bx-crop__m--tr"></span>
           <span class="bx-crop__m bx-crop__m--bl"></span>
           <span class="bx-crop__m bx-crop__m--br"></span>
-                    <picture>
+                    <span class="intro__circled">
+          <svg class="bx-proof bx-proof--draw intro__circle" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d={penCircle(4.2)} pathLength="1"></path>
+          </svg>
+          <picture>
             <source srcset="/images/layer_animation.webp" type="image/webp" />
             <img src="/images/layer_animation.apng" width="356" height="456" alt="Pixel-art Bryan giving a thumbs up" decoding="async" />
           </picture>
+          </span>
           <dl>
             <div>
               <dt class="bx-label">Role</dt>
@@ -165,9 +169,12 @@ const external = (href: string) => /^https?:/i.test(href)
       <div id="index" class="index">
         <div class="index__head">
           <p class="bx-label index__label"><span class="bx-q">Index</span></p>
-          <p class="bx-note index__note" aria-hidden="true">
-            <span class="bx-note__n">NOTE 02</span>Every project, in the order I'd present them.
-          </p>
+          <span class="index__mark" aria-hidden="true">
+            <svg class="bx-proof index__arrow" viewBox="0 0 70 46">
+              <path d={penArrow(64, 6, 10, 42, -0.3)} pathLength="1"></path>
+            </svg>
+            <span class="bx-pen index__pen">in the order I'd present them</span>
+          </span>
         </div>
         <ol class="index__list">
           {
@@ -323,20 +330,34 @@ const external = (href: string) => /^https?:/i.test(href)
     padding-top: 150px;
   }
 
-  .intro__note {
+  .intro__pen {
     position: absolute;
-    top: 0;
+    top: 44px;
     right: 0;
+    white-space: nowrap;
+  }
+
+  .intro__circled {
+    position: relative;
+    flex: none;
+  }
+
+  .intro__circle {
+    inset: -14px -16px -10px -14px;
+    width: calc(100% + 30px);
+    height: calc(100% + 24px);
+  }
+
+  .intro__circle path {
+    stroke-width: 1.6;
   }
 
   .intro__leader {
     position: absolute;
-    top: 58px;
-    right: 120px;
+    top: 70px;
+    right: 210px;
     width: 140px;
     height: 100px;
-    color: var(--bx-signal);
-    overflow: visible;
   }
 
   .intro__card {
@@ -445,8 +466,23 @@ const external = (href: string) => /^https?:/i.test(href)
     margin-bottom: 0;
   }
 
-  .index__note {
-    width: 220px;
+  .index__mark {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .index__pen {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .index__arrow {
+    position: relative;
+    flex: none;
+    width: 70px;
+    height: 46px;
+    margin: 14px 0 -34px;
   }
 
   /* ---------- work ---------- */
@@ -716,9 +752,9 @@ const external = (href: string) => /^https?:/i.test(href)
       padding-top: 0;
     }
 
-    .intro__note,
+    .intro__pen,
     .intro__leader,
-    .index__note {
+    .index__mark {
       display: none;
     }
 

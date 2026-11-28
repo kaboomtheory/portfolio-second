@@ -5,7 +5,7 @@
  * Rules the redesign keeps to:
  * - Inter Tight for every word. Geist Mono only for numbers and measurements.
  * - Quoted labels are one or two words in 800 caps with straight quotes.
- * - Redline marks (crop marks, dimension lines, notes, hex chips) are cobalt.
+ * - Redline marks (crop marks, dimension lines, proof marks, hex chips) are cobalt.
  * - Every button is a pill. The work itself is never tinted.
  */
 
@@ -249,28 +249,52 @@ body {
 .bx-crop__m--bl { left: -14px; bottom: -14px; border-right-width: 1px; border-top-width: 1px; }
 .bx-crop__m--br { right: -14px; bottom: -14px; border-left-width: 1px; border-top-width: 1px; }
 
-/* Numbered note. */
-.bx-note {
-  margin: 0;
-  box-sizing: border-box;
-  width: 190px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--bx-bg);
-  border: 1px solid var(--bx-signal-line);
-  font-weight: 500;
-  font-size: 15px;
-  line-height: 1.3;
+/*
+ * Proof marks: loose pen circles and arrows drawn over the page, with a short
+ * pen line beside them, like corrections on a printer's proof. Paths come from
+ * lib/proof.ts. Give each path pathLength="1" so it can draw itself on.
+ */
+.bx-proof {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
   color: var(--bx-signal);
 }
 
-.bx-note__n {
-  display: block;
-  margin-bottom: 4px;
-  font-family: var(--bx-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  opacity: 0.8;
+.bx-proof path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bx-pen {
+  margin: 0;
+  font-family: var(--bx-sans);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--bx-signal);
+  rotate: -4deg;
+  transform-origin: left top;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bx-proof--draw path {
+    stroke-dasharray: 1;
+    animation: bx-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.4s both;
+  }
+}
+
+@keyframes bx-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* Dimension line: |-------- 2500 PX --------| */
