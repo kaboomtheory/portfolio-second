@@ -1,14 +1,13 @@
 ---
 /**
- * Home page, glass direction: intro with the self-portrait card, selected
- * work as glass-captioned cards, an index of every project, then contact and
+ * Home page, glass direction: intro with the glass self-portrait card, selected
+ * work as cards with captions under the images, an index of every project, then contact and
  * the "Currently" list. Server-rendered; only the contact form is an island.
  */
 import type { ProjectItem } from '~/types/project'
 import type { StatusItem } from '~/data/home'
 import BxContact from '~/components/bx/BxContact.vue'
 import { pad, shortLabel, sized, srcset } from '~/lib/bx'
-import { penCircle } from '~/lib/proof'
 
 interface Props {
   projects: ProjectItem[]
@@ -44,8 +43,7 @@ const external = (href: string) => /^https?:/i.test(href)
 
   <div class="bx-wrap">
     <!-- § 01 Intro -->
-    <section id="intro" class="intro bx-has-ghost" aria-labelledby="intro-heading">
-      <p class="bx-ghost intro__ghost" aria-hidden="true">Howdy</p>
+    <section id="intro" class="intro" aria-labelledby="intro-heading">
       <div class="intro__text">
         <p class="bx-sec">§ 01 · <span class="bx-q">Portfolio</span> {year}</p>
         <h1 id="intro-heading" class="intro__h">
@@ -64,19 +62,12 @@ const external = (href: string) => /^https?:/i.test(href)
       </div>
 
       <div class="intro__card-wrap">
-        <div class="intro__card bx-crop">
-          <span class="bx-crop__m bx-crop__m--tl"></span>
-          <span class="bx-crop__m bx-crop__m--tr"></span>
-          <span class="bx-crop__m bx-crop__m--bl"></span>
-          <span class="bx-crop__m bx-crop__m--br"></span>
-                    <span class="intro__circled">
-          <svg class="bx-proof bx-proof--draw intro__circle" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d={penCircle(4.2)} pathLength="1"></path>
-          </svg>
-          <picture>
-            <source srcset="/images/layer_animation.webp" type="image/webp" />
-            <img src="/images/layer_animation.apng" width="356" height="456" alt="Pixel-art Bryan giving a thumbs up" decoding="async" />
-          </picture>
+        <div class="intro__card bx-glass">
+          <span class="intro__avatar">
+            <picture>
+              <source srcset="/images/layer_animation.webp" type="image/webp" />
+              <img src="/images/layer_animation.apng" width="356" height="456" alt="Pixel-art Bryan giving a thumbs up" decoding="async" />
+            </picture>
           </span>
           <dl>
             <div>
@@ -99,8 +90,7 @@ const external = (href: string) => /^https?:/i.test(href)
     </section>
 
     <!-- § 02 Work -->
-    <section id="work" class="work bx-has-ghost" aria-labelledby="work-heading">
-      <p class="bx-ghost work__ghost" aria-hidden="true">Work</p>
+    <section id="work" class="work" aria-labelledby="work-heading">
       <div class="work__head">
         <div class="work__title">
           <span class="bx-sec">§ 02</span>
@@ -109,7 +99,6 @@ const external = (href: string) => /^https?:/i.test(href)
         <a href="#index" class="bx-pill bx-pill--line bx-pill--sm">All {visible.length} projects</a>
       </div>
 
-      <span class="bx-dim work__dim" data-bx-measure aria-hidden="true">1248 PX</span>
       <div class="work__grid">
         {
           featured.map((p, i) => {
@@ -118,16 +107,8 @@ const external = (href: string) => /^https?:/i.test(href)
             return (
               <a
                 href={`/projects/${p.slug}`}
-                class:list={['card bx-focus bx-reveal', { 'card--wide': wide, 'bx-crop': i === 0 }]}
+                class:list={['card bx-focus bx-reveal', { 'card--wide': wide }]}
               >
-                {i === 0 && (
-                  <>
-                    <span class="bx-crop__m bx-crop__m--tl" aria-hidden="true" />
-                    <span class="bx-crop__m bx-crop__m--tr" aria-hidden="true" />
-                    <span class="bx-crop__m bx-crop__m--bl" aria-hidden="true" />
-                    <span class="bx-crop__m bx-crop__m--br" aria-hidden="true" />
-                  </>
-                )}
                 <div class:list={['card__media', `card__media--${['peach', 'mint', 'sky'][i]}`]}>
                   {p.thumbnail && (
                     <img
@@ -139,7 +120,8 @@ const external = (href: string) => /^https?:/i.test(href)
                       decoding="async"
                     />
                   )}
-                  <div class="card__cap bx-glass">
+                </div>
+                <div class="card__cap">
                     <div class="card__cap-text">
                       <p class="bx-label">
                         {client}
@@ -153,7 +135,6 @@ const external = (href: string) => /^https?:/i.test(href)
                       <h3>{p.name}</h3>
                     </div>
                     <span class="card__go" aria-hidden="true">↗</span>
-                  </div>
                 </div>
               </a>
             )
@@ -184,15 +165,14 @@ const external = (href: string) => /^https?:/i.test(href)
     </section>
 
     <!-- § 03 Contact -->
-    <section id="contact" class="contact bx-has-ghost" aria-labelledby="contact-heading">
-      <p class="bx-ghost contact__ghost" aria-hidden="true">Hello</p>
+    <section id="contact" class="contact" aria-labelledby="contact-heading">
       <div class="contact__main">
         <BxContact client:visible linkedinHref={linkedinHref} />
       </div>
 
       {
         currently.length > 0 && (
-          <div class="contact__now">
+          <div class="contact__now bx-glass">
             <p class="bx-label">
               <span class="bx-q">Currently</span>
             </p>
@@ -315,19 +295,30 @@ const external = (href: string) => /^https?:/i.test(href)
   }
 
 
-  .intro__circled {
-    position: relative;
+  /* pastel light behind the card, so the glass has something to blur */
+  .intro__card-wrap::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 90px -60px -50px -40px;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side at 30% 55%, var(--bx-lemon), transparent),
+      radial-gradient(closest-side at 72% 45%, var(--bx-peach), transparent);
+    filter: blur(8px);
+  }
+
+  .intro__avatar {
     flex: none;
-  }
-
-  .intro__circle {
-    inset: -14px -16px -10px -14px;
-    width: calc(100% + 30px);
-    height: calc(100% + 24px);
-  }
-
-  .intro__circle path {
-    stroke-width: 1.6;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 104px;
+    height: 128px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, var(--bx-peach), var(--bx-blush));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    overflow: hidden;
   }
 
 
@@ -336,15 +327,15 @@ const external = (href: string) => /^https?:/i.test(href)
     gap: 18px;
     align-items: center;
     box-sizing: border-box;
-    padding: 22px;
-    border-radius: 6px;
-    border: 1.5px solid var(--bx-ink);
+    padding: 16px 22px 16px 16px;
+    border-radius: 28px;
+    box-shadow: inset 0 1px 0 var(--bx-glass-hi), 0 24px 48px -28px rgba(16, 26, 44, 0.45);
   }
 
   .intro__card img {
     display: block;
-    width: 92px;
-    height: 118px;
+    width: 88px;
+    height: 112px;
     object-fit: contain;
     image-rendering: pixelated;
   }
@@ -401,28 +392,8 @@ const external = (href: string) => /^https?:/i.test(href)
     bottom: 32px;
   }
 
-  .intro__ghost {
-    right: -0.06em;
-    top: 40px;
-  }
-
-  .work__ghost {
-    left: -0.08em;
-    bottom: 0.15em;
-  }
-
-  .contact__ghost {
-    left: -0.08em;
-    top: calc(100% + 24px);
-    font-size: clamp(96px, 15vw, 230px);
-  }
-
   .contact {
     margin-bottom: clamp(120px, 14vw, 220px);
-  }
-
-  .work__dim {
-    margin-bottom: -8px;
   }
 
   .index__head {
@@ -510,22 +481,11 @@ const external = (href: string) => /^https?:/i.test(href)
   }
 
   .card__cap {
-    position: absolute;
-    left: 18px;
-    right: 18px;
-    bottom: 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 18px 22px;
-    border-radius: 20px;
-  }
-
-  .card--wide .card__cap {
-    right: auto;
-    width: min(520px, calc(100% - 36px));
-    box-sizing: border-box;
+    padding: 18px 6px 0;
   }
 
   .card__cap-text {
@@ -643,8 +603,34 @@ const external = (href: string) => /^https?:/i.test(href)
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding-top: 34px;
+    align-self: start;
+    margin-top: 34px;
+    padding: 22px 24px 10px;
+    border-radius: 28px;
+    box-shadow: inset 0 1px 0 var(--bx-glass-hi), 0 24px 48px -28px rgba(16, 26, 44, 0.45);
     min-width: 0;
+  }
+
+  .contact__now {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .contact__now::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -40px -50px -50px -40px;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side at 35% 40%, var(--bx-mint), transparent),
+      radial-gradient(closest-side at 70% 70%, var(--bx-lemon), transparent);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+
+  .contact__now li:first-child .now__row {
+    border-top: 0;
   }
 
   .contact__now ul {
@@ -718,7 +704,7 @@ const external = (href: string) => /^https?:/i.test(href)
     }
 
     .contact__now {
-      padding-top: 0;
+      margin-top: 8px;
     }
   }
 
