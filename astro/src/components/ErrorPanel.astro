@@ -13,7 +13,8 @@ const { code, heading, detail, retryHref } = Astro.props
 ---
 
 <div class="bx-page err">
-  <div class="bx-wrap err__inner">
+  <div class="bx-wrap err__inner bx-has-ghost">
+    <p class="bx-ghost err__ghost" aria-hidden="true">{code}</p>
     <p class="bx-sec">§ {code} · <span class="bx-q">{code === 404 ? 'Lost' : 'Error'}</span></p>
     <span class="bx-dim err__dim" aria-hidden="true">{code} PX</span>
     <h1 class="err__h">{heading}.</h1>
@@ -35,6 +36,11 @@ const { code, heading, detail, retryHref } = Astro.props
     display: flex;
     flex-direction: column;
     gap: 22px;
+  }
+
+  .err__ghost {
+    right: -0.04em;
+    top: 0;
   }
 
   .err__dim {

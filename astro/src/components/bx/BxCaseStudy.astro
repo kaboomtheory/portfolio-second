@@ -79,7 +79,8 @@ function isTall(src: string) {
 
 <article class="cs" data-cs>
   <!-- Header -->
-  <header class="bx-page cs-head">
+  <header class="bx-page cs-head bx-has-ghost">
+    <p class="bx-ghost cs-ghost" aria-hidden="true">{firstWord}</p>
     <div class="bx-wrap cs-head__grid">
       <div class="cs-head__text">
         <p class="bx-sec">
@@ -92,7 +93,12 @@ function isTall(src: string) {
         <a href="#work" class="bx-pill bx-pill--ink cs-head__cta">See the work ↓</a>
       </div>
 
-      <aside class="tag" aria-label="Project details">
+      <aside class="tag bx-crop" aria-label="Project details">
+        <span class="bx-crop__m bx-crop__m--tl" aria-hidden="true"></span>
+        <span class="bx-crop__m bx-crop__m--tr" aria-hidden="true"></span>
+        <span class="bx-crop__m bx-crop__m--bl" aria-hidden="true"></span>
+        <span class="bx-crop__m bx-crop__m--br" aria-hidden="true"></span>
+        
         <span class="tag__hole" aria-hidden="true"></span>
         <div class="tag__top">
           <span class="bx-q">{firstWord}</span>
@@ -246,6 +252,10 @@ function isTall(src: string) {
     hasWriteup && (
       <div class="bx-page cs-body">
         <div class="bx-wrap cs-body__flow">
+          <div class="cs-body__head">
+            <p class="bx-sec">§ {pad(index + 1)}.2 · <span class="bx-q">Plates</span></p>
+            <span class="bx-dim" data-bx-measure aria-hidden="true">1248 PX</span>
+          </div>
           {blocks.map((b) => {
             if (b.type === 'statsRow' && b.stats?.length)
               return (
@@ -381,6 +391,11 @@ function isTall(src: string) {
   .cs-head {
     padding-top: 136px;
     padding-bottom: 72px;
+  }
+
+  .cs-ghost {
+    right: -0.06em;
+    bottom: -0.2em;
   }
 
   .cs-head__grid {
@@ -800,6 +815,13 @@ function isTall(src: string) {
     display: flex;
     flex-direction: column;
     gap: clamp(48px, 6vw, 88px);
+  }
+
+  .cs-body__head {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: -24px;
   }
 
   .cs-sec {

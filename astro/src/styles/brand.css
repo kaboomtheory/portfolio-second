@@ -348,3 +348,48 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* Nothing on the page may push it sideways, including the ghost words. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/*
+ * Ghost word: an oversized quoted label, outlined in cobalt, sitting behind a
+ * section like a printer's slug on the sheet. Put it inside a positioned
+ * parent; it never takes clicks and is hidden from screen readers.
+ */
+.bx-ghost {
+  position: absolute;
+  z-index: -1;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  font-family: var(--bx-sans);
+  font-weight: 800;
+  font-size: clamp(96px, 19vw, 300px);
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(42, 85, 201, 0.16);
+}
+
+.bx-ghost::before,
+.bx-ghost::after {
+  content: '"';
+}
+
+.bx-has-ghost {
+  position: relative;
+  isolation: isolate;
+}
+
+/* On phones the ghost words would sit on top of the headlines, so they step aside. */
+@media (max-width: 720px) {
+  .bx-ghost {
+    display: none;
+  }
+}

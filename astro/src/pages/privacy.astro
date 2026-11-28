@@ -23,7 +23,8 @@ Astro.response.headers.set('CDN-Cache-Control', 'public, s-maxage=86400, stale-w
 >
   <div class="bx-page privacy-page">
    <div class="bx-wrap">
-    <header class="privacy-page__header">
+    <header class="privacy-page__header bx-has-ghost">
+      <p class="bx-ghost privacy-ghost" aria-hidden="true">Cookies</p>
       <p class="bx-sec">§ 00 · <span class="bx-q">Privacy</span></p>
       <h1 class="privacy-page__title">Privacy Policy</h1>
     </header>
@@ -49,6 +50,11 @@ Astro.response.headers.set('CDN-Cache-Control', 'public, s-maxage=86400, stale-w
   flex-direction: column;
   gap: 22px;
   margin-bottom: 40px;
+}
+
+.privacy-ghost {
+  right: -0.06em;
+  top: -0.1em;
 }
 
 .privacy-page__title {

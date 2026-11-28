@@ -28,7 +28,8 @@ const rich = isPortableTextStory(story)
 
 <div class="bx-page about">
   <div class="bx-wrap">
-    <header class="ab-head">
+    <header class="ab-head bx-has-ghost">
+      <p class="bx-ghost ab-ghost" aria-hidden="true">About</p>
       <p class="bx-sec">§ 01 · <span class="bx-q">About</span></p>
       <h1 class="ab-head__h">About Bryan.</h1>
       <p class="bx-spec" aria-hidden="true">INTER TIGHT BOLD · <span data-bx-size>120</span> PX</p>
@@ -36,8 +37,12 @@ const rich = isPortableTextStory(story)
 
     <section class="ab-story" aria-label="Story">
       <aside class="ab-card-wrap">
-        <figure class="ab-card">
-          {avatar && <img src={avatar} alt={`Portrait of ${name}`} width="720" height="1073" decoding="async" />}
+        <figure class="ab-card bx-crop">
+          <span class="bx-crop__m bx-crop__m--tl" aria-hidden="true"></span>
+          <span class="bx-crop__m bx-crop__m--tr" aria-hidden="true"></span>
+          <span class="bx-crop__m bx-crop__m--bl" aria-hidden="true"></span>
+          <span class="bx-crop__m bx-crop__m--br" aria-hidden="true"></span>
+                    {avatar && <img src={avatar} alt={`Portrait of ${name}`} width="720" height="1073" decoding="async" />}
           <figcaption>
             <dl>
               <div>
@@ -61,6 +66,7 @@ const rich = isPortableTextStory(story)
       </aside>
 
       <div class="ab-text">
+        <span class="bx-dim ab-dim" data-bx-measure aria-hidden="true">680 PX</span>
         <p class="bx-label ab-text__label"><span class="bx-q">Story</span></p>
         {rich ? <StoryPortableText value={story as any} /> : (story as string[]).map((p) => <p>{p}</p>)}
       </div>
@@ -95,7 +101,8 @@ const rich = isPortableTextStory(story)
 
     {
       groups.length > 0 && (
-        <section class="ab-sec" aria-labelledby="cap-h">
+        <section class="ab-sec bx-has-ghost" aria-labelledby="cap-h">
+          <p class="bx-ghost ab-ghost2" aria-hidden="true">Tools</p>
           <div class="ab-sec__head">
             <span class="bx-sec">§ 03</span>
             <h2 id="cap-h" class="bx-h2">Capabilities</h2>
@@ -138,6 +145,19 @@ const rich = isPortableTextStory(story)
     flex-direction: column;
     gap: 22px;
     padding-bottom: 64px;
+  }
+
+  .ab-ghost {
+    right: -0.06em;
+    top: -0.1em;
+  }
+
+  .ab-dim {
+    margin: -50px 0 32px;
+  }
+
+  .ab-sec {
+    position: relative;
   }
 
   .ab-head__h {
@@ -279,6 +299,11 @@ const rich = isPortableTextStory(story)
     align-items: baseline;
     gap: 12px;
     margin-bottom: 32px;
+  }
+
+  .ab-ghost2 {
+    right: -0.06em;
+    top: -0.55em;
   }
 
   .exp {

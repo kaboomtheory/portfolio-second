@@ -12,6 +12,7 @@ import '~/styles/brand.css'
 import SpeedInsights from '@vercel/speed-insights/astro'
 import BxNav from '~/components/bx/BxNav.astro'
 import BxFooter from '~/components/bx/BxFooter.astro'
+import BxSheet from '~/components/bx/BxSheet.astro'
 
 interface Props {
   title?: string
@@ -78,6 +79,7 @@ const {
     <slot name="head" />
   </head>
   <body>
+    <BxSheet currentPath={Astro.url.pathname} />
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <BxNav currentPath={Astro.url.pathname} />
     {
@@ -114,11 +116,14 @@ const {
 <style is:global>
   .bx-main {
     position: relative;
+    z-index: 1;
     min-width: 0;
     outline: none;
   }
 
   .bx-legacy {
+    position: relative;
+    z-index: 1;
     padding-top: 112px;
   }
 </style>

@@ -40,12 +40,11 @@ const external = (href: string) => /^https?:/i.test(href)
 ---
 
 <div class="bx-page home">
-  <span class="home__gutter home__gutter--l" aria-hidden="true"></span>
-  <span class="home__gutter home__gutter--r" aria-hidden="true"></span>
 
   <div class="bx-wrap">
     <!-- § 01 Intro -->
-    <section id="intro" class="intro" aria-labelledby="intro-heading">
+    <section id="intro" class="intro bx-has-ghost" aria-labelledby="intro-heading">
+      <p class="bx-ghost intro__ghost" aria-hidden="true">Howdy</p>
       <div class="intro__text">
         <p class="bx-sec">§ 01 · <span class="bx-q">Portfolio</span> {year}</p>
         <h1 id="intro-heading" class="intro__h">
@@ -71,8 +70,12 @@ const external = (href: string) => /^https?:/i.test(href)
         <svg class="intro__leader" aria-hidden="true" viewBox="0 0 200 120" preserveAspectRatio="none">
           <path d="M 150 10 C 120 30, 80 60, 30 110" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
         </svg>
-        <div class="intro__card">
-          <picture>
+        <div class="intro__card bx-crop">
+          <span class="bx-crop__m bx-crop__m--tl"></span>
+          <span class="bx-crop__m bx-crop__m--tr"></span>
+          <span class="bx-crop__m bx-crop__m--bl"></span>
+          <span class="bx-crop__m bx-crop__m--br"></span>
+                    <picture>
             <source srcset="/images/layer_animation.webp" type="image/webp" />
             <img src="/images/layer_animation.apng" width="356" height="456" alt="Pixel-art Bryan giving a thumbs up" decoding="async" />
           </picture>
@@ -97,7 +100,8 @@ const external = (href: string) => /^https?:/i.test(href)
     </section>
 
     <!-- § 02 Work -->
-    <section id="work" class="work" aria-labelledby="work-heading">
+    <section id="work" class="work bx-has-ghost" aria-labelledby="work-heading">
+      <p class="bx-ghost work__ghost" aria-hidden="true">Work</p>
       <div class="work__head">
         <div class="work__title">
           <span class="bx-sec">§ 02</span>
@@ -106,6 +110,7 @@ const external = (href: string) => /^https?:/i.test(href)
         <a href="#index" class="bx-pill bx-pill--line bx-pill--sm">All {visible.length} projects</a>
       </div>
 
+      <span class="bx-dim work__dim" data-bx-measure aria-hidden="true">1248 PX</span>
       <div class="work__grid">
         {
           featured.map((p, i) => {
@@ -158,7 +163,12 @@ const external = (href: string) => /^https?:/i.test(href)
       </div>
 
       <div id="index" class="index">
-        <p class="bx-label index__label"><span class="bx-q">Index</span></p>
+        <div class="index__head">
+          <p class="bx-label index__label"><span class="bx-q">Index</span></p>
+          <p class="bx-note index__note" aria-hidden="true">
+            <span class="bx-note__n">NOTE 02</span>Every project, in the order I'd present them.
+          </p>
+        </div>
         <ol class="index__list">
           {
             visible.map((p, i) => (
@@ -178,7 +188,8 @@ const external = (href: string) => /^https?:/i.test(href)
     </section>
 
     <!-- § 03 Contact -->
-    <section id="contact" class="contact" aria-labelledby="contact-heading">
+    <section id="contact" class="contact bx-has-ghost" aria-labelledby="contact-heading">
+      <p class="bx-ghost contact__ghost" aria-hidden="true">Hello</p>
       <div class="contact__main">
         <BxContact client:visible linkedinHref={linkedinHref} />
       </div>
@@ -240,24 +251,6 @@ const external = (href: string) => /^https?:/i.test(href)
 <style>
   .home {
     padding-top: 112px;
-  }
-
-  .home__gutter {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 0;
-    border-left: 1px dotted var(--bx-rule-strong);
-    opacity: 0.6;
-    pointer-events: none;
-  }
-
-  .home__gutter--l {
-    left: calc(var(--bx-gutter) / 2);
-  }
-
-  .home__gutter--r {
-    right: calc(var(--bx-gutter) / 2);
   }
 
   /* ---------- intro ---------- */
@@ -414,6 +407,46 @@ const external = (href: string) => /^https?:/i.test(href)
     position: absolute;
     left: 0;
     bottom: 32px;
+  }
+
+  .intro__ghost {
+    right: -0.06em;
+    top: 40px;
+  }
+
+  .work__ghost {
+    left: -0.08em;
+    bottom: 0.15em;
+  }
+
+  .contact__ghost {
+    left: -0.08em;
+    top: calc(100% + 24px);
+    font-size: clamp(96px, 15vw, 230px);
+  }
+
+  .contact {
+    margin-bottom: clamp(120px, 14vw, 220px);
+  }
+
+  .work__dim {
+    margin-bottom: -8px;
+  }
+
+  .index__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .index__head .index__label {
+    margin-bottom: 0;
+  }
+
+  .index__note {
+    width: 220px;
   }
 
   /* ---------- work ---------- */
@@ -684,7 +717,8 @@ const external = (href: string) => /^https?:/i.test(href)
     }
 
     .intro__note,
-    .intro__leader {
+    .intro__leader,
+    .index__note {
       display: none;
     }
 
@@ -746,10 +780,6 @@ const external = (href: string) => /^https?:/i.test(href)
 
     .index__name {
       font-size: 17px;
-    }
-
-    .home__gutter {
-      display: none;
     }
   }
 </style>
