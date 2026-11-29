@@ -210,29 +210,47 @@
   transition-duration: 0.08s;
 }
 
-/* Text links inside running copy draw their underline in. */
+/* Text links inside running copy: cobalt, and a soft sky highlight on hover. */
 .ab-text a,
 .cs a:not([class]) {
-  color: inherit;
+  margin: 0 -3px;
+  padding: 1px 3px;
+  border-radius: 6px;
+  color: var(--bx-signal);
   text-decoration: none;
-  background: linear-gradient(var(--bx-signal), var(--bx-signal)) 0 100% / 100% 1px no-repeat;
-  transition: background-size 0.35s var(--bx-ease-out), color 0.2s;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .ab-text a:hover,
 .cs a:not([class]):hover {
-  color: var(--bx-signal);
-  background-size: 100% 2px;
+  background-color: rgba(var(--bx-signal-rgb), 0.1);
 }
 
-/* Footer links slide a cobalt rule in under the label. */
+/* Footer links: cobalt, and a small cobalt dot grows in ahead of the label. */
 .bx-foot__cols a {
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  transition: background-size 0.35s var(--bx-ease-out), color 0.2s;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.2s ease;
 }
 
-.bx-foot__cols a:hover {
-  background-size: 100% 1px;
+.bx-foot__cols a::before {
+  content: '';
+  flex: none;
+  width: 0;
+  height: 6px;
+  margin-right: 0;
+  border-radius: var(--bx-pill);
+  background: var(--bx-signal);
+  transition:
+    width 0.3s var(--bx-ease-out),
+    margin-right 0.3s var(--bx-ease-out);
+}
+
+.bx-foot__cols a:hover::before,
+.bx-foot__cols a:focus-visible::before {
+  width: 6px;
+  margin-right: 8px;
 }
 
 .bx-foot__cols a:active {

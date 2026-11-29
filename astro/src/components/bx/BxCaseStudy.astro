@@ -335,14 +335,16 @@ function isTall(src: string) {
       {
         nextProject && (
           <a href={`/projects/${nextProject.slug}`} class="next bx-focus">
+            <span class="next__head">
+              <span class="bx-sec">§ {pad(index + 2)} · <span class="bx-q">Next project</span></span>
+              <span class="bx-mono next__of">{pad(index + 2)}/{pad(total)}</span>
+            </span>
+            <span class="next__row">
+              <span class="next__name">{nextProject.name}</span>
+              <span class="next__go" aria-hidden="true">→</span>
+            </span>
             <span class="next__media">
               {nextProject.thumbnail && <img data-vt-slug={nextProject.slug} src={sized(nextProject.thumbnail, 1600)} alt="" loading="lazy" decoding="async" />}
-            </span>
-            <span class="next__cap">
-              <span class="bx-label">
-                <span class="bx-q">Next</span> <span class="bx-mono">{pad(index + 2)}/{pad(total)}</span>
-              </span>
-              <span class="next__name">{nextProject.name}</span>
             </span>
           </a>
         )
@@ -859,7 +861,9 @@ function isTall(src: string) {
     min-width: 0;
   }
 
+  /* Height follows the image; 100% here took the caption's height too, and the button centred the image in a white band. */
   .cs-fig .cs-plate {
+    height: auto;
     border-radius: 24px;
     overflow: hidden;
     background: var(--bx-white);
@@ -969,22 +973,72 @@ function isTall(src: string) {
 
   /* ---------- next ---------- */
 
+  /* The next project is its own block: ink rule, its own § head, big title, then the image. */
   .cs-next {
-    padding-top: clamp(80px, 9vw, 128px);
+    padding-top: clamp(112px, 12vw, 176px);
   }
 
   .cs-next__grid {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 28px;
   }
 
-  /* Next project: a tile like the home grid, caption under the image. */
   .next {
     display: block;
     width: 100%;
+    padding-top: 24px;
+    border-top: 1.5px solid var(--bx-ink);
     color: var(--bx-ink);
     text-decoration: none;
+  }
+
+  .next__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .next__of {
+    font-size: 12px;
+    letter-spacing: var(--bx-mono-track);
+    color: var(--bx-signal);
+  }
+
+  .next__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 22px 0 32px;
+  }
+
+  .next__name {
+    min-width: 0;
+    font-weight: 700;
+    font-size: clamp(48px, 7.2vw, 104px);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+    transition: color 0.3s ease;
+  }
+
+  .next__go {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(56px, 6vw, 80px);
+    height: clamp(56px, 6vw, 80px);
+    margin-bottom: 0.2em;
+    border-radius: var(--bx-pill);
+    background: var(--bx-ink);
+    color: var(--bx-bg);
+    font-size: clamp(22px, 2.2vw, 30px);
+    transition:
+      transform 0.4s var(--bx-ease-out),
+      background-color 0.3s ease;
   }
 
   .next__media {
@@ -1006,52 +1060,27 @@ function isTall(src: string) {
     transition: transform 0.8s var(--bx-ease-out);
   }
 
+  .next:hover .next__name {
+    color: var(--bx-signal);
+  }
+
+  .next:hover .next__go {
+    background: var(--bx-signal);
+    transform: rotate(-45deg);
+  }
+
   .next:hover .next__media {
     transform: translateY(-4px);
     box-shadow: 0 22px 40px -24px rgba(var(--bx-ink-rgb), 0.45);
   }
 
   .next:hover img {
-    transform: scale(1.04);
+    transform: scale(1.03);
   }
 
   .next:active .next__media {
-    transform: translateY(-1px) scale(0.99);
+    transform: translateY(-1px) scale(0.995);
     transition-duration: 0.15s;
-  }
-
-  .next__cap {
-    display: block;
-    padding: 14px 4px 0;
-  }
-
-  .next__cap .bx-label {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 4px;
-    font-size: 12px;
-  }
-
-  .next__cap .bx-mono {
-    letter-spacing: 0.08em;
-    color: var(--bx-signal);
-  }
-
-  .next__name {
-    display: block;
-    width: fit-content;
-    font-weight: 600;
-    font-size: clamp(20px, 2vw, 28px);
-    letter-spacing: -0.015em;
-    line-height: 1.15;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
-    transition: background-size 0.4s var(--bx-ease-out), color 0.3s;
-  }
-
-  .next:hover .next__name {
-    color: var(--bx-signal);
-    background-size: 100% 1.5px;
   }
 
   .cs-next__links {

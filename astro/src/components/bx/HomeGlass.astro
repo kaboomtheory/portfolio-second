@@ -682,14 +682,33 @@ const sparkle = (n: number) => {
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.01em;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
-    transition: background-size 0.4s var(--bx-ease-out), color 0.3s;
-    width: fit-content;
+    transition: color 0.3s ease;
+  }
+
+  /* Hover: the title turns cobalt and a mono arrow slides in after it. */
+  .tile__cap h3::after {
+    content: '↗';
+    display: inline-block;
+    margin-left: 6px;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-weight: 400;
+    font-size: 0.8em;
+    color: var(--bx-signal);
+    opacity: 0;
+    transform: translate(-6px, 4px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.4s var(--bx-ease-out);
   }
 
   .tile:hover .tile__cap h3 {
     color: var(--bx-signal);
-    background-size: 100% 1.5px;
+  }
+
+  .tile:hover .tile__cap h3::after,
+  .tile:focus-visible .tile__cap h3::after {
+    opacity: 1;
+    transform: none;
   }
 
   /* Marks in the open cells of the last row. */
