@@ -90,22 +90,20 @@ const { items } = Astro.props
     /*
      * Desktop placement follows the content column, not the window, so the wall stays
      * balanced on wide screens. The fractions reproduce Bryan's tuned 1440px view
-     * (x 70%, copy fade 30% to 50%). Wider screens get extra columns so the wall also
-     * fills the left gutter, which fades out before the intro copy.
+     * (x 70%). Wider screens get extra columns so the wall also fills the left gutter.
+     * The copy is kept clear with a soft oval fade around the intro text, so there is
+     * no straight edge or band anywhere.
      */
     const geometry = () => {
       const base = root.getBoundingClientRect()
       const box = (intro ?? root).getBoundingClientRect()
       const left = box.left - base.left
       const w = box.width
-      return {
-        width: base.width,
-        cx: left + 0.733 * w,
-        fadeFrom: left + 0.267 * w,
-        fadeTo: left + 0.5 * w,
-        gutterEnd: left - 140,
-        gutterFade: left - 20,
-      }
+      const text = root.closest('section')?.querySelector('.intro__text')?.getBoundingClientRect()
+      const t = text
+        ? { x: text.left - base.left, y: text.top - base.top, w: text.width, h: text.height }
+        : { x: left, y: base.height * 0.2, w: w * 0.45, h: base.height * 0.5 }
+      return { width: base.width, left, w, cx: left + 0.733 * w, text: t }
     }
     let cols = DESKTOP.cols
 
@@ -180,11 +178,14 @@ const { items } = Astro.props
         root.style.removeProperty('mask-image')
       } else {
         plane.style.left = g.cx.toFixed(0) + 'px'
-        const px = (n: number) => Math.max(0, n).toFixed(0) + 'px'
-        const side = g.gutterEnd > 0
-          ? `#000 0, #000 ${px(g.gutterEnd)}, transparent ${px(g.gutterFade)}, `
-          : ''
-        const mask = `linear-gradient(90deg, ${side}transparent ${px(g.fadeFrom)}, #000 ${px(g.fadeTo)}), linear-gradient(to bottom, transparent 0%, #000 26%, #000 70%, transparent 100%)`
+        const { text: t } = g
+        /* Oval centered just inside the copy's left edge; its right rim lands where the
+           tuned 1440 view faded in (half the column), the left rim fades into the gutter. */
+        const cxh = g.left + 0.1 * g.w
+        const rx = 0.4 * g.w
+        const ry = (t.h / 2) * 1.45
+        const hole = `radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${cxh.toFixed(0)}px ${(t.y + t.h / 2).toFixed(0)}px, transparent 62%, rgba(0, 0, 0, 0.5) 82%, #000 100%)`
+        const mask = `${hole}, linear-gradient(to bottom, transparent 0%, #000 26%, #000 70%, transparent 100%)`
         root.style.setProperty('-webkit-mask-image', mask)
         root.style.setProperty('mask-image', mask)
       }
