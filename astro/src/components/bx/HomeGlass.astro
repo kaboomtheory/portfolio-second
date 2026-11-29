@@ -70,7 +70,7 @@ const sparkle = (n: number) => {
         <p class="bx-sec">§ 01 · <span class="bx-q">Portfolio</span> {year}</p>
         <h1 id="intro-heading" class="intro__h">
           <span class="intro__hi">Howdy!<svg class="mg-spark" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></span>
-          <span class="intro__name">I'm Bryan.</span>
+          <span class="intro__name">I’m B<span class="bx-kern bx-kern--wide">r</span>yan.</span>
         </h1>
         <p class="intro__tag">
           {tagline.map((seg) => (seg.em ? <em>{seg.text}</em> : seg.text))}
@@ -227,7 +227,7 @@ const sparkle = (n: number) => {
     font-weight: 500;
     font-size: clamp(32px, 3.75vw, 54px);
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--bx-track-h3);
   }
 
   .intro__name {
@@ -235,7 +235,8 @@ const sparkle = (n: number) => {
     margin: 14px 0 0 -0.04em;
     font-size: clamp(76px, 13vw, 187px);
     line-height: 0.9;
-    letter-spacing: -0.045em;
+    letter-spacing: var(--bx-track-display);
+    word-spacing: var(--bx-word-display);
     white-space: nowrap;
   }
 
@@ -581,6 +582,10 @@ const sparkle = (n: number) => {
     gap: 12px;
   }
 
+  .work__head .bx-h2 {
+    white-space: nowrap;
+  }
+
   .work__count {
     font-size: 13px;
     letter-spacing: var(--bx-mono-track);
@@ -667,6 +672,7 @@ const sparkle = (n: number) => {
     font-size: 13px;
     font-weight: 600;
     color: var(--bx-mid);
+    letter-spacing: var(--bx-track-small);
   }
 
   .tile__n {
@@ -681,7 +687,7 @@ const sparkle = (n: number) => {
     font-size: clamp(17px, 1.6vw, 22px);
     font-weight: 600;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--bx-track-h4);
     transition: color 0.3s ease;
   }
 

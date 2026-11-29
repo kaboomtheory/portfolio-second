@@ -45,6 +45,23 @@
   /* Mono numbers share one tracking. */
   --bx-mono-track: 0.08em;
 
+  /*
+   * Tracking scale for Inter Tight. The face has no optical-size axis, so the
+   * tracking does that job: the bigger the type, the tighter it sits; small
+   * caps open up so 800-weight letters don't clot. Each step was checked for
+   * collisions at its largest size (no touching r/y, e/t, o/g, r/k pairs).
+   */
+  --bx-track-display: -0.034em; /* 100px and up: page titles, "Let’s work together." */
+  --bx-track-h2: -0.026em;      /* 36 to 64px section heads */
+  --bx-track-h3: -0.018em;      /* 24 to 40px subheads, quotes, Howdy! */
+  --bx-track-h4: -0.01em;       /* 17 to 24px card titles */
+  --bx-track-text: 0.002em;     /* 16 to 22px reading text */
+  --bx-track-small: 0.008em;    /* 13 to 15px UI text: nav, captions, footer */
+  --bx-track-caps: 0.06em;      /* 11 to 12px 800 caps labels */
+  --bx-track-caps-lg: 0.05em;   /* 13px caps on pills and spec tags */
+  /* Negative tracking also narrows word spaces; this gives them back at display sizes. */
+  --bx-word-display: 0.03em;
+
   --bx-sans: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --bx-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
@@ -74,8 +91,29 @@ body {
   background: var(--bx-bg);
   color: var(--bx-ink);
   font-family: var(--bx-sans);
+  letter-spacing: var(--bx-track-text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Kerning on at every size (Safari turns it off for small text on "auto"). */
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  font-variant-ligatures: common-ligatures contextual;
+}
+
+/* Headlines break into even lines; paragraphs avoid one-word last lines. */
+h1, h2, h3, h4, blockquote {
+  text-wrap: balance;
+}
+
+p, li, dd {
+  text-wrap: pretty;
+}
+
+/* Caps raise brackets, dashes and colons to cap height. */
+.bx-q,
+.bx-label,
+.bx-pill {
+  font-feature-settings: 'case' 1;
 }
 
 ::selection {
@@ -107,7 +145,9 @@ body {
 }
 
 .bx-sec {
+  flex: none;
   margin: 0;
+  white-space: nowrap;
   font-family: var(--bx-mono);
   font-size: 13px;
   letter-spacing: var(--bx-mono-track);
@@ -118,7 +158,7 @@ body {
 .bx-q {
   font-family: var(--bx-sans);
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: var(--bx-track-caps);
   text-transform: uppercase;
 }
 
@@ -176,7 +216,7 @@ body {
   font-family: var(--bx-sans);
   font-weight: 800;
   font-size: 12px;
-  letter-spacing: 0.03em;
+  letter-spacing: var(--bx-track-caps);
   text-transform: uppercase;
   color: var(--bx-mid);
 }
@@ -185,8 +225,9 @@ body {
   margin: 0;
   font-weight: 700;
   font-size: clamp(36px, 4.2vw, 54px);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  line-height: 1.02;
+  letter-spacing: var(--bx-track-h2);
+  word-spacing: var(--bx-word-display);
   text-wrap: balance;
 }
 
@@ -198,7 +239,7 @@ body {
   margin: 0;
   font-family: var(--bx-mono);
   font-size: 11px;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--bx-mono-track);
   color: var(--bx-signal);
 }
 
@@ -223,7 +264,7 @@ body {
   font-family: var(--bx-sans);
   font-weight: 800;
   font-size: 13px;
-  letter-spacing: 0.03em;
+  letter-spacing: var(--bx-track-caps-lg);
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
@@ -335,7 +376,7 @@ body {
   font-weight: 600;
   font-size: 17px;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--bx-track-h4);
   color: var(--bx-signal);
   rotate: -4deg;
   transform-origin: left top;
@@ -394,7 +435,7 @@ body {
   gap: 8px;
   font-family: var(--bx-mono);
   font-size: 11px;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--bx-mono-track);
   color: var(--bx-signal);
 }
 
@@ -476,4 +517,18 @@ body {
   .bx-ghost {
     display: none;
   }
+}
+
+/*
+ * Display pair kerning. At display sizes the negative tracking pulls a few
+ * pairs into contact (r/y in "Bryan", r/k in "work", o/g in "together").
+ * Wrap the first letter of the pair; it drops the tracking after itself.
+ */
+.bx-kern {
+  letter-spacing: -0.005em;
+}
+
+/* r/y: the font's own kern pair is already deep, so it needs real air. */
+.bx-kern--wide {
+  letter-spacing: 0.03em;
 }

@@ -8,7 +8,7 @@
 import StoryPortableText from '~/components/StoryPortableText.vue'
 import { isPortableTextStory } from '~/utils/aboutStory'
 import type { AboutStory } from '~/utils/aboutStory'
-import { pad } from '~/lib/bx'
+import { kernDisplay, pad } from '~/lib/bx'
 import BxContact from '~/components/bx/BxContact.vue'
 
 interface Props {
@@ -54,7 +54,7 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
   <div class="bx-wrap">
     <header class="ab-head">
       <p class="bx-sec">§ 01 · <span class="bx-q">About</span></p>
-      <h1 class="ab-head__h">About Bryan.<svg class="mg-spark" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></h1>
+      <h1 class="ab-head__h"><Fragment set:html={kernDisplay('About Bryan.')} /><svg class="mg-spark" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></h1>
       <svg class="mg mg-ruler" aria-hidden="true" width="368" height="12" viewBox="0 0 368 12">
         <path d={Array.from({ length: 46 }, (_, i) => `M${i * 8 + 0.5} 0V${i % 5 === 0 ? 10 : 5}`).join('')} />
       </svg>
@@ -211,7 +211,8 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
     font-weight: 700;
     font-size: clamp(64px, 12vw, 172px);
     line-height: 0.9;
-    letter-spacing: -0.05em;
+    letter-spacing: var(--bx-track-display);
+    word-spacing: var(--bx-word-display);
   }
 
   .ab-contact {
@@ -341,7 +342,7 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
     font-weight: 700;
     font-size: 26px;
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--bx-track-h3);
     color: var(--bx-ink);
   }
 
@@ -629,7 +630,8 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
     margin: 4px 0 0;
     font-size: 24px;
     font-weight: 600;
-    letter-spacing: -0.015em;
+    letter-spacing: var(--bx-track-h4);
+    line-height: 1.2;
   }
 
   .exp__desc {
@@ -643,7 +645,7 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
   .exp__year {
     padding-top: 4px;
     font-size: 12px;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--bx-mono-track);
     color: var(--bx-ink);
     text-align: right;
     text-transform: uppercase;
@@ -674,7 +676,7 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
   .caps__count {
     font-size: 11px;
     color: var(--bx-signal);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--bx-mono-track);
   }
 
   .caps ul {
@@ -700,6 +702,7 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
       color 0.2s ease,
       border-color 0.2s ease,
       transform 0.25s var(--bx-ease-out);
+    letter-spacing: var(--bx-track-small);
   }
 
   .caps li:hover {
