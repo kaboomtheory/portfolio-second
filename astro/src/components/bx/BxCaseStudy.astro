@@ -7,6 +7,7 @@
  */
 import type { ProjectItem, ProjectStorySection } from '~/types/project'
 import { pad, sanityDims, shortLabel, sized, srcset } from '~/lib/bx'
+import { croppedImage } from '~/utils/sanity'
 import { sanitizeEmbedUrl } from '~/utils/embed'
 
 interface Props {
@@ -344,7 +345,17 @@ function isTall(src: string) {
               <span class="next__go" aria-hidden="true">→</span>
             </span>
             <span class="next__media">
-              {nextProject.thumbnail && <img data-vt-slug={nextProject.slug} src={sized(nextProject.thumbnail, 1600)} alt="" loading="lazy" decoding="async" />}
+              {nextProject.thumbnail && (() => {
+                const wide = croppedImage(nextProject.thumbnailSource, 21 / 9, [640, 960, 1280, 1600, 2000])
+                const tall = croppedImage(nextProject.thumbnailSource, 4 / 3, [400, 640, 800, 1000])
+                const img = <img data-vt-slug={nextProject.slug} src={wide?.src ?? sized(nextProject.thumbnail, 1600)} srcset={(wide?.srcset ?? srcset(nextProject.thumbnail)) || undefined} sizes="(min-width: 1300px) 1248px, 92vw" alt="" loading="lazy" decoding="async" />
+                return tall ? (
+                  <picture>
+                    <source media="(max-width: 640px)" srcset={tall.srcset} sizes="92vw" />
+                    {img}
+                  </picture>
+                ) : img
+              })()}
             </span>
           </a>
         )
@@ -1050,6 +1061,10 @@ function isTall(src: string) {
     transition:
       transform 0.5s var(--bx-ease-out),
       box-shadow 0.5s var(--bx-ease-out);
+  }
+
+  .next__media picture {
+    display: contents;
   }
 
   .next img {
