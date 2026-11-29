@@ -132,9 +132,9 @@ async function sendAnother() {
 <template>
   <div class="bxc">
     <p class="bx-sec">§ 03 · <span class="bx-q">Contact</span></p>
-    <h2 id="contact-heading" class="bxc__h">Let's work together.</h2>
+    <h2 id="contact-heading" class="bxc__h">Let's work<br />together.</h2>
 
-    <div v-if="!open && !success" class="bxc__actions">
+    <div v-if="!open && !success" class="bxc__actions bxc__actions--intro">
       <button type="button" class="bx-pill bx-pill--ink" aria-controls="contact-form" :aria-expanded="open" @click="openForm">
         Send a message
       </button>
@@ -206,10 +206,22 @@ async function sendAnother() {
 .bxc__h {
   margin: 0;
   font-weight: 700;
-  font-size: clamp(52px, 7.2vw, 104px);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
+  font-size: clamp(64px, 14vw, 200px);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+
+/* The two buttons sit beside "together." on wide screens. */
+@media (min-width: 961px) {
+  .bxc {
+    position: relative;
+  }
+
+  .bxc__actions--intro {
+    position: absolute;
+    right: 0;
+    bottom: 22px;
+  }
 }
 
 .bxc__actions {

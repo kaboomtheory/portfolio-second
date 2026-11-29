@@ -2,7 +2,7 @@
 /**
  * Home page, glass direction: intro with the pixel avatar, its glass tags and the
  * "Currently" tag, selected work as cards with captions under the images, the rest of
- * the projects as a bento, then contact. Server-rendered; only the contact form is an island.
+ * every project in one square grid, then contact. Server-rendered; only the contact form is an island.
  */
 import type { ProjectItem } from '~/types/project'
 import type { StatusItem } from '~/data/home'
@@ -24,41 +24,18 @@ interface Props {
 const { projects, role, location, availability, tagline, resumeHref, linkedinHref, statusItems } = Astro.props
 
 const visible = projects.filter((p) => !p.underConstruction || p.thumbnail)
-const featured = visible.slice(0, 3)
-const rest = visible.slice(3)
-
-/* Bento: rows of 12 columns, reading order left to right. Spans and row heights repeat. */
-const bentoRows = [
-  { spans: [8, 4], size: 'l' },
-  { spans: [5, 3, 4], size: 's' },
-  { spans: [7, 5], size: 'm' },
-]
-const bentoTones = ['sky', 'mint', 'peach', 'lemon', 'mint', 'lemon', 'blush']
-const bento = (() => {
-  const out: { p: ProjectItem; span: number; size: string; tone: string; n: number }[] = []
-  let r = 0
-  let k = 0
-  while (k < rest.length) {
-    const row = bentoRows[r % bentoRows.length]
-    const left = rest.length - k
-    const spans = left >= row.spans.length ? row.spans : left === 1 ? [12] : [6, 6]
-    spans.forEach((span) => {
-      if (k < rest.length) {
-        out.push({ p: rest[k], span, size: row.size, tone: bentoTones[k % bentoTones.length], n: k + 4 })
-        k++
-      }
-    })
-    r++
-  }
-  return out
-})()
+/* Every project in one square grid. Tiles take a pastel behind art that does not fill the square. */
+const tones = ['peach', 'mint', 'sky', 'lemon', 'mint', 'lemon', 'blush', 'sky', 'peach', 'blush']
 /* Art with its own backdrop and lettering near the edges: show it whole. */
 const containSlugs = new Set(['radiant-valley'])
+const knockoutSlugs = new Set(['cubby'])
 const year = new Date().getFullYear()
 
-function cardLabel(p: ProjectItem) {
-  return { client: p.client?.trim() || 'Concept', tag: shortLabel(p.tags?.[0]) }
+function cardTag(p: ProjectItem) {
+  return shortLabel(p.tags?.[0]) || p.client?.trim() || 'Concept'
 }
+/* The last row has open space when the count does not fill 3 columns; the marks sit there. */
+const openCells = (3 - (visible.length % 3)) % 3
 
 const currently = statusItems.filter((s) => s.title).slice(0, 5)
 
@@ -143,98 +120,65 @@ const sparkle = (n: number) => {
     <!-- § 02 Work -->
     <section id="work" class="work" aria-labelledby="work-heading">
       <div class="work__head">
-        <div class="work__title">
-          <span class="bx-sec">§ 02</span>
-          <h2 id="work-heading" class="bx-h2">Selected work<sup class="bx-mono work__count" aria-hidden="true">({featured.length})</sup></h2>
-        </div>
+        <span class="bx-sec">§ 02</span>
+        <h2 id="work-heading" class="bx-h2">Selected work</h2>
+        <span class="bx-mono work__count" aria-hidden="true">({visible.length})</span>
         <span class="work__signal" aria-hidden="true"><i></i></span>
-        <a href="#more" class="bx-pill bx-pill--line bx-pill--sm">All {visible.length} projects</a>
       </div>
 
       <div class="work__grid">
         {
-          featured.map((p, i) => {
-            const { client, tag } = cardLabel(p)
-            const wide = i === 2
+          visible.map((p, i) => {
+            const contain = containSlugs.has(p.slug)
             return (
-              <a
-                href={`/projects/${p.slug}`}
-                class:list={['card bx-focus bx-reveal', { 'card--wide': wide }]}
-              >
-                <div class:list={['card__media', `card__media--${['peach', 'mint', 'sky'][i]}`]}>
+              <a href={`/projects/${p.slug}`} class="tile bx-focus bx-reveal">
+                <div class:list={['tile__media', `card__media--${tones[i % tones.length]}`, { 'tile__media--contain': contain, [`tile__media--${p.slug}`]: contain, 'tile__media--knockout': knockoutSlugs.has(p.slug) }]}>
                   {p.thumbnail && (
                     <img
-                      src={sized(p.thumbnail, wide ? 2200 : 1280)}
+                      src={sized(p.thumbnail, 900)}
                       srcset={srcset(p.thumbnail) || undefined}
-                      sizes={wide ? '(min-width: 1440px) 1248px, 90vw' : '(min-width: 900px) 620px, 90vw'}
+                      sizes="(min-width: 1440px) 395px, (min-width: 961px) 30vw, (min-width: 561px) 45vw, 45vw"
                       alt=""
-                      loading={i === 0 ? 'eager' : 'lazy'}
+                      loading={i < 3 ? 'eager' : 'lazy'}
                       decoding="async"
                     />
                   )}
                 </div>
-                <div class="card__cap">
-                    <div class="card__cap-text">
-                      <p class="bx-label card__label">
-                        <span class="bx-mono card__n" aria-hidden="true">{pad(i + 1)}/{pad(featured.length)}</span>
-                        {client}
-                        {tag && <span class="bx-q">{tag}</span>}
-                      </p>
-                      <h3>{p.name}</h3>
-                    </div>
-                    <span class="card__go" aria-hidden="true">
-                      <span>[</span>
-                      <svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 14L14 4M6.5 4H14v7.5" /></svg>
-                      <span>]</span>
-                    </span>
+                <div class="tile__cap">
+                  <p class="tile__label">
+                    <span class="bx-mono tile__n" aria-hidden="true">{pad(i + 1)}/{pad(visible.length)}</span>
+                    {cardTag(p)}
+                  </p>
+                  <h3>{p.name}</h3>
                 </div>
               </a>
             )
           })
         }
+        {
+          openCells > 0 && (
+            <div class:list={['work__micro', `work__micro--${openCells}`]} aria-hidden="true">
+              <svg class="mg mg-hex" width="38" height="36" viewBox="0 0 38 36">
+                <path d={hex(10, 10, 9)} /><path d={hex(26, 10, 9)} class="mg-hexfill" /><path d={hex(18, 24, 9)} />
+              </svg>
+              <svg class="mg mg-burst" width="140" height="140" viewBox="0 0 140 140">
+                <g class="mg-burst-spin">
+                  <circle cx="70" cy="70" r="6" />
+                  {burst.map((r, n) => (
+                    <>
+                      <path d={r.d} />
+                      <circle cx={r.x} cy={r.y} r={r.big ? 3 : 2} class:list={['mg-blink', `b${n}`, { 'mg-solid': r.fill, 'mg-hollow': !r.fill }]} />
+                    </>
+                  ))}
+                </g>
+              </svg>
+              <svg class="mg mg-grid2" width="101" height="31" viewBox="0 0 101 31">
+                {dots(8, 3).map((d) => <circle cx={d.x} cy={d.y} r="1.5" />)}
+              </svg>
+            </div>
+          )
+        }
       </div>
-
-      {
-        bento.length > 0 && (
-          <div id="more" class="bento">
-            {bento.map(({ p, span, size, tone, n }) => {
-              const { client, tag } = cardLabel(p)
-              const contain = containSlugs.has(p.slug)
-              return (
-                <a href={`/projects/${p.slug}`} class:list={['tile bx-focus bx-reveal', `tile--${span}`, `tile--${size}`]}>
-                  <div class:list={['tile__media', `card__media--${tone}`, { 'tile__media--contain': contain, [`tile__media--${p.slug}`]: contain }]}>
-                    {p.thumbnail && (
-                      <img
-                        src={sized(p.thumbnail, span >= 7 ? 1600 : 1000)}
-                        srcset={srcset(p.thumbnail) || undefined}
-                        sizes={`(min-width: 1440px) ${Math.round((1248 - 11 * 32) / 12 * span + 32 * (span - 1))}px, (min-width: 721px) ${Math.round((span / 12) * 100)}vw, 90vw`}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    )}
-                  </div>
-                  <div class="card__cap">
-                    <div class="card__cap-text">
-                      <p class="bx-label card__label">
-                        <span class="bx-mono card__n" aria-hidden="true">{pad(n)}/{pad(visible.length)}</span>
-                        {client}
-                        {tag && <span class="bx-q">{tag}</span>}
-                      </p>
-                      <h3>{p.name}</h3>
-                    </div>
-                    <span class="card__go card__go--sm" aria-hidden="true">
-                      <span>[</span>
-                      <svg width="14" height="14" viewBox="0 0 18 18"><path d="M4 14L14 4M6.5 4H14v7.5" /></svg>
-                      <span>]</span>
-                    </span>
-                  </div>
-                </a>
-              )
-            })}
-          </div>
-        )
-      }
     </section>
 
     <!-- § 03 Contact -->
@@ -243,28 +187,6 @@ const sparkle = (n: number) => {
         <BxContact client:visible linkedinHref={linkedinHref} />
       </div>
 
-      <div class="contact__micro" aria-hidden="true">
-        <svg class="mg mg-seg" width="90" height="12" viewBox="0 0 90 12">
-          {Array.from({ length: 10 }, (_, n) => <rect class={`mg-fill f${n}`} x={n * 9 + 0.5} y="0.5" width="6" height="11" />)}
-        </svg>
-        <svg class="mg mg-hex" width="38" height="36" viewBox="0 0 38 36">
-          <path d={hex(10, 10, 9)} /><path d={hex(26, 10, 9)} class="mg-hexfill" /><path d={hex(18, 24, 9)} />
-        </svg>
-        <svg class="mg mg-burst" width="140" height="140" viewBox="0 0 140 140">
-          <g class="mg-burst-spin">
-            <circle cx="70" cy="70" r="6" />
-            {burst.map((r, n) => (
-              <>
-                <path d={r.d} />
-                <circle cx={r.x} cy={r.y} r={r.big ? 3 : 2} class:list={['mg-blink', `b${n}`, { 'mg-solid': r.fill, 'mg-hollow': !r.fill }]} />
-              </>
-            ))}
-          </g>
-        </svg>
-        <svg class="mg mg-grid2" width="101" height="31" viewBox="0 0 101 31">
-          {dots(8, 3).map((d) => <circle cx={d.x} cy={d.y} r="1.5" />)}
-        </svg>
-      </div>
     </section>
   </div>
 </div>
@@ -575,22 +497,10 @@ const sparkle = (n: number) => {
     background: var(--bx-bg);
   }
 
-  .contact__micro {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .contact__micro > * {
-    position: absolute;
-  }
-
-  .mg-seg { top: -24px; left: calc(66.67% - 112px); opacity: 0.5; }
-  .mg-seg rect { fill: var(--bx-signal); stroke: var(--bx-signal); }
-  .mg-hex { top: 0; right: 0; opacity: 0.55; }
+  .mg-hex { top: 12%; right: 4%; opacity: 0.55; }
   .mg .mg-hexfill { fill: var(--bx-peach); }
-  .mg-burst { bottom: -150px; right: 160px; opacity: 0.5; }
-  .mg-grid2 { bottom: -20px; left: 46%; opacity: 0.28; }
+  .mg-burst { top: 26%; left: 38%; opacity: 0.5; }
+  .mg-grid2 { bottom: 22%; right: 12%; opacity: 0.28; }
 
   @media (prefers-reduced-motion: no-preference) {
     .mg-spark, .mg-glint {
@@ -622,7 +532,6 @@ const sparkle = (n: number) => {
     }
     .mg-fill { animation: mg-fill 3s steps(1) infinite; }
     .work__signal i { animation: mg-travel 5s var(--bx-ease-in-out) infinite; }
-    .card__go:not(.card__go--sm) svg { animation: mg-nudge 3.2s var(--bx-ease) infinite; }
   }
 
   .b0 { animation-delay: 0s; } .b1 { animation-delay: 0.4s; } .b2 { animation-delay: 0.8s; }
@@ -633,7 +542,6 @@ const sparkle = (n: number) => {
   .f3 { animation-delay: 0.36s; } .f4 { animation-delay: 0.48s; } .f5 { animation-delay: 0.6s; }
   .f6 { animation-delay: 0.72s; } .f7 { animation-delay: 0.84s; } .f8 { animation-delay: 0.96s; }
   .f9 { animation-delay: 1.08s; }
-  .mg-seg .f7, .mg-seg .f8, .mg-seg .f9 { fill: none; }
 
   @keyframes mg-rot { to { transform: rotate(360deg); } }
   @keyframes mg-twinkle {
@@ -658,7 +566,7 @@ const sparkle = (n: number) => {
     margin-bottom: clamp(120px, 14vw, 220px);
   }
 
-  /* ---------- work ---------- */
+  /* ---------- work: one square grid ---------- */
 
   .work {
     display: flex;
@@ -669,46 +577,21 @@ const sparkle = (n: number) => {
 
   .work__head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  .work__title {
-    display: flex;
     align-items: baseline;
     gap: 12px;
   }
 
+  .work__count {
+    font-size: 13px;
+    letter-spacing: var(--bx-mono-track);
+    color: var(--bx-signal);
+  }
+
   .work__grid {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
-  }
-
-  .card {
-    position: relative;
-    display: block;
-    color: var(--bx-ink);
-    text-decoration: none;
-    border-radius: 30px;
-  }
-
-  .card--wide {
-    grid-column: span 2;
-  }
-
-  .card__media {
-    position: relative;
-    height: clamp(360px, 39vw, 560px);
-    border-radius: 30px;
-    overflow: hidden;
-    background: var(--bx-white);
-  }
-
-  .card--wide .card__media {
-    height: clamp(300px, 29vw, 420px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px 32px;
   }
 
   .card__media--peach { background: var(--bx-peach); }
@@ -717,119 +600,25 @@ const sparkle = (n: number) => {
   .card__media--lemon { background: var(--bx-lemon); }
   .card__media--blush { background: var(--bx-blush); }
 
-  .card__media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.8s var(--bx-ease-out);
-  }
-
-  .card:hover .card__media img {
-    transform: scale(1.03);
-  }
-
-  .card__cap {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 18px 6px 0;
-  }
-
-  .card__cap-text {
-    min-width: 0;
-  }
-
-  .card__cap .bx-label {
-    margin-bottom: 4px;
-    font-size: 11px;
-  }
-
-  .card__label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 10px;
-  }
-
-  .card__n {
-    font-size: 11px;
-    letter-spacing: var(--bx-mono-track);
-    color: var(--bx-signal);
-  }
-
-  .card__cap h3 {
-    margin: 0;
-    font-size: clamp(20px, 1.8vw, 26px);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.15;
-  }
-
-  .card__go {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--bx-mono);
-    font-size: 22px;
-    line-height: 1;
-    color: var(--bx-signal);
-    transition: gap 0.3s var(--bx-ease-out);
-  }
-
-  .card__go svg {
-    fill: none;
-    stroke: var(--bx-ink);
-    stroke-width: 1.75;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .card:hover .card__go {
-    gap: 10px;
-  }
-
-  .card:hover .card__go svg {
-    stroke: var(--bx-signal);
-  }
-
-  /* ---------- bento ---------- */
-
-  .bento {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 32px;
-    scroll-margin-top: 96px;
-  }
-
   .tile {
     position: relative;
-    display: block;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     color: var(--bx-ink);
     text-decoration: none;
-    border-radius: 26px;
+    border-radius: 24px;
   }
-
-  .tile--3 { grid-column: span 3; }
-  .tile--4 { grid-column: span 4; }
-  .tile--5 { grid-column: span 5; }
-  .tile--6 { grid-column: span 6; }
-  .tile--7 { grid-column: span 7; }
-  .tile--8 { grid-column: span 8; }
-  .tile--12 { grid-column: span 12; }
 
   .tile__media {
     position: relative;
-    height: 320px;
-    border-radius: 26px;
+    aspect-ratio: 1 / 1;
+    border-radius: 24px;
     overflow: hidden;
+    transition:
+      transform 0.5s var(--bx-ease-out),
+      box-shadow 0.5s var(--bx-ease-out);
   }
-
-  .tile--s .tile__media { height: 260px; }
-  .tile--m .tile__media { height: 340px; }
 
   .tile__media img {
     display: block;
@@ -843,24 +632,77 @@ const sparkle = (n: number) => {
     object-fit: contain;
   }
 
+  /* Logos on a white card: let the tile's pastel show through the white. */
+  .tile__media--knockout img {
+    mix-blend-mode: multiply;
+  }
+
   .tile__media--radiant-valley {
     background: #feb05b;
   }
 
+  .tile:hover .tile__media {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 40px -24px rgba(var(--bx-ink-rgb), 0.45);
+  }
+
   .tile:hover .tile__media img {
-    transform: scale(1.03);
+    transform: scale(1.04);
   }
 
-  .tile .card__cap h3 {
-    font-size: 19px;
+  .tile:active .tile__media {
+    transform: translateY(-1px) scale(0.99);
+    transition-duration: 0.15s;
   }
 
-  .tile:hover .card__go {
+  .tile__cap {
+    padding: 14px 4px 0;
+  }
+
+  .tile__label {
+    display: flex;
+    align-items: baseline;
     gap: 8px;
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bx-mid);
   }
 
-  .tile:hover .card__go svg {
-    stroke: var(--bx-signal);
+  .tile__n {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: var(--bx-mono-track);
+    color: var(--bx-signal);
+  }
+
+  .tile__cap h3 {
+    margin: 0;
+    font-size: clamp(17px, 1.6vw, 22px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+    transition: background-size 0.4s var(--bx-ease-out), color 0.3s;
+    width: fit-content;
+  }
+
+  .tile:hover .tile__cap h3 {
+    color: var(--bx-signal);
+    background-size: 100% 1.5px;
+  }
+
+  /* Marks in the open cells of the last row. */
+  .work__micro {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .work__micro--1 { grid-column: span 1; }
+  .work__micro--2 { grid-column: span 2; }
+
+  .work__micro > * {
+    position: absolute;
   }
 
   /* ---------- contact ---------- */
@@ -875,7 +717,7 @@ const sparkle = (n: number) => {
   }
 
   .contact__main {
-    grid-column: 1 / span 8;
+    grid-column: 1 / -1;
     min-width: 0;
   }
 
@@ -904,25 +746,13 @@ const sparkle = (n: number) => {
       right: auto;
       bottom: auto;
       justify-self: center;
-    }
-
-    .bento {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-    }
-
-    .tile--3, .tile--4, .tile--5, .tile--6, .tile--7, .tile--8 { grid-column: span 1; }
-    .tile--12 { grid-column: span 2; }
-
-    .tile__media,
-    .tile--s .tile__media,
-    .tile--m .tile__media {
-      height: 280px;
+      /* The figure's top 140px is empty air above the tags; pull it up under the buttons. */
+      margin-top: calc(-140px * var(--s));
     }
 
 
     .intro__micro,
-    .contact__micro,
+    .work__micro,
     .mg-ruler,
     .work__signal {
       display: none;
@@ -937,47 +767,18 @@ const sparkle = (n: number) => {
     .intro__me { --s: 0.7; }
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 960px) {
     .work__grid {
-      grid-template-columns: 1fr;
-      gap: 24px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 14px;
     }
 
-    .card--wide {
-      grid-column: auto;
+    .tile__media {
+      border-radius: 18px;
     }
 
-    .card__media,
-    .card--wide .card__media {
-      height: auto;
-      aspect-ratio: 4 / 5;
-    }
-
-    .card__cap,
-    .card--wide .card__cap {
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      width: auto;
-      padding: 14px 16px;
-      border-radius: 16px;
-    }
-
-    .card__go:not(.card__go--sm) {
-      font-size: 19px;
-    }
-
-    .bento {
-      grid-template-columns: 1fr;
-    }
-
-    .tile--3, .tile--4, .tile--5, .tile--6, .tile--7, .tile--8, .tile--12 { grid-column: auto; }
-
-    .tile__media,
-    .tile--s .tile__media,
-    .tile--m .tile__media {
-      height: auto;
-      aspect-ratio: 4 / 3;
+    .tile__label {
+      font-size: 12px;
     }
   }
 </style>

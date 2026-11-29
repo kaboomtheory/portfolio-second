@@ -1,13 +1,87 @@
 ---
-/** Site footer. The quoted line changes with the visitor's time of day. */
+/**
+ * Site footer: links to every page, every project and the contact routes.
+ * The quoted line changes with the visitor's time of day.
+ */
+import { getProjects } from '~/lib/content'
+import { socialLinks } from '~/data/site'
+
+let projects: { name: string; slug: string }[] = []
+try {
+  projects = (await getProjects())
+    .filter((p) => !p.underConstruction || p.thumbnail)
+    .map((p) => ({ name: p.name, slug: p.slug }))
+} catch {
+  projects = []
+}
+
+const linkedinHref = socialLinks.find((l) => /linkedin/i.test(l.label))?.href ?? 'https://www.linkedin.com/in/bryan-mendez/'
+const year = new Date().getFullYear()
+
+const site = [
+  { label: 'Home', href: '/' },
+  { label: 'Work', href: '/#work' },
+  { label: 'About', href: '/about' },
+  { label: 'Resume', href: '/Bryan_Mendez_resume_2026-1.pdf', external: true },
+]
+const contact = [
+  { label: 'Send a message', href: '/#contact' },
+  { label: 'LinkedIn', href: linkedinHref, external: true },
+]
 ---
 
 <footer class="bx-foot">
-  <span>&copy; 2026 Bryan X. Mendez</span>
-  <span aria-hidden="true">·</span>
-  <a href="/privacy">Privacy</a>
-  <span aria-hidden="true">·</span>
-  <em class="bx-quote" data-bx-greeting>Made in Los Angeles</em>
+  <div class="bx-foot__in">
+    <nav class="bx-foot__cols" aria-label="Footer">
+      <div class="bx-foot__col">
+        <p class="bx-foot__h">Site</p>
+        <ul>
+          {
+            site.map((l) => (
+              <li>
+                <a href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      {
+        projects.length > 0 && (
+          <div class="bx-foot__col bx-foot__col--work">
+            <p class="bx-foot__h">Work</p>
+            <ul>
+              {projects.map((p) => (
+                <li>
+                  <a href={`/projects/${p.slug}`}>{p.name}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      <div class="bx-foot__col">
+        <p class="bx-foot__h">Contact</p>
+        <ul>
+          {
+            contact.map((l) => (
+              <li>
+                <a href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </nav>
+
+    <div class="bx-foot__base">
+      <span>&copy; {year} Bryan X. Mendez · <a href="/privacy">Privacy</a></span>
+      <em class="bx-quote" data-bx-greeting>Made in Los Angeles</em>
+    </div>
+  </div>
 </footer>
 
 <script>
@@ -29,32 +103,102 @@
   .bx-foot {
     position: relative;
     z-index: 1;
+    margin-top: clamp(64px, 8vw, 120px);
+    padding: 0 max(24px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px)
+      max(24px, env(safe-area-inset-left, 0px));
+    background: var(--bx-bg);
+    color: var(--bx-ink);
+  }
+
+  .bx-foot__in {
+    max-width: 1248px;
+    margin: 0 auto;
+    padding-top: 32px;
+    border-top: 1.5px solid var(--bx-ink);
+  }
+
+  .bx-foot__cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px 96px;
+  }
+
+  .bx-foot__h {
+    margin: 0 0 16px;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bx-signal);
+  }
+
+  .bx-foot ul {
+    display: grid;
+    gap: 10px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bx-foot__col--work ul {
+    grid-template-columns: repeat(2, max-content);
+  }
+
+  .bx-foot__cols a {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--bx-ink);
+    text-decoration: none;
+  }
+
+  .bx-foot__cols a:hover {
+    color: var(--bx-signal);
+  }
+
+  .bx-foot__base {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 6px 10px;
-    margin-top: clamp(64px, 8vw, 120px);
-    padding: 32px max(16px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px))
-      max(16px, env(safe-area-inset-left, 0px));
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-top: 40px;
+    padding: 18px 0 calc(18px + env(safe-area-inset-bottom, 0px));
     border-top: 1px dotted var(--bx-rule-strong);
-    background: var(--bx-bg);
     font-size: 13px;
     color: var(--bx-mid);
-    text-align: center;
   }
 
-  .bx-foot a {
+  .bx-foot__base a {
     color: var(--bx-mid);
   }
 
-  .bx-foot a:hover {
+  .bx-foot__base a:hover {
     color: var(--bx-ink);
   }
 
   .bx-foot em {
     font-style: normal;
-    font-size: 12px;
+    font-weight: 700;
     color: var(--bx-ink);
+  }
+
+  @media (max-width: 720px) {
+    .bx-foot__cols {
+      gap: 32px 64px;
+    }
+
+    .bx-foot__col--work {
+      order: 3;
+      flex-basis: 100%;
+    }
+
+    .bx-foot__col--work ul {
+      grid-template-columns: 1fr;
+    }
+
+    .bx-foot__base {
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
 </style>
