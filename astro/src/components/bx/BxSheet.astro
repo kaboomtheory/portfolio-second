@@ -1,0 +1,178 @@
+---
+/**
+ * The page as a print sheet. A fixed layer behind every page that carries the
+ * Redline motif into the background: paper grain, dotted gutter rules, crop
+ * marks at the sheet corners, a ruler that reads the scroll position in
+ * pixels, and a color bar of the palette.
+ * Decorative only (aria-hidden), never takes clicks.
+ */
+interface Props {
+  currentPath: string
+}
+const swatches = ['#101a2c', '#2a55c9', '#cfe0ff', '#c8f0e8', '#b0e6ff', '#e2dcff', '#fef0c8']
+---
+
+<div class="sheet" aria-hidden="true">
+  <span class="sheet__grain"></span>
+  <span class="sheet__rule sheet__rule--l"></span>
+  <span class="sheet__rule sheet__rule--r"></span>
+
+  <span class="sheet__crop sheet__crop--tl"></span>
+  <span class="sheet__crop sheet__crop--tr"></span>
+  <span class="sheet__crop sheet__crop--bl"></span>
+  <span class="sheet__crop sheet__crop--br"></span>
+
+  <span class="sheet__ruler" data-sheet-ruler></span>
+  <span class="sheet__y" data-sheet-y>Y 00000</span>
+
+  <span class="sheet__stamp">
+    <span class="sheet__bar">
+      {swatches.map((c) => <span class="sheet__sw" data-sw={c}></span>)}
+    </span>
+  </span>
+</div>
+
+<script>
+  const sheet = document.querySelector<HTMLElement>('.sheet')
+  if (sheet) {
+    sheet.querySelectorAll<HTMLElement>('[data-sw]').forEach((el) => {
+      el.style.background = el.dataset.sw ?? ''
+    })
+    const y = sheet.querySelector<HTMLElement>('[data-sheet-y]')
+    let raf = 0
+    const render = () => {
+      raf = 0
+      const top = Math.max(0, Math.round(window.scrollY))
+      sheet.style.setProperty('--sy', `${-(top % 100)}px`)
+      if (y) y.textContent = `Y ${String(top).padStart(5, '0')}`
+    }
+    window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(render) }, { passive: true })
+    render()
+  }
+
+  /* Dimension lines marked data-bx-measure report their own rendered width. */
+  const measure = () => {
+    document.querySelectorAll<HTMLElement>('[data-bx-measure]').forEach((el) => {
+      const w = Math.round(el.getBoundingClientRect().width)
+      if (w > 0) el.textContent = `${w} PX`
+    })
+  }
+  measure()
+  window.addEventListener('resize', measure, { passive: true })
+</script>
+
+<style>
+  .sheet {
+    --edge: calc(var(--bx-gutter) / 2);
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    color: var(--bx-signal);
+  }
+
+  /* Paper grain: fractal noise, multiplied into the background. */
+  .sheet__grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+  }
+
+  .sheet__rule {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dotted var(--bx-rule-strong);
+    opacity: 0.55;
+  }
+
+  .sheet__rule--l { left: var(--edge); }
+  .sheet__rule--r { right: var(--edge); }
+
+  /* Crop marks where the gutter rules meet the sheet's top and bottom. */
+  .sheet__crop {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 0 solid currentColor;
+  }
+
+  .sheet__crop--tl { left: calc(var(--edge) - 18px); top: 96px; border-right-width: 1px; border-bottom-width: 1px; }
+  .sheet__crop--tr { right: calc(var(--edge) - 18px); top: 96px; border-left-width: 1px; border-bottom-width: 1px; }
+  .sheet__crop--bl { left: calc(var(--edge) - 18px); bottom: 24px; border-right-width: 1px; border-top-width: 1px; }
+  .sheet__crop--br { right: calc(var(--edge) - 18px); bottom: 24px; border-left-width: 1px; border-top-width: 1px; }
+
+  /* Ruler on the left gutter. Ticks every 10px, longer every 50px and 100px; it slides as you scroll. */
+  .sheet__ruler {
+    position: absolute;
+    top: 132px;
+    bottom: 72px;
+    left: calc(var(--edge) + 1px);
+    width: 12px;
+    opacity: 0.55;
+    background:
+      repeating-linear-gradient(180deg, currentColor 0 1px, transparent 1px 100px) left var(--sy, 0px) / 12px 100% no-repeat,
+      repeating-linear-gradient(180deg, currentColor 0 1px, transparent 1px 50px) left var(--sy, 0px) / 8px 100% no-repeat,
+      repeating-linear-gradient(180deg, currentColor 0 1px, transparent 1px 10px) left var(--sy, 0px) / 4px 100% no-repeat;
+    -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .sheet__y {
+    position: absolute;
+    left: calc(var(--edge) + 8px);
+    bottom: 32px;
+    font-family: var(--bx-mono);
+    font-size: 10px;
+    letter-spacing: var(--bx-mono-track);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+
+  .sheet__stamp {
+    position: absolute;
+    right: calc(var(--edge) + 10px);
+    bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    writing-mode: vertical-rl;
+  }
+
+
+
+  .sheet__bar {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--bx-rule);
+  }
+
+  .sheet__sw {
+    width: 8px;
+    height: 8px;
+  }
+
+  /* The ruler, readout and stamp need a gutter wide enough to sit in. */
+  @media (max-width: 1100px) {
+    .sheet__ruler,
+    .sheet__y,
+    .sheet__stamp {
+      display: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .sheet__crop {
+      display: none;
+    }
+
+    .sheet__grain {
+      opacity: 0.12;
+    }
+  }
+</style>

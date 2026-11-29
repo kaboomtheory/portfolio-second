@@ -1,0 +1,648 @@
+---
+/**
+ * "Currently" as a now-playing dock: a dial holds the cover art, a glass bar
+ * holds the line, and both step through the items every few seconds. The
+ * category icon (controller, screen, equalizer) follows the item. Screen
+ * readers and keyboards get the plain list; the moving dock is decoration.
+ */
+import type { StatusItem } from '~/data/home'
+import { pad } from '~/lib/bx'
+
+interface Props {
+  items: StatusItem[]
+}
+
+const { items } = Astro.props
+
+/** "Currently Playing" reads as "Playing". */
+const verb = (label: string) => label.replace(/^currently\s+/i, '').trim() || label
+const external = (href: string) => /^https?:/i.test(href)
+
+type Kind = 'play' | 'watch' | 'listen' | 'learn'
+function kind(s: StatusItem): Kind {
+  const l = `${s.type} ${s.label}`.toLowerCase()
+  if (/game|play/.test(l)) return 'play'
+  if (/watch|show|film|movie|tv/.test(l)) return 'watch'
+  if (/learn|code|build|read|study/.test(l)) return 'learn'
+  return 'listen'
+}
+
+const total = items.length
+const C = 88
+const ticks = Array.from({ length: 72 }, (_, i) => {
+  const a = (i * 5 * Math.PI) / 180
+  const r2 = i % 6 ? 81 : 76
+  return `M${(C + 86 * Math.cos(a)).toFixed(1)} ${(C + 86 * Math.sin(a)).toFixed(1)}L${(C + r2 * Math.cos(a)).toFixed(1)} ${(C + r2 * Math.sin(a)).toFixed(1)}`
+}).join('')
+const span = Math.min(120, 300 / Math.max(total, 1))
+const a0 = ((-90 - span / 2) * Math.PI) / 180
+const a1 = ((-90 + span / 2) * Math.PI) / 180
+const arc = `M${(C + 70 * Math.cos(a0)).toFixed(1)} ${(C + 70 * Math.sin(a0)).toFixed(1)}A70 70 0 0 1 ${(C + 70 * Math.cos(a1)).toFixed(1)} ${(C + 70 * Math.sin(a1)).toFixed(1)}`
+const knob = { x: (C + 70 * Math.cos(a1)).toFixed(1), y: (C + 70 * Math.sin(a1)).toFixed(1) }
+const nodes = Array.from({ length: total }, (_, i) => {
+  const a = ((-90 + (i * 360) / total) * Math.PI) / 180
+  return { x: (C + 92 * Math.cos(a)).toFixed(1), y: (C + 92 * Math.sin(a)).toFixed(1) }
+})
+---
+
+{
+  total > 0 && (
+    <div class="now" data-now data-count={total}>
+      <p class="bx-label now__label">
+        <span class="bx-live" aria-hidden="true"></span>
+        <span class="bx-q">Currently</span>
+      </p>
+
+      <ul class="bx-sr">
+        {items.map((s) => (
+          <li>
+            {verb(s.label)} {s.title}
+            {s.link && (
+              <>
+                {' '}
+                <a href={s.link} target={external(s.link) ? '_blank' : undefined} rel={external(s.link) ? 'noopener noreferrer' : undefined}>
+                  (link)
+                </a>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <div class="dock" aria-hidden="true">
+        <div class="dock__bar">
+          <div class="dock__lines">
+            {items.map((s, i) => {
+              const body = (
+                <>
+                  <span class="dock__meta">
+                    <span class="bx-mono dock__n">
+                      {pad(i + 1)}/{pad(total)}
+                    </span>
+                    <span class="dock__verb">{verb(s.label)}</span>
+                  </span>
+                  <span class="dock__title">{s.title}</span>
+                </>
+              )
+              return s.link ? (
+                <a
+                  class:list={['dock__line', { 'is-on': i === 0 }]}
+                  href={s.link}
+                  tabindex="-1"
+                  target={external(s.link) ? '_blank' : undefined}
+                  rel={external(s.link) ? 'noopener noreferrer' : undefined}
+                >
+                  {body}
+                </a>
+              ) : (
+                <span class:list={['dock__line', { 'is-on': i === 0 }]}>{body}</span>
+              )
+            })}
+          </div>
+
+          <span class="dock__icon">
+            {items.map((s, i) => {
+              const k = kind(s)
+              return (
+                <span class:list={['dock__glyph', `dock__glyph--${k}`, { 'is-on': i === 0 }]}>
+                  {k === 'play' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" class="ico">
+                      <path d="M7.2 6.5h9.6c2.3 0 3.9 1.6 4.4 3.9l1 4.8c.4 2-1 3.8-2.9 3.8-1.1 0-2-.6-2.6-1.6l-.8-1.4H8.1l-.8 1.4c-.6 1-1.5 1.6-2.6 1.6-1.9 0-3.3-1.8-2.9-3.8l1-4.8c.5-2.3 2.1-3.9 4.4-3.9z" />
+                      <g class="ico__pad"><path d="M8 9.6v3.8M6.1 11.5h3.8" /></g>
+                      <circle class="ico__press" cx="16" cy="10.2" r="1.05" />
+                      <circle class="ico__press ico__press--b" cx="17.9" cy="12.6" r="1.05" />
+                    </svg>
+                  )}
+                  {k === 'watch' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" class="ico">
+                      <rect x="2.5" y="4.5" width="19" height="13" rx="3" />
+                      <path d="M9 21h6M12 17.5V21" />
+                      <path class="ico__play" d="M10.4 8.6v5.3c0 .5.5.8.9.5l4-2.6c.4-.3.4-.8 0-1.1l-4-2.6c-.4-.3-.9 0-.9.5z" />
+                      <path class="ico__track" d="M5.5 15h13" />
+                      <path class="ico__fill" d="M5.5 15h13" />
+                    </svg>
+                  )}
+                  {k === 'learn' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" class="ico">
+                      <path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" />
+                      <path class="ico__caret" d="M12.8 8.5l-1.6 7" />
+                    </svg>
+                  )}
+                  {k === 'listen' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" class="ico">
+                      <line class="ico__bar ico__bar--1" x1="6" y1="5" x2="6" y2="19" />
+                      <line class="ico__bar ico__bar--2" x1="10.5" y1="5" x2="10.5" y2="19" />
+                      <line class="ico__bar ico__bar--3" x1="15" y1="5" x2="15" y2="19" />
+                      <line class="ico__bar ico__bar--4" x1="19.5" y1="5" x2="19.5" y2="19" />
+                    </svg>
+                  )}
+                </span>
+              )
+            })}
+          </span>
+
+          <span class="dock__dots">
+            {items.map((_, i) => (
+              <span class:list={['dock__dot', { 'is-on': i === 0 }]} />
+            ))}
+          </span>
+
+          <span class="dock__track"><span class="dock__prog" /></span>
+        </div>
+
+        <div class="dial">
+          <span class="dial__plate" />
+          <svg class="dial__marks" width="176" height="176" viewBox="0 0 176 176">
+            <path d={ticks} />
+            <circle cx="88" cy="88" r="70" class="dial__dash" />
+            {nodes.map((n) => (
+              <circle cx={n.x} cy={n.y} r="2.5" class="dial__node" />
+            ))}
+            <g class="dial__arm">
+              <path d={arc} class="dial__arc" />
+              <circle cx={knob.x} cy={knob.y} r="5" class="dial__knob" />
+            </g>
+          </svg>
+          <span class="dial__cover">
+            {items.map((s, i) =>
+              s.images[0] ? (
+                <img class:list={['dial__img', { 'is-on': i === 0 }]} src={s.images[0]} alt="" width="116" height="116" loading="lazy" decoding="async" />
+              ) : (
+                <span class:list={['dial__img dial__img--blank bx-mono', { 'is-on': i === 0 }]}>{pad(i + 1)}</span>
+              ),
+            )}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  function initNow() {
+    const root = document.querySelector<HTMLElement>('[data-now]')
+    if (!root || root.dataset.ready) return
+    root.dataset.ready = '1'
+    const total = Number(root.dataset.count || 0)
+    if (total < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const groups = ['.dock__line', '.dock__glyph', '.dock__dot', '.dial__img'].map((sel) =>
+      Array.from(root.querySelectorAll<HTMLElement>(sel)),
+    )
+    const arm = root.querySelector<SVGGElement>('.dial__arm')
+    const prog = root.querySelector<HTMLElement>('.dock__prog')
+    let i = 0
+    let turn = 0
+    let timer = 0
+
+    const show = (next: number) => {
+      i = next
+      turn += 360 / total
+      groups.forEach((g) => g.forEach((el, n) => el.classList.toggle('is-on', n === i)))
+      if (arm) arm.style.setProperty('--turn', `${turn}deg`)
+      if (prog) {
+        prog.classList.remove('is-run')
+        void prog.offsetWidth
+        prog.classList.add('is-run')
+      }
+    }
+    const start = () => {
+      window.clearInterval(timer)
+      timer = window.setInterval(() => show((i + 1) % total), 3200)
+    }
+
+    root.classList.add('is-live')
+    prog?.classList.add('is-run')
+    start()
+    root.addEventListener('mouseenter', () => window.clearInterval(timer))
+    root.addEventListener('mouseleave', start)
+    document.addEventListener('visibilitychange', () => (document.hidden ? window.clearInterval(timer) : start()))
+  }
+
+  initNow()
+  document.addEventListener('astro:page-load', initNow)
+</script>
+
+<style>
+  .now {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .now__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 30px;
+  }
+
+
+  .dock {
+    position: relative;
+    height: 176px;
+  }
+
+  /* ---------- glass bar ---------- */
+
+  .dock__bar {
+    position: absolute;
+    left: 80px;
+    right: 0;
+    top: 36px;
+    height: 104px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 28px 0 102px;
+    border-radius: var(--bx-pill);
+    background: var(--bx-glass-fill);
+    backdrop-filter: var(--bx-blur);
+    -webkit-backdrop-filter: var(--bx-blur);
+    border: 1px solid var(--bx-glass-border);
+    box-shadow: inset 0 1px 0 var(--bx-glass-hi), var(--bx-shadow-glass);
+    overflow: hidden;
+  }
+
+  .dock__lines {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 60px;
+  }
+
+  .dock__line {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    color: var(--bx-ink);
+    text-decoration: none;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition: opacity 0.5s var(--bx-ease), transform 0.5s var(--bx-ease);
+  }
+
+  .dock__line.is-on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .dock__meta {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .dock__n {
+    font-size: 11px;
+    letter-spacing: var(--bx-mono-track);
+    color: var(--bx-signal);
+  }
+
+  .dock__verb {
+    color: var(--bx-mid);
+  }
+
+  .dock__title {
+    overflow: hidden;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: var(--bx-track-h4);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  a.dock__line:hover .dock__title {
+    color: var(--bx-signal);
+  }
+
+  /* ---------- category icon ---------- */
+
+  .dock__icon {
+    position: relative;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--bx-pill);
+    background: var(--bx-blush);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 6px 14px -8px rgba(var(--bx-ink-rgb), 0.35);
+    transition: background-color 0.5s ease;
+  }
+
+  .dock__icon:has(.dock__glyph--watch.is-on) { background: var(--bx-lemon); }
+  .dock__icon:has(.dock__glyph--listen.is-on) { background: var(--bx-mint); }
+  .dock__icon:has(.dock__glyph--learn.is-on) { background: var(--bx-peach); }
+
+  .dock__glyph {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.7);
+    filter: blur(3px);
+    transition: opacity 0.45s var(--bx-ease), transform 0.45s var(--bx-ease), filter 0.45s ease;
+  }
+
+  .dock__glyph.is-on {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .ico {
+    fill: none;
+    stroke: var(--bx-signal);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+
+  .ico__press,
+  .ico__play {
+    fill: var(--bx-signal);
+    stroke: none;
+  }
+
+  .ico__track {
+    stroke: rgba(var(--bx-signal-rgb), 0.22);
+    stroke-width: 1.25;
+  }
+
+  .ico__fill {
+    stroke-width: 1.25;
+  }
+
+  .ico__bar {
+    stroke-width: 2.4;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .ico__bar--1 { transform: scaleY(0.6); }
+  .ico__bar--2 { transform: scaleY(0.4); }
+  .ico__bar--3 { transform: scaleY(0.9); }
+  .ico__bar--4 { transform: scaleY(0.55); }
+
+  /* ---------- dots + progress ---------- */
+
+  .dock__dots {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dock__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--bx-pill);
+    background: rgba(var(--bx-ink-rgb), 0.2);
+    transition: width 0.4s var(--bx-ease), background-color 0.4s ease;
+  }
+
+  .dock__dot.is-on {
+    width: 22px;
+    background: var(--bx-signal);
+  }
+
+  .dock__track {
+    position: absolute;
+    left: 102px;
+    right: 40px;
+    bottom: 0;
+    height: 2px;
+    background: rgba(var(--bx-ink-rgb), 0.08);
+  }
+
+  .dock__prog {
+    display: block;
+    height: 100%;
+    background: var(--bx-signal);
+    transform-origin: 0 50%;
+    transform: scaleX(0.35);
+  }
+
+  /* ---------- dial ---------- */
+
+  .dial {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 176px;
+    height: 176px;
+  }
+
+  .dial__plate {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: var(--bx-glass-fill);
+    backdrop-filter: var(--bx-blur);
+    -webkit-backdrop-filter: var(--bx-blur);
+    border: 1px solid var(--bx-glass-border);
+    box-shadow: inset 0 1px 0 var(--bx-glass-hi), var(--bx-shadow-glass);
+  }
+
+  .dial__marks {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    fill: none;
+    stroke: var(--bx-signal);
+    stroke-width: 1;
+    opacity: 0.75;
+  }
+
+  .dial__dash {
+    stroke-dasharray: 2 4;
+  }
+
+  .dial__node {
+    fill: var(--bx-signal);
+    stroke: none;
+  }
+
+  .dial__arm {
+    transform-box: view-box;
+    transform-origin: 88px 88px;
+    transform: rotate(var(--turn, 0deg));
+    transition: transform 0.9s var(--bx-ease-in-out);
+  }
+
+  .dial__arc {
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+
+  .dial__knob {
+    fill: var(--bx-bg);
+    stroke-width: 2;
+  }
+
+  .dial__cover {
+    position: absolute;
+    left: 30px;
+    top: 30px;
+    width: 116px;
+    height: 116px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 16px 30px -16px rgba(var(--bx-ink-rgb), 0.6);
+    background: var(--bx-peach);
+  }
+
+  .dial__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.6s var(--bx-ease);
+  }
+
+  .dial__img--blank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, var(--bx-white), var(--bx-peach) 70%);
+    color: var(--bx-signal);
+    font-size: 22px;
+    letter-spacing: var(--bx-mono-track);
+  }
+
+  .dial__img.is-on {
+    opacity: 1;
+  }
+
+  /* ---------- motion ---------- */
+
+  @media (prefers-reduced-motion: no-preference) {
+
+    .ico__pad {
+      animation: mg-pad 2.4s var(--bx-ease) infinite;
+    }
+
+    .ico__press {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mg-press 1.6s var(--bx-ease) infinite;
+    }
+
+    .ico__press--b {
+      animation-delay: 0.8s;
+    }
+
+    .ico__play {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mg-breathe 1.8s ease-in-out infinite;
+    }
+
+    .ico__fill {
+      transform-box: fill-box;
+      transform-origin: 0 50%;
+      animation: mg-grow 3s linear infinite;
+    }
+
+    .ico__bar {
+      animation: mg-bar 1s ease-in-out infinite;
+    }
+
+    .ico__caret {
+      animation: mg-caret 1.1s steps(1) infinite;
+    }
+
+    .ico__bar--1 { --lo: 0.35; --hi: 0.95; }
+    .ico__bar--2 { --lo: 0.6; --hi: 0.3; animation-delay: -0.35s; animation-duration: 1.13s; }
+    .ico__bar--3 { --lo: 0.25; --hi: 1; animation-delay: -0.7s; animation-duration: 1.26s; }
+    .ico__bar--4 { --lo: 0.5; --hi: 0.7; animation-delay: -0.2s; animation-duration: 1.39s; }
+
+    .now.is-live .dock__prog.is-run {
+      animation: mg-grow 3.2s linear both;
+    }
+  }
+
+
+  @keyframes mg-pad {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(0.9px, 0); }
+    45% { transform: translate(0, 0.9px); }
+    70% { transform: translate(-0.9px, 0); }
+  }
+
+  @keyframes mg-press {
+    0%, 40%, 100% { transform: scale(1); opacity: 1; }
+    20% { transform: scale(0.55); opacity: 0.55; }
+  }
+
+  @keyframes mg-caret {
+    50% { opacity: 0.15; }
+  }
+
+  @keyframes mg-breathe {
+    50% { transform: scale(0.86); }
+  }
+
+  @keyframes mg-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  @keyframes mg-bar {
+    0%, 100% { transform: scaleY(var(--lo)); }
+    50% { transform: scaleY(var(--hi)); }
+  }
+
+
+  /* ---------- small screens ---------- */
+
+  @media (max-width: 560px) {
+    .now__label {
+      padding-left: 0;
+    }
+
+    .dock {
+      height: 132px;
+    }
+
+    .dial {
+      transform: scale(0.75);
+      transform-origin: 0 0;
+    }
+
+    .dock__bar {
+      left: 60px;
+      top: 22px;
+      height: 88px;
+      gap: 12px;
+      padding: 0 18px 0 80px;
+    }
+
+    .dock__track {
+      left: 80px;
+      right: 28px;
+    }
+
+    .dock__title {
+      font-size: 17px;
+    }
+
+    .dock__dots {
+      display: none;
+    }
+  }
+</style>

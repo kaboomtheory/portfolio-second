@@ -1,0 +1,1555 @@
+---
+/**
+ * Case study, glass edition, on the home's rules: glass over pastel light, captions
+ * under images, cobalt micrographics with no words. The first images from Sanity play
+ * as a pinned scroll sequence with a quoted word per step. The rest of the sections
+ * follow as the write-up: text, figures, quotes, results and video.
+ */
+import type { ProjectItem, ProjectStorySection } from '~/types/project'
+import { kernDisplay, pad, sanityDims, shortLabel, sized, srcset } from '~/lib/bx'
+import { croppedImage } from '~/utils/sanity'
+import { sanitizeEmbedUrl } from '~/utils/embed'
+
+interface Props {
+  project: ProjectItem
+  index: number
+  total: number
+  nextProject: ProjectItem | null
+  prevProject: ProjectItem | null
+}
+
+const { project, index, total, nextProject, prevProject } = Astro.props
+
+interface Fig {
+  src: string
+  alt: string
+  caption?: string
+}
+
+/* Flatten every image, in order, so the stage can take the first few. */
+const allFigs: Fig[] = []
+for (const s of project.sections) {
+  if (s.images?.length) {
+    for (const img of s.images) allFigs.push({ src: img.image, alt: img.alt || '', caption: img.caption })
+  } else if (s.image) {
+    allFigs.push({ src: s.image, alt: '', caption: s.caption })
+  }
+}
+const stageFigs = allFigs.length >= 2 ? allFigs.slice(0, 4) : []
+const stageSet = new Set(stageFigs.map((f) => f.src))
+const hero = stageFigs.length ? null : allFigs[0] ?? (project.thumbnail ? { src: project.thumbnail, alt: '' } : null)
+if (hero) stageSet.add(hero.src)
+
+/* One quoted word per step, from the project's own tags. */
+const tags = (project.tags ?? []).map(shortLabel).filter(Boolean)
+const stepWord = (i: number) => tags[i] ?? `Fig ${pad(i + 1)}`
+
+/* Body: drop images the stage already showed, and sections left empty. */
+type Block = ProjectStorySection & { figs?: Fig[] }
+const blocks: Block[] = project.sections
+  .map((s): Block => {
+    if (s.images?.length) {
+      const figs = s.images
+        .filter((img) => !stageSet.has(img.image))
+        .map((img) => ({ src: img.image, alt: img.alt || '', caption: img.caption }))
+      return { ...s, figs }
+    }
+    if (s.image && stageSet.has(s.image)) return { ...s, image: undefined }
+    return s
+  })
+  .filter((s) => {
+    if (s.type === 'spacer') return false
+    if (s.figs) return s.figs.length > 0
+    return Boolean(s.image || s.heading || s.body || s.url || s.stats?.length || (s.type === 'quote' && s.body))
+  })
+
+let figNo = stageFigs.length
+const nextFig = () => pad(++figNo)
+
+const firstWord = project.name.split(/\s+/)[0] ?? project.name
+const client = project.client?.trim() || 'Concept'
+const color = project.color && /^#[0-9a-f]{6}$/i.test(project.color) ? project.color : null
+const hasWriteup = blocks.length > 0
+
+/** Long email and A+ strips read better at a column width than full bleed. */
+const sparkle = (n: number) => {
+  const h = n / 2, k = n * 0.12
+  return `M${h} 0C${h + k} ${h - k} ${h + k} ${h - k} ${n} ${h}C${h + k} ${h + k} ${h + k} ${h + k} ${h} ${n}C${h - k} ${h + k} ${h - k} ${h + k} 0 ${h}C${h - k} ${h - k} ${h - k} ${h - k} ${h} 0Z`
+}
+const figTotal = pad(allFigs.length)
+
+/*
+ * Story mode: when a project has written sections (brief, decisions, takeaway),
+ * the page reads like a case study for a hiring manager: hero, overview, each
+ * decision beside an image, the rest of the work, then outcome. Projects with
+ * images only keep the pinned sequence and plates below.
+ */
+const textSecs = project.sections.filter((s) => s.type === 'textSection' && (s.heading || s.body))
+const story = textSecs.length > 0
+const byHeading = (h: string) => textSecs.find((s) => s.heading?.trim().toLowerCase() === h)
+const brief = byHeading('the brief')
+const did = byHeading('what i did')
+const decisionsSec = byHeading('key decisions')
+const takeaway = byHeading('what i took from it')
+const extraSecs = textSecs.filter((s) => ![brief, did, decisionsSec, takeaway].includes(s))
+const statRows = project.sections.filter((s) => s.type === 'statsRow' && s.stats?.length).flatMap((s) => s.stats ?? [])
+const paras = (body?: string) => (body ?? '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+
+/* "Headline sentence. The reasoning after it." becomes a title and its text. */
+const decisions = paras(decisionsSec?.body).map((p) => {
+  const m = p.match(/^(.{3,90}?[.?!])\s+(.+)$/s)
+  return m ? { title: m[1].replace(/\.$/, ''), text: m[2] } : { title: '', text: p }
+})
+
+type NumFig = Fig & { n: string }
+const numbered: NumFig[] = allFigs.map((f, i) => ({ ...f, n: pad(i + 1) }))
+const storyHero = numbered[0] ?? (project.thumbnail ? { src: project.thumbnail, alt: '', n: '01' } : null)
+const decisionFigs = numbered.slice(1, 1 + decisions.length)
+const moreFigs = numbered.slice(1 + decisionFigs.length)
+let secNo = 0
+const nextSec = () => `${pad(index + 1)}.${++secNo}`
+
+/** Wide strips (A+ modules, banners) get the full row under their text instead of a side column. */
+function isWide(src: string) {
+  const d = sanityDims(src)
+  return d ? d.w / d.h > 1.9 : false
+}
+
+function isTall(src: string) {
+  const d = sanityDims(src)
+  return d ? d.h / d.w > 1.4 : false
+}
+---
+
+<article class="cs" data-cs>
+  <!-- Header -->
+  <header class="bx-page cs-head">
+    <div class="bx-wrap cs-head__grid">
+      <div class="cs-head__text">
+        <p class="bx-sec">
+          § {pad(index + 1)} · <span class="bx-q">Case study</span>
+          <span class="cs-head__of">{pad(index + 1)} / {pad(total)}</span>
+        </p>
+        <h1 class="cs-head__h"><Fragment set:html={kernDisplay(project.name)} /><svg class="mg-spark" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></h1>
+        {project.summary && <p class="cs-head__sum">{project.summary}</p>}
+        <a href="#work" class="bx-pill bx-pill--ink cs-head__cta">See the work ↓</a>
+      </div>
+
+      <aside class="tag" aria-label="Project details">
+        <span class="tag__light" aria-hidden="true"></span>
+        <svg class="mg-glint" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d={sparkle(20)} /></svg>
+        <div class="tag__top">
+          <span class="bx-q">{firstWord}</span>
+          <span class="bx-mono">No. {pad(index + 1)} / {pad(total)}</span>
+        </div>
+        <dl class="tag__dl">
+          <div>
+            <dt class="bx-label">Client</dt>
+            <dd>{client}</dd>
+          </div>
+          {
+            project.role && (
+              <div>
+                <dt class="bx-label">Role</dt>
+                <dd>{project.role}</dd>
+              </div>
+            )
+          }
+          {
+            project.tags?.length ? (
+              <div>
+                <dt class="bx-label">Discipline</dt>
+                <dd>{project.tags.join(', ')}</dd>
+              </div>
+            ) : null
+          }
+          <div>
+            <dt class="bx-label">Plates</dt>
+            <dd><span class="bx-mono tag__num">{pad(allFigs.length)}</span></dd>
+          </div>
+          {
+            color && (
+              <div>
+                <dt class="bx-label">Key color</dt>
+                <dd>
+                  <span class="bx-hex">
+                    <span class="bx-hex__sw" data-swatch={color} aria-hidden="true" />
+                    {color.toUpperCase()}
+                  </span>
+                </dd>
+              </div>
+            )
+          }
+          {
+            project.projectUrl && (
+              <div>
+                <dt class="bx-label">Live</dt>
+                <dd>
+                  <a href={project.projectUrl} target="_blank" rel="noopener noreferrer">
+                    Visit site<span class="bx-sr"> (opens in new tab)</span> ↗
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+    </div>
+  </header>
+
+  <!-- Pinned sequence -->
+  {
+    !story && stageFigs.length > 0 && (
+      <section id="work" class="story" data-story data-steps={stageFigs.length} aria-label="Project images">
+        <div class="story__stage" data-stage data-step="0">
+          <span class="story__light" aria-hidden="true"></span>
+          <div class="story__figs">
+            {stageFigs.map((f, i) => {
+              const d = sanityDims(f.src)
+              return (
+                <figure class:list={['story__fig', `s${i}`]} data-fig={i}>
+                  <div class="story__plate" data-tilt data-vt-hero={i === 0 ? '' : undefined}>
+                    <button type="button" class="story__open bx-focus" data-lightbox={sized(f.src, 2200)} data-alt={f.alt}>
+                      <img
+                        src={sized(f.src, 1600)}
+                        srcset={srcset(f.src) || undefined}
+                        sizes="(min-width: 1200px) 960px, 90vw"
+                        alt={f.alt || `${project.name}, plate ${pad(i + 1)}`}
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        width={d?.w}
+                        height={d?.h}
+                      />
+                    </button>
+                    <p class="story__cap">
+                      <span class="bx-mono">{pad(i + 1)}/{figTotal}</span>
+                      {f.caption && <span>{f.caption}</span>}
+                    </p>
+                  </div>
+                </figure>
+              )
+            })}
+          </div>
+
+          <div class="story__words" aria-hidden="true">
+            {stageFigs.map((_, i) => (
+              <span class:list={['bx-q story__word', `s${i}`]}>{stepWord(i)}</span>
+            ))}
+          </div>
+
+          <ol class="story__rail" aria-hidden="true">
+            {stageFigs.map((_, i) => (
+              <li class:list={[`s${i}`]}>
+                <span class="bx-mono">{pad(i + 1)}</span>
+                <span class="bx-q">{stepWord(i)}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="story__meter" aria-hidden="true">
+            <span class="bx-mono story__count">
+              <span data-count>01</span> / {pad(stageFigs.length)}
+            </span>
+            <span class="story__track">
+              <span class="story__fill" data-fill />
+            </span>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    !story && hero && (
+      <div id="work" class="bx-page cs-hero">
+        <div class="bx-wrap">
+          <button type="button" class="cs-plate bx-focus" data-vt-hero={stageFigs.length === 0 ? '' : undefined} data-lightbox={sized(hero.src, 2200)} data-alt={hero.alt}>
+            <img src={sized(hero.src, 1600)} srcset={srcset(hero.src) || undefined} sizes="90vw" alt={hero.alt || project.name} decoding="async" />
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  <!-- Write-up -->
+  {
+    !story && hasWriteup && (
+      <div class="bx-page cs-body">
+        <div class="bx-wrap cs-body__flow">
+          <div class="cs-body__head">
+            <p class="bx-sec">§ {pad(index + 1)}.2 · <span class="bx-q">Plates</span></p>
+          </div>
+          {blocks.map((b) => {
+            if (b.type === 'statsRow' && b.stats?.length)
+              return (
+                <section class="results">
+                  <p class="bx-label">
+                    <span class="bx-q">Results</span>
+                  </p>
+                  <dl>
+                    {b.stats.map((s) => (
+                      <div>
+                        <dt class="bx-label">{s.label}</dt>
+                        <dd>{s.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )
+            if (b.type === 'quote')
+              return (
+                <figure class="cs-quote">
+                  <blockquote>{b.body}</blockquote>
+                  {b.author && (
+                    <figcaption>
+                      <span class="bx-label">{b.author}</span>
+                      {b.role && <span> · {b.role}</span>}
+                    </figcaption>
+                  )}
+                </figure>
+              )
+            if (b.type === 'videoEmbed') {
+              const src = sanitizeEmbedUrl(b.url)
+              return src ? (
+                <figure class="cs-video">
+                  <iframe src={src} title={b.caption || `${project.name} video`} loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen />
+                  {b.caption && <figcaption class="cs-cap">{b.caption}</figcaption>}
+                </figure>
+              ) : null
+            }
+            if (b.figs?.length) {
+              const cols = b.layout === 'three-col' ? 3 : b.layout === 'four-col' ? 4 : 2
+              return (
+                <div class:list={['cs-gallery', `cs-gallery--${b.figs.length === 1 ? 1 : cols}`]}>
+                  {b.figs.map((f) => {
+                    const n = nextFig()
+                    return (
+                      <figure class="cs-fig bx-reveal">
+                        <button type="button" class="cs-plate bx-focus" data-lightbox={sized(f.src, 2200)} data-alt={f.alt}>
+                          <img src={sized(f.src, 1280)} srcset={srcset(f.src, 1600) || undefined} sizes="(min-width: 900px) 45vw, 90vw" alt={f.alt || `${project.name}, plate ${n}`} loading="lazy" decoding="async" />
+                        </button>
+                        <figcaption class="cs-cap">
+                          <span class="bx-mono">{n}/{figTotal}</span>
+                          {f.caption && <span>{f.caption}</span>}
+                        </figcaption>
+                      </figure>
+                    )
+                  })}
+                </div>
+              )
+            }
+            const hasText = Boolean(b.heading || b.body)
+            const n = b.image ? nextFig() : ''
+            return (
+              <section class:list={['cs-sec', { 'cs-sec--split': b.image && hasText, 'cs-sec--flip': b.position === 'right' }]}>
+                {hasText && (
+                  <div class="cs-sec__text">
+                    {b.heading && <h2 class="cs-sec__h">{b.heading}</h2>}
+                    {b.body && b.body.split(/\n{2,}/).map((para) => <p>{para}</p>)}
+                  </div>
+                )}
+                {b.image && (
+                  <figure class:list={['cs-fig bx-reveal', `cs-fig--${b.layout || 'full'}`, { 'cs-fig--tall': isTall(b.image) }]}>
+                    <button type="button" class="cs-plate bx-focus" data-lightbox={sized(b.image, 2200)} data-alt="">
+                      <img src={sized(b.image, 1600)} srcset={srcset(b.image) || undefined} sizes="(min-width: 1300px) 1248px, 92vw" alt={`${project.name}, plate ${n}`} loading="lazy" decoding="async" />
+                    </button>
+                    <figcaption class="cs-cap">
+                      <span class="bx-mono">{n}/{figTotal}</span>
+                      {b.caption && <span>{b.caption}</span>}
+                    </figcaption>
+                  </figure>
+                )}
+              </section>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  <!-- Story mode -->
+  {
+    story && (
+      <Fragment>
+        {storyHero && (
+          <div id="work" class="bx-page cs-hero">
+            <div class="bx-wrap">
+              <figure class="cs-fig">
+                <button type="button" class="cs-plate bx-focus" data-vt-hero="" data-lightbox={sized(storyHero.src, 2200)} data-alt={storyHero.alt}>
+                  <img src={sized(storyHero.src, 1600)} srcset={srcset(storyHero.src) || undefined} sizes="90vw" alt={storyHero.alt || project.name} decoding="async" />
+                </button>
+                {storyHero.caption && (
+                  <figcaption class="cs-cap">
+                    <span class="bx-mono">{storyHero.n}/{figTotal}</span>
+                    <span>{storyHero.caption}</span>
+                  </figcaption>
+                )}
+              </figure>
+            </div>
+          </div>
+        )}
+
+        {(brief || did) && (
+          <section class="bx-page cs-part" aria-labelledby="cs-overview">
+            <div class="bx-wrap">
+              <p class="bx-sec" id="cs-overview">§ {nextSec()} · <span class="bx-q">Overview</span></p>
+              <div class="cs-ov">
+                {[brief, did].filter(Boolean).map((b) => (
+                  <div class="cs-ov__col">
+                    <h2 class="cs-sec__h">{b!.heading}</h2>
+                    {paras(b!.body).map((t) => <p>{t}</p>)}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {decisions.length > 0 && (
+          <section class="bx-page cs-part" aria-labelledby="cs-decisions">
+            <div class="bx-wrap">
+              <p class="bx-sec" id="cs-decisions">§ {nextSec()} · <span class="bx-q">Key decisions</span></p>
+              <ol class="cs-dec">
+                {decisions.map((d, i) => {
+                  const f = decisionFigs[i]
+                  return (
+                    <li class:list={['cs-dec__row', { 'cs-dec__row--fig': f && !isWide(f.src), 'cs-dec__row--wide': f && isWide(f.src), 'cs-dec__row--flip': f && !isWide(f.src) && i % 2 === 1 }]}>
+                      <div class="cs-dec__text">
+                        <span class="bx-mono cs-dec__n">{pad(i + 1)}</span>
+                        {d.title && <h3 class="cs-dec__h">{d.title}</h3>}
+                        <p>{d.text}</p>
+                      </div>
+                      {f && (
+                        <figure class:list={['cs-fig bx-reveal', { 'cs-fig--tall': isTall(f.src) }]}>
+                          <button type="button" class="cs-plate bx-focus" data-lightbox={sized(f.src, 2200)} data-alt={f.alt}>
+                            <img src={sized(f.src, 1280)} srcset={srcset(f.src, 1600) || undefined} sizes="(min-width: 900px) 55vw, 90vw" alt={f.alt || `${project.name}, plate ${f.n}`} loading="lazy" decoding="async" />
+                          </button>
+                          <figcaption class="cs-cap">
+                            <span class="bx-mono">{f.n}/{figTotal}</span>
+                            {f.caption && <span>{f.caption}</span>}
+                          </figcaption>
+                        </figure>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          </section>
+        )}
+
+        {extraSecs.map((b) => (
+          <section class="bx-page cs-part">
+            <div class="bx-wrap">
+              <p class="bx-sec">§ {nextSec()} · <span class="bx-q">{b.heading || 'Notes'}</span></p>
+              <div class="cs-ov cs-ov--one">
+                <div class="cs-ov__col">{paras(b.body).map((t) => <p>{t}</p>)}</div>
+              </div>
+            </div>
+          </section>
+        ))}
+
+        {moreFigs.length > 0 && (
+          <section class="bx-page cs-part" aria-labelledby="cs-more">
+            <div class="bx-wrap">
+              <p class="bx-sec" id="cs-more">§ {nextSec()} · <span class="bx-q">More of the work</span></p>
+              <div class:list={['cs-gallery', `cs-gallery--${moreFigs.length === 1 ? 1 : 2}`, 'cs-more']}>
+                {moreFigs.map((f) => (
+                  <figure class="cs-fig bx-reveal">
+                    <button type="button" class="cs-plate bx-focus" data-lightbox={sized(f.src, 2200)} data-alt={f.alt}>
+                      <img src={sized(f.src, 1280)} srcset={srcset(f.src, 1600) || undefined} sizes="(min-width: 900px) 45vw, 90vw" alt={f.alt || `${project.name}, plate ${f.n}`} loading="lazy" decoding="async" />
+                    </button>
+                    <figcaption class="cs-cap">
+                      <span class="bx-mono">{f.n}/{figTotal}</span>
+                      {f.caption && <span>{f.caption}</span>}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {(statRows.length > 0 || takeaway) && (
+          <section class="bx-page cs-part cs-part--last" aria-labelledby="cs-outcome">
+            <div class="bx-wrap">
+              <p class="bx-sec" id="cs-outcome">§ {nextSec()} · <span class="bx-q">Outcome</span></p>
+              <div class:list={['cs-out', { 'cs-out--two': statRows.length > 0 && takeaway }]}>
+                {statRows.length > 0 && (
+                  <dl class="cs-out__stats">
+                    {statRows.map((st) => (
+                      <div>
+                        <dd>{st.value}</dd>
+                        <dt class="bx-label">{st.label}</dt>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {takeaway && (
+                  <div class="cs-ov__col">
+                    <h2 class="cs-sec__h">{takeaway.heading}</h2>
+                    {paras(takeaway.body).map((t) => <p>{t}</p>)}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+      </Fragment>
+    )
+  }
+
+  <!-- Next -->
+  <nav class="bx-page cs-next" aria-label="More projects">
+    <div class="bx-wrap cs-next__grid">
+      {
+        nextProject && (
+          <a href={`/projects/${nextProject.slug}`} class="next bx-focus">
+            <span class="next__head">
+              <span class="bx-sec">§ {pad(index + 2)} · <span class="bx-q">Next project</span></span>
+              <span class="bx-mono next__of">{pad(index + 2)}/{pad(total)}</span>
+            </span>
+            <span class="next__row">
+              <span class="next__name" set:html={kernDisplay(nextProject.name)} />
+              <span class="next__go" aria-hidden="true">→</span>
+            </span>
+            <span class="next__media">
+              {nextProject.thumbnail && (() => {
+                const wide = croppedImage(nextProject.thumbnailSource, 21 / 9, [640, 960, 1280, 1600, 2000])
+                const tall = croppedImage(nextProject.thumbnailSource, 4 / 3, [400, 640, 800, 1000])
+                const img = <img data-vt-slug={nextProject.slug} src={wide?.src ?? sized(nextProject.thumbnail, 1600)} srcset={(wide?.srcset ?? srcset(nextProject.thumbnail)) || undefined} sizes="(min-width: 1300px) 1248px, 92vw" alt="" loading="lazy" decoding="async" />
+                return tall ? (
+                  <picture>
+                    <source media="(max-width: 640px)" srcset={tall.srcset} sizes="92vw" />
+                    {img}
+                  </picture>
+                ) : img
+              })()}
+            </span>
+          </a>
+        )
+      }
+      <div class="cs-next__links">
+        {prevProject && (
+          <a href={`/projects/${prevProject.slug}`} class="bx-pill bx-pill--line bx-pill--sm">← {prevProject.name}</a>
+        )}
+        <a href="/#work" class="bx-pill bx-pill--line bx-pill--sm">All projects</a>
+      </div>
+    </div>
+  </nav>
+
+  <dialog class="lb" data-lb aria-label="Image viewer">
+    <button type="button" class="lb__close bx-pill bx-pill--ink bx-pill--sm" data-lb-close>Close</button>
+    <img data-lb-img alt="" />
+  </dialog>
+</article>
+
+<script>
+  import { initCaseStudy } from '~/scripts/bxCaseStudy'
+  import { initReveal } from '~/scripts/bxReveal'
+  initCaseStudy()
+  initReveal()
+</script>
+
+<style>
+  /* ---------- header ---------- */
+
+  .cs {
+    overflow-x: clip;
+  }
+
+  .cs-head {
+    padding-top: 136px;
+    padding-bottom: 72px;
+  }
+
+
+  .cs-head__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: end;
+    gap: 64px;
+  }
+
+  .cs-head__text {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+  }
+
+  .cs-head__of {
+    margin-left: 10px;
+    color: var(--bx-mid);
+  }
+
+  .cs-head__h {
+    margin: 6px 0 0 -0.04em;
+    font-weight: 700;
+    font-size: clamp(56px, 8vw, 120px);
+    line-height: 0.9;
+    letter-spacing: var(--bx-track-display);
+    word-spacing: var(--bx-word-display);
+    text-wrap: balance;
+  }
+
+  .cs-head__sum {
+    margin: 10px 0 0;
+    max-width: 620px;
+    font-size: clamp(18px, 1.6vw, 22px);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .cs-head__cta {
+    align-self: flex-start;
+    margin-top: 10px;
+  }
+
+  /* Care tag spec sheet */
+  /* Project details in glass over pastel light, like the home's tags. */
+  .tag {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    padding: 24px 24px 18px;
+    border-radius: 28px;
+    background: var(--bx-glass-fill);
+    backdrop-filter: var(--bx-blur);
+    -webkit-backdrop-filter: var(--bx-blur);
+    border: 1px solid var(--bx-glass-border);
+    box-shadow: inset 0 1px 0 var(--bx-glass-hi), var(--bx-shadow-glass);
+  }
+
+  .tag__light {
+    position: absolute;
+    z-index: -2;
+    top: -120px;
+    left: -120px;
+    width: 560px;
+    height: 520px;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side at 62% 34%, var(--bx-sky), transparent),
+      radial-gradient(closest-side at 38% 62%, var(--bx-blush), transparent 85%),
+      radial-gradient(closest-side at 70% 78%, var(--bx-lemon), transparent 80%);
+    opacity: 0.85;
+    filter: blur(14px);
+    pointer-events: none;
+  }
+
+  .mg-spark {
+    display: inline-block;
+    vertical-align: top;
+    margin: 0.08em 0 0 0.12em;
+    fill: var(--bx-signal);
+  }
+
+  .mg-glint {
+    position: absolute;
+    z-index: 2;
+    top: -10px;
+    right: 26px;
+    fill: var(--bx-white);
+    filter: drop-shadow(0 0 2px rgba(var(--bx-signal-rgb), 0.6));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mg-spark, .mg-glint { animation: mg-twinkle 3.2s ease-in-out infinite; }
+    .mg-glint { animation-delay: 1.1s; }
+  }
+
+  @keyframes mg-twinkle {
+    0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+    50% { transform: scale(0.55) rotate(45deg); opacity: 0.5; }
+  }
+
+  .tag__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--bx-rule-strong);
+    font-size: 15px;
+    letter-spacing: var(--bx-track-small);
+  }
+
+  .tag__top .bx-mono {
+    font-size: 11px;
+    letter-spacing: var(--bx-mono-track);
+    color: var(--bx-mid);
+  }
+
+  .tag__dl {
+    margin: 0;
+  }
+
+  .tag__dl > div {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--bx-rule);
+  }
+
+  .tag__dl dt {
+    font-size: 11px;
+    padding-top: 2px;
+  }
+
+  .tag__dl dd {
+    margin: 0;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.35;
+    letter-spacing: var(--bx-track-caps-lg);
+    text-transform: uppercase;
+  }
+
+  .tag__dl dd a {
+    color: var(--bx-signal);
+  }
+
+  .tag__num {
+    font-weight: 500;
+    letter-spacing: var(--bx-mono-track);
+  }
+
+
+  /* ---------- pinned sequence ---------- */
+
+  .story {
+    position: relative;
+    height: calc(var(--steps, 4) * 100svh);
+    scroll-margin-top: 0;
+  }
+
+  .story[data-steps='2'] { --steps: 2; }
+  .story[data-steps='3'] { --steps: 3; }
+  .story[data-steps='4'] { --steps: 4; }
+
+  .story__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    perspective: 1600px;
+  }
+
+  .story__figs {
+    position: absolute;
+    inset: 0;
+  }
+
+  .story__fig {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 120px calc(var(--bx-gutter) + 200px) 110px;
+    perspective: 1600px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s var(--bx-ease-out);
+  }
+
+  /* The plate shrink-wraps the image, so the marks measure the real picture. */
+  .story__plate {
+    position: relative;
+    max-width: 100%;
+    transform-style: preserve-3d;
+    transform: scale(0.97) rotateX(var(--tilt, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.8s var(--bx-ease-out);
+  }
+
+  .story__open,
+  .cs-plate {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .story__open {
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--bx-white);
+    box-shadow: 0 40px 80px -40px rgba(var(--bx-ink-rgb), 0.45);
+  }
+
+  .story__fig img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(960px, 100%);
+    max-height: calc(100svh - 230px);
+  }
+
+  /* The caption sits under the image: number, then his caption when there is one. */
+  .story__cap {
+    position: absolute;
+    top: 100%;
+    left: 4px;
+    right: 4px;
+    display: flex;
+    gap: 10px;
+    margin: 14px 0 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--bx-mid);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.5s ease 0.2s, transform 0.5s var(--bx-ease-out) 0.2s;
+  }
+
+  .story__cap .bx-mono {
+    flex: none;
+    font-size: 12px;
+    color: var(--bx-signal);
+    padding-top: 2px;
+  }
+
+  .story__light {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    width: min(1100px, 90vw);
+    height: 80svh;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background:
+      radial-gradient(closest-side at 30% 40%, var(--bx-sky), transparent),
+      radial-gradient(closest-side at 70% 60%, var(--bx-blush), transparent 85%),
+      radial-gradient(closest-side at 50% 85%, var(--bx-lemon), transparent 80%);
+    opacity: 0.55;
+    filter: blur(20px);
+    pointer-events: none;
+  }
+
+  .story__words {
+    position: absolute;
+    left: max(var(--bx-gutter), env(safe-area-inset-left, 0px));
+    top: 50%;
+    pointer-events: none;
+  }
+
+  .story__word {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--bx-ink);
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.5s ease,
+      transform 0.6s var(--bx-ease-out);
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+
+  .story__rail {
+    position: absolute;
+    right: max(var(--bx-gutter), env(safe-area-inset-right, 0px));
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0 0 0 16px;
+    list-style: none;
+    border-left: 1px solid var(--bx-rule);
+  }
+
+  .story__rail li {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    font-size: 11px;
+    color: var(--bx-mid);
+    opacity: 0.55;
+    transition: opacity 0.3s ease, color 0.3s ease;
+  }
+
+  .story__rail .bx-mono {
+    color: var(--bx-signal);
+    letter-spacing: var(--bx-mono-track);
+  }
+
+  .story__meter {
+    position: absolute;
+    left: max(var(--bx-gutter), env(safe-area-inset-left, 0px));
+    bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .story__count {
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--bx-ink);
+    letter-spacing: 0.08em;
+  }
+
+  /* Ruler track: ticks every 10%, with a 3px cobalt fill. */
+  .story__track {
+    position: relative;
+    width: 180px;
+    height: 9px;
+    background:
+      repeating-linear-gradient(90deg, var(--bx-rule-strong) 0 1px, transparent 1px 18px) left bottom / 100% 5px no-repeat,
+      linear-gradient(var(--bx-rule-strong), var(--bx-rule-strong)) left bottom / 100% 1px no-repeat;
+  }
+
+  .story__fill {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--bx-signal);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0));
+  }
+
+  /* Step visibility */
+  [data-step='0'] .s0,
+  [data-step='1'] .s1,
+  [data-step='2'] .s2,
+  [data-step='3'] .s3 {
+    opacity: 1;
+  }
+
+  [data-step='0'] .story__fig.s0 .story__plate,
+  [data-step='1'] .story__fig.s1 .story__plate,
+  [data-step='2'] .story__fig.s2 .story__plate,
+  [data-step='3'] .story__fig.s3 .story__plate {
+    transform: rotateX(var(--tilt, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.1s linear;
+  }
+
+  [data-step='0'] .story__fig.s0 .story__cap,
+  [data-step='1'] .story__fig.s1 .story__cap,
+  [data-step='2'] .story__fig.s2 .story__cap,
+  [data-step='3'] .story__fig.s3 .story__cap {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-step='0'] .story__word.s0,
+  [data-step='1'] .story__word.s1,
+  [data-step='2'] .story__word.s2,
+  [data-step='3'] .story__word.s3 {
+    transform: none;
+  }
+
+  [data-step='0'] .story__rail .s0,
+  [data-step='1'] .story__rail .s1,
+  [data-step='2'] .story__rail .s2,
+  [data-step='3'] .story__rail .s3 {
+    color: var(--bx-ink);
+  }
+
+  /* Only the current image takes clicks. */
+  [data-step='0'] .story__fig.s0,
+  [data-step='1'] .story__fig.s1,
+  [data-step='2'] .story__fig.s2,
+  [data-step='3'] .story__fig.s3 {
+    pointer-events: auto;
+  }
+
+  /* ---------- single hero ---------- */
+
+  .cs-hero .cs-plate {
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--bx-white);
+  }
+
+  .cs-hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ---------- write-up ---------- */
+
+  .cs-body {
+    padding-top: 96px;
+  }
+
+  .cs-body__flow {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(48px, 6vw, 88px);
+  }
+
+  .cs-body__head {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: -24px;
+  }
+
+  .cs-sec {
+    display: grid;
+    gap: 32px;
+    min-width: 0;
+  }
+
+  .cs-sec--split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+  }
+
+  .cs-sec--flip .cs-sec__text {
+    order: 2;
+  }
+
+  .cs-sec__text {
+    max-width: 640px;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--bx-ink);
+  }
+
+  .cs-sec__h {
+    margin: 0 0 14px;
+    font-weight: 700;
+    font-size: clamp(28px, 2.8vw, 38px);
+    line-height: 1.05;
+    letter-spacing: var(--bx-track-h3);
+  }
+
+  .cs-sec__text p {
+    margin: 0 0 14px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--bx-ink-soft);
+  }
+
+  .cs-fig {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* Height follows the image; 100% here took the caption's height too, and the button centred the image in a white band. */
+  .cs-fig .cs-plate {
+    height: auto;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--bx-white);
+  }
+
+  .cs-fig img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .cs-fig--medium {
+    width: min(100%, 760px);
+    margin: 0 auto;
+  }
+
+  .cs-fig--tall {
+    width: min(100%, 640px);
+    margin: 0 auto;
+  }
+
+  .cs-fig--large {
+    width: min(100%, 1040px);
+    margin: 0 auto;
+  }
+
+  .cs-cap {
+    display: flex;
+    gap: 14px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--bx-mid);
+    letter-spacing: var(--bx-track-small);
+  }
+
+  .cs-cap .bx-mono {
+    flex: none;
+    font-size: 12px;
+    color: var(--bx-signal);
+    padding-top: 2px;
+  }
+
+  .cs-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+    align-items: start;
+  }
+
+  .cs-gallery--1 { grid-template-columns: 1fr; }
+  .cs-gallery--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cs-gallery--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .cs-quote {
+    margin: 0;
+    max-width: 900px;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--bx-ink);
+  }
+
+  .cs-quote blockquote {
+    margin: 0;
+    font-weight: 600;
+    font-size: clamp(26px, 3vw, 40px);
+    line-height: 1.15;
+    letter-spacing: var(--bx-track-h3);
+  }
+
+  .cs-quote blockquote::before { content: '"'; }
+  .cs-quote blockquote::after { content: '"'; }
+
+  .cs-quote figcaption {
+    margin-top: 14px;
+    color: var(--bx-mid);
+  }
+
+  .results {
+    padding-top: 22px;
+    border-top: 1.5px solid var(--bx-ink);
+  }
+
+  .results dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 24px;
+    margin: 18px 0 0;
+  }
+
+  .results dd {
+    margin: 6px 0 0;
+    font-family: var(--bx-mono);
+    font-size: clamp(36px, 4vw, 56px);
+    letter-spacing: -0.02em;
+    color: var(--bx-ink);
+  }
+
+  .cs-video {
+    margin: 0;
+  }
+
+  .cs-video iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 14px;
+  }
+
+  /* ---------- next ---------- */
+
+  /* The next project is its own block: ink rule, its own § head, big title, then the image. */
+  .cs-next {
+    padding-top: clamp(112px, 12vw, 176px);
+  }
+
+  .cs-next__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .next {
+    display: block;
+    width: 100%;
+    padding-top: 24px;
+    border-top: 1.5px solid var(--bx-ink);
+    color: var(--bx-ink);
+    text-decoration: none;
+  }
+
+  .next__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .next__of {
+    font-size: 12px;
+    letter-spacing: var(--bx-mono-track);
+    color: var(--bx-signal);
+  }
+
+  .next__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 22px 0 32px;
+  }
+
+  .next__name {
+    min-width: 0;
+    font-weight: 700;
+    font-size: clamp(48px, 7.2vw, 104px);
+    line-height: 0.92;
+    letter-spacing: var(--bx-track-display);
+    word-spacing: var(--bx-word-display);
+    text-wrap: balance;
+    transition: color 0.3s ease;
+  }
+
+  .next__go {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(56px, 6vw, 80px);
+    height: clamp(56px, 6vw, 80px);
+    margin-bottom: 0.2em;
+    border-radius: var(--bx-pill);
+    background: var(--bx-ink);
+    color: var(--bx-bg);
+    font-size: clamp(22px, 2.2vw, 30px);
+    transition:
+      transform 0.4s var(--bx-ease-out),
+      background-color 0.3s ease;
+  }
+
+  .next__media {
+    display: block;
+    aspect-ratio: 21 / 9;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--bx-white);
+    transition:
+      transform 0.5s var(--bx-ease-out),
+      box-shadow 0.5s var(--bx-ease-out);
+  }
+
+  .next__media picture {
+    display: contents;
+  }
+
+  .next img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--bx-ease-out);
+  }
+
+  .next:hover .next__name {
+    color: var(--bx-signal);
+  }
+
+  .next:hover .next__go {
+    background: var(--bx-signal);
+    transform: rotate(-45deg);
+  }
+
+  .next:hover .next__media {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 40px -24px rgba(var(--bx-ink-rgb), 0.45);
+  }
+
+  .next:hover img {
+    transform: scale(1.03);
+  }
+
+  .next:active .next__media {
+    transform: translateY(-1px) scale(0.995);
+    transition-duration: 0.15s;
+  }
+
+  .cs-next__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cs-next__links .bx-pill {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---------- lightbox ---------- */
+
+  .lb {
+    width: 100vw;
+    height: 100svh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(243, 247, 251, 0.94);
+    -webkit-backdrop-filter: var(--bx-blur);
+    backdrop-filter: var(--bx-blur);
+  }
+
+  .lb[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  .lb::backdrop {
+    background: transparent;
+  }
+
+  .lb img {
+    max-width: calc(100vw - 48px);
+    max-height: calc(100svh - 120px);
+    object-fit: contain;
+    border-radius: 8px;
+    background: var(--bx-white);
+  }
+
+  .lb__close {
+    position: absolute;
+    top: calc(20px + env(safe-area-inset-top, 0px));
+    right: max(20px, env(safe-area-inset-right, 0px));
+  }
+
+  /* ---------- responsive ---------- */
+
+  @media (max-width: 1100px) {
+    .story__rail {
+      display: none;
+    }
+
+    .story__fig {
+      padding-left: calc(var(--bx-gutter) + 40px);
+      padding-right: calc(var(--bx-gutter) + 40px);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .cs-head__grid {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+
+    .tag {
+      max-width: 400px;
+    }
+
+    .cs-sec--split {
+      grid-template-columns: 1fr;
+    }
+
+    .cs-sec--flip .cs-sec__text {
+      order: 0;
+    }
+
+    .cs-gallery--3,
+    .cs-gallery--4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .cs-head {
+      padding-top: 112px;
+      padding-bottom: 48px;
+    }
+
+    .story__fig {
+      padding: 110px 20px 150px;
+    }
+
+    .story__fig img {
+      max-height: calc(100svh - 280px);
+    }
+
+    .story__words {
+      left: 50%;
+      top: auto;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .story__word {
+      writing-mode: horizontal-tb;
+      rotate: none;
+      transform: translate(-50%, 10px);
+    }
+
+    [data-step='0'] .story__word.s0,
+    [data-step='1'] .story__word.s1,
+    [data-step='2'] .story__word.s2,
+    [data-step='3'] .story__word.s3 {
+      transform: translate(-50%, 0);
+    }
+
+    .story__meter {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .story__track {
+      width: 120px;
+    }
+
+    .cs-gallery,
+    .cs-gallery--3,
+    .cs-gallery--4 {
+      grid-template-columns: 1fr;
+    }
+
+    .mg-spark {
+      display: none;
+    }
+
+    .next__media {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  /* ---------- story mode ---------- */
+
+  .cs-part {
+    padding-top: clamp(72px, 9vw, 128px);
+  }
+
+  .cs-part--last {
+    padding-bottom: 24px;
+  }
+
+  .cs-part .bx-sec {
+    margin: 0 0 28px;
+  }
+
+  .cs-ov {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px clamp(32px, 5vw, 72px);
+  }
+
+  .cs-ov--one {
+    grid-template-columns: minmax(0, 760px);
+  }
+
+  .cs-ov__col {
+    min-width: 0;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--bx-ink);
+  }
+
+  .cs-ov__col p,
+  .cs-dec__text p {
+    margin: 0 0 14px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--bx-ink-soft);
+    text-wrap: pretty;
+  }
+
+  .cs-dec {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(48px, 6vw, 96px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cs-dec__row {
+    display: grid;
+    grid-template-columns: minmax(0, 760px);
+    gap: 32px clamp(32px, 5vw, 64px);
+    align-items: center;
+  }
+
+  .cs-dec__row--fig {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .cs-dec__row--flip .cs-dec__text {
+    order: 2;
+  }
+
+  .cs-dec__row--wide {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-dec__row--wide .cs-dec__text {
+    max-width: 760px;
+  }
+
+  .cs-dec__text {
+    min-width: 0;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--bx-ink);
+  }
+
+  .cs-dec__n {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--bx-signal);
+  }
+
+  .cs-dec__h {
+    margin: 0 0 12px;
+    font-weight: 700;
+    font-size: clamp(24px, 2.4vw, 32px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .cs-out {
+    display: grid;
+    grid-template-columns: minmax(0, 760px);
+    gap: 32px clamp(32px, 5vw, 72px);
+  }
+
+  .cs-out--two {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+
+  .cs-out__stats {
+    display: grid;
+    gap: 24px;
+    margin: 0;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--bx-ink);
+  }
+
+  .cs-out__stats dd {
+    margin: 0 0 6px;
+    font-family: var(--bx-mono);
+    font-size: clamp(44px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--bx-ink);
+  }
+
+  @media (max-width: 900px) {
+    .cs-ov,
+    .cs-dec__row--fig,
+    .cs-out--two {
+      grid-template-columns: 1fr;
+    }
+
+    .cs-dec__row--flip .cs-dec__text {
+      order: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story__plate {
+      transform: none !important;
+    }
+  }
+</style>

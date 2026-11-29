@@ -1,0 +1,354 @@
+---
+/**
+ * Home hero backdrop. Three layers, all decorative (aria-hidden, no clicks):
+ *  1. A slow Sky-palette gradient: soft pastel lights that drift on long loops.
+ *  2. Film grain, a fractal-noise tile that flickers a few frames a second.
+ *  3. The Redline field: a canvas grid of faint cobalt crosshairs. Around the
+ *     cursor they bend away, brighten and turn into short lines that point at it.
+ *
+ * Touch screens and reduced motion get the same picture, held still: the lights
+ * do not drift, the grain does not flicker and the grid is drawn once.
+ * Without JS the gradient and grain still show; only the grid needs the script.
+ */
+---
+
+<div class="field" aria-hidden="true">
+  <div class="field__lights">
+    <span class="field__l field__l--1"></span>
+    <span class="field__l field__l--2"></span>
+    <span class="field__l field__l--3"></span>
+    <span class="field__l field__l--4"></span>
+    <span class="field__l field__l--5"></span>
+  </div>
+  <span class="field__grain"></span>
+  <canvas class="field__grid" data-hero-field></canvas>
+</div>
+
+<script>
+  /* Grid geometry, in CSS px. */
+  const GAP = 30
+  const ARM = 3.5
+  const RADIUS = 230
+  const PUSH = 16
+  const BASE = 0.15
+  const LIT = 0.85
+  const COBALT = '42, 85, 201'
+
+  function init(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const still =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+    let w = 0
+    let h = 0
+    let cols = 0
+    let rows = 0
+    let ox = 0
+    let oy = 0
+
+    /* Pointer target, eased pointer, and how strongly the field reacts (0 to 1). */
+    const target = { x: -9999, y: -9999, on: false }
+    const eased = { x: -9999, y: -9999 }
+    let power = 0
+    let raf = 0
+    let visible = true
+
+    const size = () => {
+      const r = canvas.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      w = r.width
+      h = r.height
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(h * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      cols = Math.ceil(w / GAP) + 1
+      rows = Math.ceil(h / GAP) + 1
+      /* Center the grid so the margins match on both sides. */
+      ox = (w - (cols - 1) * GAP) / 2
+      oy = (h - (rows - 1) * GAP) / 2
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h)
+      ctx.lineCap = 'round'
+
+      /* Resting crosshairs go in one path; the lit ones are drawn after, one by one. */
+      const lit: { x: number; y: number; dx: number; dy: number; f: number }[] = []
+      ctx.beginPath()
+      for (let j = 0; j < rows; j++) {
+        const y = oy + j * GAP
+        for (let i = 0; i < cols; i++) {
+          const x = ox + i * GAP
+          let f = 0
+          let dx = 0
+          let dy = 0
+          if (power > 0.001) {
+            dx = x - eased.x
+            dy = y - eased.y
+            const d = Math.hypot(dx, dy)
+            if (d < RADIUS) {
+              const t = 1 - d / RADIUS
+              f = t * t * (3 - 2 * t) * power
+              if (d > 0.001) {
+                dx /= d
+                dy /= d
+              } else {
+                dx = 0
+                dy = -1
+              }
+            }
+          }
+          if (f > 0.02) {
+            lit.push({ x, y, dx, dy, f })
+          } else {
+            ctx.moveTo(x - ARM, y)
+            ctx.lineTo(x + ARM, y)
+            ctx.moveTo(x, y - ARM)
+            ctx.lineTo(x, y + ARM)
+          }
+        }
+      }
+      ctx.strokeStyle = `rgba(${COBALT}, ${BASE})`
+      ctx.lineWidth = 1
+      ctx.stroke()
+
+      for (const m of lit) {
+        /* Pushed out along the line from the cursor, then drawn as a stroke on that line. */
+        const px = m.x + m.dx * PUSH * m.f
+        const py = m.y + m.dy * PUSH * m.f
+        const len = ARM + 11 * m.f
+        const cross = ARM * (1 - m.f)
+        ctx.beginPath()
+        ctx.moveTo(px - m.dx * len, py - m.dy * len)
+        ctx.lineTo(px + m.dx * len, py + m.dy * len)
+        if (cross > 0.4) {
+          ctx.moveTo(px + m.dy * cross, py - m.dx * cross)
+          ctx.lineTo(px - m.dy * cross, py + m.dx * cross)
+        }
+        ctx.strokeStyle = `rgba(${COBALT}, ${(BASE + (LIT - BASE) * m.f).toFixed(3)})`
+        ctx.lineWidth = 1 + 0.5 * m.f
+        ctx.stroke()
+      }
+    }
+
+    const tick = () => {
+      raf = 0
+      const k = 0.16
+      if (eased.x < -9000) {
+        eased.x = target.x
+        eased.y = target.y
+      } else {
+        eased.x += (target.x - eased.x) * k
+        eased.y += (target.y - eased.y) * k
+      }
+      power += ((target.on ? 1 : 0) - power) * 0.1
+      draw()
+      const moving = Math.abs(target.x - eased.x) + Math.abs(target.y - eased.y) > 0.3
+      const fading = Math.abs((target.on ? 1 : 0) - power) > 0.002
+      if (visible && (moving || fading)) raf = requestAnimationFrame(tick)
+      else if (!target.on && power < 0.002) {
+        power = 0
+        eased.x = eased.y = -9999
+        draw()
+      }
+    }
+
+    const wake = () => {
+      if (!raf && visible) raf = requestAnimationFrame(tick)
+    }
+
+    size()
+    draw()
+    canvas.classList.add('is-on')
+
+    new ResizeObserver(() => {
+      size()
+      draw()
+    }).observe(canvas)
+
+    if (still) return
+
+    let cx = -1
+    let cy = -1
+    const aim = () => {
+      const r = canvas.getBoundingClientRect()
+      const x = cx - r.left
+      const y = cy - r.top
+      target.x = x
+      target.y = y
+      target.on = cx >= 0 && x >= 0 && y >= 0 && x <= r.width && y <= r.height
+      wake()
+    }
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return
+        cx = e.clientX
+        cy = e.clientY
+        aim()
+      },
+      { passive: true },
+    )
+    document.documentElement.addEventListener('pointerleave', () => {
+      cx = cy = -1
+      aim()
+    })
+    /* Scrolling moves the grid under a still cursor: re-aim from the last known position. */
+    window.addEventListener('scroll', () => { if (cx >= 0) aim() }, { passive: true })
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) wake()
+    }).observe(canvas)
+  }
+
+  document.querySelectorAll<HTMLCanvasElement>('[data-hero-field]').forEach(init)
+</script>
+
+<style>
+  .field {
+    position: absolute;
+    z-index: -1;
+    /* Full bleed, from the top of the page (under the nav) to the end of the intro. */
+    top: calc(-1 * var(--field-top, 136px));
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+
+  /* ---------- 1. Sky lights ---------- */
+
+  .field__lights {
+    position: absolute;
+    inset: 0;
+  }
+
+  .field__l {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  .field__l--1 {
+    top: -30%;
+    left: -12%;
+    width: max(64vw, 560px);
+    height: max(64vw, 560px);
+    background: radial-gradient(closest-side, var(--bx-sky) 18%, rgba(176, 230, 255, 0));
+    opacity: 0.95;
+  }
+
+  .field__l--2 {
+    top: 6%;
+    left: 30%;
+    width: max(52vw, 460px);
+    height: max(52vw, 460px);
+    background: radial-gradient(closest-side, var(--bx-peach) 18%, rgba(207, 224, 255, 0));
+  }
+
+  .field__l--3 {
+    top: -24%;
+    right: -14%;
+    width: max(58vw, 520px);
+    height: max(58vw, 520px);
+    background: radial-gradient(closest-side, var(--bx-blush) 18%, rgba(226, 220, 255, 0));
+  }
+
+  .field__l--4 {
+    bottom: -26%;
+    right: 4%;
+    width: max(44vw, 420px);
+    height: max(44vw, 420px);
+    background: radial-gradient(closest-side, var(--bx-lemon) 18%, rgba(254, 240, 200, 0));
+    opacity: 0.9;
+  }
+
+  .field__l--5 {
+    bottom: -20%;
+    left: 8%;
+    width: max(36vw, 380px);
+    height: max(36vw, 380px);
+    background: radial-gradient(closest-side, var(--bx-mint) 18%, rgba(200, 240, 232, 0));
+    opacity: 0.8;
+  }
+
+  /* Phones: the intro is tall and narrow, so spread the lights down its length. */
+  @media (max-width: 960px) {
+    .field__l--2 { top: 30%; left: -30%; }
+    .field__l--4 { bottom: 4%; right: -40%; }
+    .field__l--5 { bottom: 22%; left: -35%; }
+  }
+
+  /* ---------- 2. Grain ---------- */
+
+  .field__grain {
+    position: absolute;
+    inset: -60px;
+    opacity: 0.2;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  /* ---------- 3. Redline grid ---------- */
+
+  .field__grid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 900ms var(--bx-ease);
+  }
+
+  .field__grid.is-on {
+    opacity: 1;
+  }
+
+  /* ---------- motion ---------- */
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .field__l--1 { animation: field-a 26s var(--bx-ease-in-out) infinite alternate; }
+    .field__l--2 { animation: field-b 32s var(--bx-ease-in-out) infinite alternate; }
+    .field__l--3 { animation: field-c 29s var(--bx-ease-in-out) infinite alternate; }
+    .field__l--4 { animation: field-b 36s var(--bx-ease-in-out) -12s infinite alternate-reverse; }
+    .field__l--5 { animation: field-a 34s var(--bx-ease-in-out) -8s infinite alternate-reverse; }
+    .field__grain { animation: field-grain 0.9s steps(6) infinite; }
+  }
+
+  @keyframes field-a {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(14vw, 8%, 0) scale(1.12); }
+    100% { transform: translate3d(4vw, 18%, 0) scale(0.94); }
+  }
+
+  @keyframes field-b {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-16vw, -10%, 0) scale(0.9); }
+    100% { transform: translate3d(-6vw, 12%, 0) scale(1.1); }
+  }
+
+  @keyframes field-c {
+    0% { transform: translate3d(0, 0, 0) scale(1.05); }
+    50% { transform: translate3d(-10vw, 20%, 0) scale(1.15); }
+    100% { transform: translate3d(-22vw, 6%, 0) scale(0.95); }
+  }
+
+  @keyframes field-grain {
+    0% { transform: translate3d(0, 0, 0); }
+    17% { transform: translate3d(-22px, 14px, 0); }
+    33% { transform: translate3d(18px, -26px, 0); }
+    50% { transform: translate3d(-9px, 31px, 0); }
+    67% { transform: translate3d(27px, 8px, 0); }
+    83% { transform: translate3d(-31px, -12px, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+</style>

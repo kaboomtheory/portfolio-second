@@ -154,6 +154,8 @@ export interface ProjectItem {
   name: string
   summary?: string
   thumbnail: string
+  /** Raw Sanity image (with crop + hotspot) for CDN-side cropping. */
+  thumbnailSource?: SanityImage
   protected?: boolean
   underConstruction?: boolean
   tags?: string[]
