@@ -77,6 +77,43 @@ const sparkle = (n: number) => {
 }
 const figTotal = pad(allFigs.length)
 
+/*
+ * Story mode: when a project has written sections (brief, decisions, takeaway),
+ * the page reads like a case study for a hiring manager: hero, overview, each
+ * decision beside an image, the rest of the work, then outcome. Projects with
+ * images only keep the pinned sequence and plates below.
+ */
+const textSecs = project.sections.filter((s) => s.type === 'textSection' && (s.heading || s.body))
+const story = textSecs.length > 0
+const byHeading = (h: string) => textSecs.find((s) => s.heading?.trim().toLowerCase() === h)
+const brief = byHeading('the brief')
+const did = byHeading('what i did')
+const decisionsSec = byHeading('key decisions')
+const takeaway = byHeading('what i took from it')
+const extraSecs = textSecs.filter((s) => ![brief, did, decisionsSec, takeaway].includes(s))
+const statRows = project.sections.filter((s) => s.type === 'statsRow' && s.stats?.length).flatMap((s) => s.stats ?? [])
+const paras = (body?: string) => (body ?? '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+
+/* "Headline sentence. The reasoning after it." becomes a title and its text. */
+const decisions = paras(decisionsSec?.body).map((p) => {
+  const m = p.match(/^(.{3,90}?[.?!])\s+(.+)$/s)
+  return m ? { title: m[1].replace(/\.$/, ''), text: m[2] } : { title: '', text: p }
+})
+
+type NumFig = Fig & { n: string }
+const numbered: NumFig[] = allFigs.map((f, i) => ({ ...f, n: pad(i + 1) }))
+const storyHero = numbered[0] ?? (project.thumbnail ? { src: project.thumbnail, alt: '', n: '01' } : null)
+const decisionFigs = numbered.slice(1, 1 + decisions.length)
+const moreFigs = numbered.slice(1 + decisionFigs.length)
+let secNo = 0
+const nextSec = () => `${pad(index + 1)}.${++secNo}`
+
+/** Wide strips (A+ modules, banners) get the full row under their text instead of a side column. */
+function isWide(src: string) {
+  const d = sanityDims(src)
+  return d ? d.w / d.h > 1.9 : false
+}
+
 function isTall(src: string) {
   const d = sanityDims(src)
   return d ? d.h / d.w > 1.4 : false
@@ -161,7 +198,7 @@ function isTall(src: string) {
 
   <!-- Pinned sequence -->
   {
-    stageFigs.length > 0 && (
+    !story && stageFigs.length > 0 && (
       <section id="work" class="story" data-story data-steps={stageFigs.length} aria-label="Project images">
         <div class="story__stage" data-stage data-step="0">
           <span class="story__light" aria-hidden="true"></span>
@@ -222,7 +259,7 @@ function isTall(src: string) {
   }
 
   {
-    hero && (
+    !story && hero && (
       <div id="work" class="bx-page cs-hero">
         <div class="bx-wrap">
           <button type="button" class="cs-plate bx-focus" data-vt-hero={stageFigs.length === 0 ? '' : undefined} data-lightbox={sized(hero.src, 2200)} data-alt={hero.alt}>
@@ -235,7 +272,7 @@ function isTall(src: string) {
 
   <!-- Write-up -->
   {
-    hasWriteup && (
+    !story && hasWriteup && (
       <div class="bx-page cs-body">
         <div class="bx-wrap cs-body__flow">
           <div class="cs-body__head">
@@ -326,6 +363,138 @@ function isTall(src: string) {
           })}
         </div>
       </div>
+    )
+  }
+
+  <!-- Story mode -->
+  {
+    story && (
+      <Fragment>
+        {storyHero && (
+          <div id="work" class="bx-page cs-hero">
+            <div class="bx-wrap">
+              <figure class="cs-fig">
+                <button type="button" class="cs-plate bx-focus" data-vt-hero="" data-lightbox={sized(storyHero.src, 2200)} data-alt={storyHero.alt}>
+                  <img src={sized(storyHero.src, 1600)} srcset={srcset(storyHero.src) || undefined} sizes="90vw" alt={storyHero.alt || project.name} decoding="async" />
+                </button>
+                {storyHero.caption && (
+                  <figcaption class="cs-cap">
+                    <span class="bx-mono">{storyHero.n}/{figTotal}</span>
+                    <span>{storyHero.caption}</span>
+                  </figcaption>
+                )}
+              </figure>
+            </div>
+          </div>
+        )}
+
+        {(brief || did) && (
+          <section class="bx-page cs-part" aria-labelledby="cs-overview">
+            <div class="bx-wrap">
+              <p class="bx-sec" id="cs-overview">§ {nextSec()} · <span class="bx-q">Overview</span></p>
+              <div class="cs-ov">
+                {[brief, did].filter(Boolean).map((b) => (
+                  <div class="cs-ov__col">
+                    <h2 class="cs-sec__h">{b!.heading}</h2>
+                    {paras(b!.body).map((t) => <p>{t}</p>)}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {decisions.length > 0 && (
+          <section class="bx-page cs-part" aria-labelledby="cs-decisions">
+            <div class="bx-wrap">
+              <p class="bx-sec" id="cs-decisions">§ {nextSec()} · <span class="bx-q">Key decisions</span></p>
+              <ol class="cs-dec">
+                {decisions.map((d, i) => {
+                  const f = decisionFigs[i]
+                  return (
+                    <li class:list={['cs-dec__row', { 'cs-dec__row--fig': f && !isWide(f.src), 'cs-dec__row--wide': f && isWide(f.src), 'cs-dec__row--flip': f && !isWide(f.src) && i % 2 === 1 }]}>
+                      <div class="cs-dec__text">
+                        <span class="bx-mono cs-dec__n">{pad(i + 1)}</span>
+                        {d.title && <h3 class="cs-dec__h">{d.title}</h3>}
+                        <p>{d.text}</p>
+                      </div>
+                      {f && (
+                        <figure class:list={['cs-fig bx-reveal', { 'cs-fig--tall': isTall(f.src) }]}>
+                          <button type="button" class="cs-plate bx-focus" data-lightbox={sized(f.src, 2200)} data-alt={f.alt}>
+                            <img src={sized(f.src, 1280)} srcset={srcset(f.src, 1600) || undefined} sizes="(min-width: 900px) 55vw, 90vw" alt={f.alt || `${project.name}, plate ${f.n}`} loading="lazy" decoding="async" />
+                          </button>
+                          <figcaption class="cs-cap">
+                            <span class="bx-mono">{f.n}/{figTotal}</span>
+                            {f.caption && <span>{f.caption}</span>}
+                          </figcaption>
+                        </figure>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          </section>
+        )}
+
+        {extraSecs.map((b) => (
+          <section class="bx-page cs-part">
+            <div class="bx-wrap">
+              <p class="bx-sec">§ {nextSec()} · <span class="bx-q">{b.heading || 'Notes'}</span></p>
+              <div class="cs-ov cs-ov--one">
+                <div class="cs-ov__col">{paras(b.body).map((t) => <p>{t}</p>)}</div>
+              </div>
+            </div>
+          </section>
+        ))}
+
+        {moreFigs.length > 0 && (
+          <section class="bx-page cs-part" aria-labelledby="cs-more">
+            <div class="bx-wrap">
+              <p class="bx-sec" id="cs-more">§ {nextSec()} · <span class="bx-q">More of the work</span></p>
+              <div class:list={['cs-gallery', `cs-gallery--${moreFigs.length === 1 ? 1 : 2}`, 'cs-more']}>
+                {moreFigs.map((f) => (
+                  <figure class="cs-fig bx-reveal">
+                    <button type="button" class="cs-plate bx-focus" data-lightbox={sized(f.src, 2200)} data-alt={f.alt}>
+                      <img src={sized(f.src, 1280)} srcset={srcset(f.src, 1600) || undefined} sizes="(min-width: 900px) 45vw, 90vw" alt={f.alt || `${project.name}, plate ${f.n}`} loading="lazy" decoding="async" />
+                    </button>
+                    <figcaption class="cs-cap">
+                      <span class="bx-mono">{f.n}/{figTotal}</span>
+                      {f.caption && <span>{f.caption}</span>}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {(statRows.length > 0 || takeaway) && (
+          <section class="bx-page cs-part cs-part--last" aria-labelledby="cs-outcome">
+            <div class="bx-wrap">
+              <p class="bx-sec" id="cs-outcome">§ {nextSec()} · <span class="bx-q">Outcome</span></p>
+              <div class:list={['cs-out', { 'cs-out--two': statRows.length > 0 && takeaway }]}>
+                {statRows.length > 0 && (
+                  <dl class="cs-out__stats">
+                    {statRows.map((st) => (
+                      <div>
+                        <dd>{st.value}</dd>
+                        <dt class="bx-label">{st.label}</dt>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {takeaway && (
+                  <div class="cs-ov__col">
+                    <h2 class="cs-sec__h">{takeaway.heading}</h2>
+                    {paras(takeaway.body).map((t) => <p>{t}</p>)}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+      </Fragment>
     )
   }
 
@@ -1224,6 +1393,138 @@ function isTall(src: string) {
 
     .next__media {
       aspect-ratio: 4 / 3;
+    }
+  }
+
+  /* ---------- story mode ---------- */
+
+  .cs-part {
+    padding-top: clamp(72px, 9vw, 128px);
+  }
+
+  .cs-part--last {
+    padding-bottom: 24px;
+  }
+
+  .cs-part .bx-sec {
+    margin: 0 0 28px;
+  }
+
+  .cs-ov {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px clamp(32px, 5vw, 72px);
+  }
+
+  .cs-ov--one {
+    grid-template-columns: minmax(0, 760px);
+  }
+
+  .cs-ov__col {
+    min-width: 0;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--bx-ink);
+  }
+
+  .cs-ov__col p,
+  .cs-dec__text p {
+    margin: 0 0 14px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--bx-ink-soft);
+    text-wrap: pretty;
+  }
+
+  .cs-dec {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(48px, 6vw, 96px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cs-dec__row {
+    display: grid;
+    grid-template-columns: minmax(0, 760px);
+    gap: 32px clamp(32px, 5vw, 64px);
+    align-items: center;
+  }
+
+  .cs-dec__row--fig {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .cs-dec__row--flip .cs-dec__text {
+    order: 2;
+  }
+
+  .cs-dec__row--wide {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-dec__row--wide .cs-dec__text {
+    max-width: 760px;
+  }
+
+  .cs-dec__text {
+    min-width: 0;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--bx-ink);
+  }
+
+  .cs-dec__n {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--bx-signal);
+  }
+
+  .cs-dec__h {
+    margin: 0 0 12px;
+    font-weight: 700;
+    font-size: clamp(24px, 2.4vw, 32px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .cs-out {
+    display: grid;
+    grid-template-columns: minmax(0, 760px);
+    gap: 32px clamp(32px, 5vw, 72px);
+  }
+
+  .cs-out--two {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+
+  .cs-out__stats {
+    display: grid;
+    gap: 24px;
+    margin: 0;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--bx-ink);
+  }
+
+  .cs-out__stats dd {
+    margin: 0 0 6px;
+    font-family: var(--bx-mono);
+    font-size: clamp(44px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--bx-ink);
+  }
+
+  @media (max-width: 900px) {
+    .cs-ov,
+    .cs-dec__row--fig,
+    .cs-out--two {
+      grid-template-columns: 1fr;
+    }
+
+    .cs-dec__row--flip .cs-dec__text {
+      order: 0;
     }
   }
 
