@@ -1,13 +1,13 @@
 ---
 /**
- * Home page, glass direction: intro with the glass self-portrait card, selected
- * work as cards with captions under the images, an index of every project, then contact and
- * the "Currently" list. Server-rendered; only the contact form is an island.
+ * Home page, glass direction: intro with the pixel avatar, its glass tags and the
+ * "Currently" tag, selected work as cards with captions under the images, the rest of
+ * the projects as a bento, then contact. Server-rendered; only the contact form is an island.
  */
 import type { ProjectItem } from '~/types/project'
 import type { StatusItem } from '~/data/home'
 import BxContact from '~/components/bx/BxContact.vue'
-import BxNowDock from '~/components/bx/BxNowDock.astro'
+import BxNowTag from '~/components/bx/BxNowTag.astro'
 import { pad, shortLabel, sized, srcset } from '~/lib/bx'
 
 interface Props {
@@ -25,6 +25,35 @@ const { projects, role, location, availability, tagline, resumeHref, linkedinHre
 
 const visible = projects.filter((p) => !p.underConstruction || p.thumbnail)
 const featured = visible.slice(0, 3)
+const rest = visible.slice(3)
+
+/* Bento: rows of 12 columns, reading order left to right. Spans and row heights repeat. */
+const bentoRows = [
+  { spans: [8, 4], size: 'l' },
+  { spans: [5, 3, 4], size: 's' },
+  { spans: [7, 5], size: 'm' },
+]
+const bentoTones = ['sky', 'mint', 'peach', 'lemon', 'mint', 'lemon', 'blush']
+const bento = (() => {
+  const out: { p: ProjectItem; span: number; size: string; tone: string; n: number }[] = []
+  let r = 0
+  let k = 0
+  while (k < rest.length) {
+    const row = bentoRows[r % bentoRows.length]
+    const left = rest.length - k
+    const spans = left >= row.spans.length ? row.spans : left === 1 ? [12] : [6, 6]
+    spans.forEach((span) => {
+      if (k < rest.length) {
+        out.push({ p: rest[k], span, size: row.size, tone: bentoTones[k % bentoTones.length], n: k + 4 })
+        k++
+      }
+    })
+    r++
+  }
+  return out
+})()
+/* Art with its own backdrop and lettering near the edges: show it whole. */
+const containSlugs = new Set(['radiant-valley'])
 const year = new Date().getFullYear()
 
 function cardLabel(p: ProjectItem) {
@@ -33,12 +62,7 @@ function cardLabel(p: ProjectItem) {
 
 const currently = statusItems.filter((s) => s.title).slice(0, 5)
 
-/* Micrographics: dial ticks, dot grids, starburst, computed once. */
-const dialTicks = Array.from({ length: 72 }, (_, i) => {
-  const a = (i * 5 * Math.PI) / 180
-  const r2 = i % 6 ? 74 : 68
-  return `M${(85 + 80 * Math.cos(a)).toFixed(1)} ${(85 + 80 * Math.sin(a)).toFixed(1)}L${(85 + r2 * Math.cos(a)).toFixed(1)} ${(85 + r2 * Math.sin(a)).toFixed(1)}`
-}).join('')
+/* Micrographics: dot grids, starburst, computed once. */
 const dots = (cols: number, rows: number) =>
   Array.from({ length: cols * rows }, (_, i) => ({ x: 1.5 + (i % cols) * 14, y: 1.5 + Math.floor(i / cols) * 14 }))
 const burst = Array.from({ length: 8 }, (_, i) => {
@@ -85,63 +109,34 @@ const sparkle = (n: number) => {
         </svg>
       </div>
 
-      <div class="intro__card-wrap">
-        <div class="intro__card bx-glass">
-          <svg class="mg-glint" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d={sparkle(20)} /></svg>
-          <span class="intro__avatar">
-            <picture>
-              <source srcset="/images/layer_animation.webp" type="image/webp" />
-              <img src="/images/layer_animation.apng" width="356" height="456" alt="Pixel-art Bryan giving a thumbs up" decoding="async" />
-            </picture>
-          </span>
-          <dl>
-            <div>
-              <dt class="bx-label">Role</dt>
+      <div class="intro__me">
+        <div class="me">
+          <picture>
+            <source srcset="/images/layer_animation.webp" type="image/webp" />
+            <img class="me__avatar" src="/images/layer_animation.apng" width="356" height="456" alt="Pixel-art Bryan giving a thumbs up" decoding="async" />
+          </picture>
+          <dl class="me__tags">
+            <div class="me__tag me__tag--1">
+              <dt class="bx-sr">Role</dt>
               <dd>{role}</dd>
             </div>
-            <div>
-              <dt class="bx-label">Based in</dt>
+            <div class="me__tag me__tag--2">
+              <dt class="bx-sr">Based in</dt>
               <dd>{location}</dd>
             </div>
-            <div class="intro__status">
+            <div class="me__tag me__tag--3">
               <dt class="bx-sr">Status</dt>
               <dd><span class="bx-live" aria-hidden="true"></span>{availability}</dd>
             </div>
           </dl>
+          {currently.length > 0 && <BxNowTag items={currently} class="me__now" />}
+          <svg class="mg-glint" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d={sparkle(20)} /></svg>
         </div>
       </div>
 
       <div class="intro__micro" aria-hidden="true">
         <span class="mg-light"></span>
         <span class="mg-swatches"><i></i><i></i><i></i><i></i><i></i></span>
-        <svg class="mg mg-grid" width="73" height="59" viewBox="0 0 73 59">
-          {dots(6, 5).map((d) => <circle cx={d.x} cy={d.y} r="1.5" />)}
-        </svg>
-        <svg class="mg mg-dial" width="170" height="170" viewBox="0 0 170 170">
-          <path d={dialTicks} />
-          <circle cx="85" cy="85" r="56" />
-          <g class="mg-spin-r"><circle cx="85" cy="85" r="34" class="mg-dash" /></g>
-          <circle cx="85" cy="85" r="3" class="mg-solid" />
-          <path d="M-7 85H45M125 85H177M85-7V45M85 125V177" />
-          <g class="mg-spin">
-            <path d="M85 29A56 56 0 0 1 137.6 104.2" class="mg-arc" />
-            <circle cx="137.6" cy="104.2" r="4" class="mg-knob" />
-          </g>
-        </svg>
-        <svg class="mg mg-vruler" width="9" height="182" viewBox="0 0 9 182">
-          <path d={Array.from({ length: 31 }, (_, i) => `M0 ${i * 6 + 0.5}H${i % 5 === 0 ? 8 : 4}`).join('')} />
-          <path class="mg-scan mg-solid" d="M0 0L9 3L0 6Z" />
-        </svg>
-        <svg class="mg mg-target" width="44" height="44" viewBox="0 0 44 44">
-          <circle cx="22" cy="22" r="21" /><circle cx="22" cy="22" r="13" /><circle cx="22" cy="22" r="5" class="mg-solid" />
-          <circle cx="22" cy="22" r="13" class="mg-ping" />
-          <path d="M22 0V44M0 22H44" class="mg-dot" />
-        </svg>
-        <svg class="mg mg-plus" width="78" height="56" viewBox="0 0 78 56">
-          {[5, 0, 9, 3, 7, 1, 11, 4, 8, 2, 10, 6].map((o, n) => (
-            <path class={`mg-blink b${o}`} d={`M${(n % 4) * 22 + 5} ${Math.floor(n / 4) * 22}v10M${(n % 4) * 22} ${Math.floor(n / 4) * 22 + 5}h10`} />
-          ))}
-        </svg>
       </div>
     </section>
 
@@ -153,7 +148,7 @@ const sparkle = (n: number) => {
           <h2 id="work-heading" class="bx-h2">Selected work<sup class="bx-mono work__count" aria-hidden="true">({featured.length})</sup></h2>
         </div>
         <span class="work__signal" aria-hidden="true"><i></i></span>
-        <a href="#index" class="bx-pill bx-pill--line bx-pill--sm">All {visible.length} projects</a>
+        <a href="#more" class="bx-pill bx-pill--line bx-pill--sm">All {visible.length} projects</a>
       </div>
 
       <div class="work__grid">
@@ -199,30 +194,47 @@ const sparkle = (n: number) => {
         }
       </div>
 
-      <div id="index" class="index">
-        <div class="index__head">
-          <p class="bx-label index__label"><span class="bx-q">Index</span></p>
-        </div>
-        <ol class="index__list">
-          {
-            visible.map((p, i) => (
-              <li>
-                <a href={`/projects/${p.slug}`} class="index__row bx-focus">
-                  <span class="bx-mono index__n">{pad(i + 1)}</span>
-                  <span class="index__name">{p.name}</span>
-                  <span class="index__client">{p.client?.trim() || 'Concept'}</span>
-                  <span class="index__tag bx-label">{p.tags?.[0] && <span class="bx-q">{shortLabel(p.tags[0])}</span>}</span>
-                  <span class="index__go card__go card__go--sm" aria-hidden="true">
-                    <span>[</span>
-                    <svg width="14" height="14" viewBox="0 0 18 18"><path d="M4 14L14 4M6.5 4H14v7.5" /></svg>
-                    <span>]</span>
-                  </span>
+      {
+        bento.length > 0 && (
+          <div id="more" class="bento">
+            {bento.map(({ p, span, size, tone, n }) => {
+              const { client, tag } = cardLabel(p)
+              const contain = containSlugs.has(p.slug)
+              return (
+                <a href={`/projects/${p.slug}`} class:list={['tile bx-focus bx-reveal', `tile--${span}`, `tile--${size}`]}>
+                  <div class:list={['tile__media', `card__media--${tone}`, { 'tile__media--contain': contain, [`tile__media--${p.slug}`]: contain }]}>
+                    {p.thumbnail && (
+                      <img
+                        src={sized(p.thumbnail, span >= 7 ? 1600 : 1000)}
+                        srcset={srcset(p.thumbnail) || undefined}
+                        sizes={`(min-width: 1440px) ${Math.round((1248 - 11 * 32) / 12 * span + 32 * (span - 1))}px, (min-width: 721px) ${Math.round((span / 12) * 100)}vw, 90vw`}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                  </div>
+                  <div class="card__cap">
+                    <div class="card__cap-text">
+                      <p class="bx-label card__label">
+                        <span class="bx-mono card__n" aria-hidden="true">{pad(n)}/{pad(visible.length)}</span>
+                        {client}
+                        {tag && <span class="bx-q">{tag}</span>}
+                      </p>
+                      <h3>{p.name}</h3>
+                    </div>
+                    <span class="card__go card__go--sm" aria-hidden="true">
+                      <span>[</span>
+                      <svg width="14" height="14" viewBox="0 0 18 18"><path d="M4 14L14 4M6.5 4H14v7.5" /></svg>
+                      <span>]</span>
+                    </span>
+                  </div>
                 </a>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
+              )
+            })}
+          </div>
+        )
+      }
     </section>
 
     <!-- § 03 Contact -->
@@ -230,14 +242,6 @@ const sparkle = (n: number) => {
       <div class="contact__main">
         <BxContact client:visible linkedinHref={linkedinHref} />
       </div>
-
-      {
-        currently.length > 0 && (
-          <div class="contact__now">
-            <BxNowDock items={currently} />
-          </div>
-        )
-      }
 
       <div class="contact__micro" aria-hidden="true">
         <svg class="mg mg-seg" width="90" height="12" viewBox="0 0 90 12">
@@ -281,9 +285,7 @@ const sparkle = (n: number) => {
   .intro {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-    align-items: end;
-    gap: 48px;
+    grid-template-columns: minmax(0, 1fr);
     padding: 24px 0 72px;
   }
 
@@ -336,82 +338,93 @@ const sparkle = (n: number) => {
     margin-top: 40px;
   }
 
-  .intro__card-wrap {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-  }
+  /* ---------- avatar, tags and Currently ---------- */
 
-
-  /* pastel light behind the card, so the glass has something to blur */
-  .intro__card-wrap::before {
-    content: '';
+  /* A 476 x 470 figure pinned bottom right, its foot line on the buttons' baseline. */
+  .intro__me {
+    --s: 1;
     position: absolute;
-    z-index: -1;
-    inset: 90px -60px -50px -40px;
-    border-radius: 50%;
-    background:
-      radial-gradient(closest-side at 30% 55%, var(--bx-lemon), transparent),
-      radial-gradient(closest-side at 72% 45%, var(--bx-peach), transparent);
-    filter: blur(8px);
+    z-index: 2;
+    right: 0;
+    bottom: 72px;
+    width: calc(476px * var(--s));
+    height: calc(470px * var(--s));
   }
 
-  .intro__avatar {
-    flex: none;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    width: 104px;
-    height: 128px;
-    border-radius: 18px;
-    background: linear-gradient(160deg, var(--bx-peach), var(--bx-blush));
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
-    overflow: hidden;
+  .me {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 476px;
+    height: 470px;
+    transform: scale(var(--s));
+    transform-origin: 100% 100%;
   }
 
-
-  .intro__card {
-    display: flex;
-    gap: 18px;
-    align-items: center;
-    box-sizing: border-box;
-    padding: 16px 22px 16px 16px;
-    border-radius: 28px;
-    box-shadow: inset 0 1px 0 var(--bx-glass-hi), var(--bx-shadow-glass);
-  }
-
-  .intro__card img {
-    display: block;
-    width: 88px;
-    height: 112px;
+  .me__avatar {
+    position: absolute;
+    z-index: 2;
+    right: -12px;
+    top: 0;
+    width: 330px;
+    height: 422px;
     object-fit: contain;
     image-rendering: pixelated;
   }
 
-  .intro__card dl {
+  .me__tags {
+    margin: 0;
+  }
+
+  .me__tag {
+    position: absolute;
+    z-index: 3;
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    flex: 1;
-    margin: 0;
-    min-width: 0;
+    align-items: center;
+    height: 46px;
+    padding: 0 20px;
+    box-sizing: border-box;
+    border-radius: var(--bx-pill);
+    background: var(--bx-glass-fill);
+    backdrop-filter: var(--bx-blur);
+    -webkit-backdrop-filter: var(--bx-blur);
+    border: 1px solid var(--bx-glass-border);
+    box-shadow: inset 0 1px 0 var(--bx-glass-hi), var(--bx-shadow-glass);
+    white-space: nowrap;
   }
 
-  .intro__card dt {
-    font-size: 11px;
-  }
-
-  .intro__card dd {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 500;
-  }
-
-  .intro__status dd {
+  .me__tag dd {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin: 0;
     font-size: 15px;
+    font-weight: 500;
+  }
+
+  .me__tag--1 { left: 64px; top: 158px; transform: rotate(-3deg); }
+  .me__tag--2 { left: 40px; top: 220px; transform: rotate(2deg); }
+  .me__tag--3 { left: 78px; top: 282px; padding-left: 18px; transform: rotate(-2deg); }
+
+  /* Currently is the ledge he stands on */
+  .me :global(.me__now) {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: 0;
+    width: 340px;
+  }
+
+  .me :global(.me__now)::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: -8px;
+    right: -12px;
+    bottom: -14px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(var(--bx-ink-rgb), 0.2), transparent);
   }
 
   /* ---------- micrographics: thin cobalt shapes, numbers only, no words ---------- */
@@ -433,14 +446,11 @@ const sparkle = (n: number) => {
     fill: var(--bx-signal);
   }
 
-  .intro__card {
-    position: relative;
-  }
-
   .mg-glint {
     position: absolute;
-    top: -10px;
-    right: -8px;
+    z-index: 4;
+    top: 10px;
+    right: -60px;
     fill: var(--bx-white);
     filter: drop-shadow(0 0 2px rgba(var(--bx-signal-rgb), 0.6));
   }
@@ -512,11 +522,6 @@ const sparkle = (n: number) => {
   .mg-swatches i:nth-child(4) { background: var(--bx-blush); }
   .mg-swatches i:nth-child(5) { background: var(--bx-lemon); }
 
-  .mg-grid { top: 30px; right: 130px; opacity: 0.3; }
-  .mg-dial { top: 90px; right: 186px; opacity: 0.5; }
-  .mg-vruler { top: 90px; right: 132px; opacity: 0.4; }
-  .mg-target { top: 240px; right: 30px; opacity: 0.45; }
-  .mg-plus { bottom: 170px; right: calc(400px + 80px); opacity: 0.45; }
 
   .work__count {
     margin-left: 6px;
@@ -580,7 +585,7 @@ const sparkle = (n: number) => {
     position: absolute;
   }
 
-  .mg-seg { top: -24px; left: calc(58.33% - 120px); opacity: 0.5; }
+  .mg-seg { top: -24px; left: calc(66.67% - 112px); opacity: 0.5; }
   .mg-seg rect { fill: var(--bx-signal); stroke: var(--bx-signal); }
   .mg-hex { top: 0; right: 0; opacity: 0.55; }
   .mg .mg-hexfill { fill: var(--bx-peach); }
@@ -653,21 +658,6 @@ const sparkle = (n: number) => {
     margin-bottom: clamp(120px, 14vw, 220px);
   }
 
-  .index__head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 12px;
-  }
-
-  .index__head .index__label {
-    margin-bottom: 0;
-  }
-
-
-
-
   /* ---------- work ---------- */
 
   .work {
@@ -724,6 +714,8 @@ const sparkle = (n: number) => {
   .card__media--peach { background: var(--bx-peach); }
   .card__media--mint { background: var(--bx-mint); }
   .card__media--sky { background: var(--bx-sky); }
+  .card__media--lemon { background: var(--bx-lemon); }
+  .card__media--blush { background: var(--bx-blush); }
 
   .card__media img {
     display: block;
@@ -803,71 +795,71 @@ const sparkle = (n: number) => {
     stroke: var(--bx-signal);
   }
 
-  /* ---------- index ---------- */
+  /* ---------- bento ---------- */
 
-  .index {
-    margin-top: 48px;
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px;
     scroll-margin-top: 96px;
   }
 
-  .index__label {
-    margin-bottom: 12px;
-  }
-
-  .index__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-bottom: 1px solid var(--bx-rule);
-  }
-
-  .index__row {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 56px;
-    align-items: center;
-    gap: 16px;
-    padding: 18px 4px;
-    border-top: 1px solid var(--bx-rule);
+  .tile {
+    position: relative;
+    display: block;
+    min-width: 0;
     color: var(--bx-ink);
     text-decoration: none;
-    transition: background-color 0.2s ease, padding 0.3s var(--bx-ease-out);
+    border-radius: 26px;
   }
 
-  .index__row:hover {
-    background: var(--bx-white);
-    padding-left: 14px;
+  .tile--3 { grid-column: span 3; }
+  .tile--4 { grid-column: span 4; }
+  .tile--5 { grid-column: span 5; }
+  .tile--6 { grid-column: span 6; }
+  .tile--7 { grid-column: span 7; }
+  .tile--8 { grid-column: span 8; }
+  .tile--12 { grid-column: span 12; }
+
+  .tile__media {
+    position: relative;
+    height: 320px;
+    border-radius: 26px;
+    overflow: hidden;
   }
 
-  .index__n {
-    font-size: 12px;
-    color: var(--bx-signal);
+  .tile--s .tile__media { height: 260px; }
+  .tile--m .tile__media { height: 340px; }
+
+  .tile__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--bx-ease-out);
   }
 
-  .index__name {
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+  .tile__media--contain img {
+    object-fit: contain;
   }
 
-  .index__client {
-    color: var(--bx-mid);
-    font-size: 15px;
+  .tile__media--radiant-valley {
+    background: #feb05b;
   }
 
-  .index__tag {
-    font-size: 11px;
+  .tile:hover .tile__media img {
+    transform: scale(1.03);
   }
 
-  .index__go {
-    justify-content: flex-end;
+  .tile .card__cap h3 {
+    font-size: 19px;
   }
 
-  .card__go--sm {
-    font-size: 16px;
-    gap: 4px;
+  .tile:hover .card__go {
+    gap: 8px;
   }
 
-  .index__row:hover .card__go svg {
+  .tile:hover .card__go svg {
     stroke: var(--bx-signal);
   }
 
@@ -883,7 +875,7 @@ const sparkle = (n: number) => {
   }
 
   .contact__main {
-    grid-column: 1 / span 7;
+    grid-column: 1 / span 8;
     min-width: 0;
   }
 
@@ -891,41 +883,41 @@ const sparkle = (n: number) => {
     position: relative;
   }
 
-  .contact__now {
-    position: relative;
-    isolation: isolate;
-    grid-column: 8 / span 5;
-    align-self: start;
-    margin-top: 24px;
-    min-width: 0;
-  }
-
-  .contact__now::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -40px -50px -50px 40px;
-    border-radius: 50%;
-    background:
-      radial-gradient(closest-side at 35% 40%, var(--bx-mint), transparent),
-      radial-gradient(closest-side at 70% 70%, var(--bx-lemon), transparent);
-    filter: blur(8px);
-    pointer-events: none;
-  }
-
   /* ---------- responsive ---------- */
+
+  @media (max-width: 1280px) {
+    .intro__me { --s: 0.82; }
+  }
+
+  @media (max-width: 1100px) {
+    .intro__me { --s: 0.7; }
+  }
 
   @media (max-width: 960px) {
     .intro {
-      grid-template-columns: 1fr;
-      min-height: 0;
-      padding-bottom: 72px;
       gap: 40px;
     }
 
-    .intro__card-wrap {
-      max-width: 400px;
-      padding-top: 0;
+    .intro__me {
+      --s: 0.86;
+      position: relative;
+      right: auto;
+      bottom: auto;
+      justify-self: center;
+    }
+
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .tile--3, .tile--4, .tile--5, .tile--6, .tile--7, .tile--8 { grid-column: span 1; }
+    .tile--12 { grid-column: span 2; }
+
+    .tile__media,
+    .tile--s .tile__media,
+    .tile--m .tile__media {
+      height: 280px;
     }
 
 
@@ -936,15 +928,13 @@ const sparkle = (n: number) => {
       display: none;
     }
 
-    .contact__main,
-    .contact__now {
+    .contact__main {
       grid-column: 1 / -1;
     }
+  }
 
-    .contact__now {
-      margin-top: 8px;
-      max-width: 520px;
-    }
+  @media (max-width: 560px) {
+    .intro__me { --s: 0.7; }
   }
 
   @media (max-width: 720px) {
@@ -977,18 +967,17 @@ const sparkle = (n: number) => {
       font-size: 19px;
     }
 
-    .index__row {
-      grid-template-columns: 36px minmax(0, 1fr) 52px;
-      gap: 12px;
+    .bento {
+      grid-template-columns: 1fr;
     }
 
-    .index__client,
-    .index__tag {
-      display: none;
-    }
+    .tile--3, .tile--4, .tile--5, .tile--6, .tile--7, .tile--8, .tile--12 { grid-column: auto; }
 
-    .index__name {
-      font-size: 17px;
+    .tile__media,
+    .tile--s .tile__media,
+    .tile--m .tile__media {
+      height: auto;
+      aspect-ratio: 4 / 3;
     }
   }
 </style>

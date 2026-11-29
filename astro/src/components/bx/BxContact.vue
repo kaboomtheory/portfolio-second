@@ -206,8 +206,8 @@ async function sendAnother() {
 .bxc__h {
   margin: 0;
   font-weight: 700;
-  font-size: clamp(44px, 5vw, 61px);
-  line-height: 0.95;
+  font-size: clamp(52px, 7.2vw, 104px);
+  line-height: 0.92;
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
