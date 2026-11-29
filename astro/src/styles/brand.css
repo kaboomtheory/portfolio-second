@@ -4,7 +4,7 @@
  *
  * Rules the redesign keeps to:
  * - Inter Tight for every word. Geist Mono only for numbers and measurements.
- * - Quoted labels are one or two words in 800 caps with straight quotes.
+ * - Labels are one or two words in 800 caps inside mono cobalt brackets: [ LIKE THIS ].
  * - Redline marks (crop marks, dimension lines, proof marks, hex chips) are cobalt.
  * - Every button is a pill. The work itself is never tinted.
  */
@@ -98,7 +98,7 @@ body {
   color: var(--bx-signal);
 }
 
-/* Quoted label: "LIKE THIS". Quotes are drawn so the text stays clean for readers. */
+/* Bracket tag: [ LIKE THIS ]. Brackets are drawn so the text stays clean for readers. */
 .bx-q {
   font-family: var(--bx-sans);
   font-weight: 800;
@@ -106,9 +106,23 @@ body {
   text-transform: uppercase;
 }
 
+.bx-q {
+  white-space: nowrap;
+}
+
 .bx-q::before,
 .bx-q::after {
-  content: '"';
+  font-family: var(--bx-mono);
+  font-weight: 400;
+  color: var(--bx-signal);
+}
+
+.bx-q::before {
+  content: '[\00a0';
+}
+
+.bx-q::after {
+  content: '\00a0]';
 }
 
 .bx-label {
