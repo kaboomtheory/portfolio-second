@@ -5,6 +5,7 @@
  */
 import { getProjects } from '~/lib/content'
 import { socialLinks } from '~/data/site'
+import BxReg from './BxReg.astro'
 
 let projects: { name: string; slug: string }[] = []
 try {
@@ -32,6 +33,8 @@ const contact = [
 
 <footer class="bx-foot">
   <div class="bx-foot__in">
+    <span class="bx-foot__reg bx-foot__reg--l" aria-hidden="true"><BxReg size={24} /></span>
+    <span class="bx-foot__reg bx-foot__reg--r" aria-hidden="true"><BxReg size={24} spin /></span>
     <nav class="bx-foot__cols" aria-label="Footer">
       <div class="bx-foot__col">
         <p class="bx-foot__h">Site</p>
@@ -113,9 +116,21 @@ const contact = [
   .bx-foot__in {
     max-width: 1248px;
     margin: 0 auto;
+    position: relative;
     padding-top: 32px;
     border-top: 1.5px solid var(--bx-ink);
   }
+
+  /* Registration targets pinned to both ends of the footer rule. */
+  .bx-foot__reg {
+    position: absolute;
+    top: -13px;
+    padding: 0 6px;
+    background: var(--bx-bg);
+  }
+
+  .bx-foot__reg--l { left: -6px; padding-left: 0; }
+  .bx-foot__reg--r { right: -6px; padding-right: 0; }
 
   .bx-foot__cols {
     display: flex;

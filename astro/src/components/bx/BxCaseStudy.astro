@@ -9,6 +9,8 @@ import type { ProjectItem, ProjectStorySection } from '~/types/project'
 import { kernDisplay, pad, sanityDims, shortLabel, sized, srcset } from '~/lib/bx'
 import { croppedImage } from '~/utils/sanity'
 import { sanitizeEmbedUrl } from '~/utils/embed'
+import BxReg from './BxReg.astro'
+import BxStrip from './BxStrip.astro'
 
 interface Props {
   project: ProjectItem
@@ -130,9 +132,12 @@ function isTall(src: string) {
           § {pad(index + 1)} · <span class="bx-q">Case study</span>
           <span class="cs-head__of">{pad(index + 1)} / {pad(total)}</span>
         </p>
-        <h1 class="cs-head__h"><Fragment set:html={kernDisplay(project.name)} /><svg class="mg-spark" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></h1>
+        <h1 class="cs-head__h"><Fragment set:html={kernDisplay(project.name)} /><svg class="mg-spark" aria-hidden="true" width="30" height="30" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></h1>
         {project.summary && <p class="cs-head__sum">{project.summary}</p>}
         <a href="#work" class="bx-pill bx-pill--ink cs-head__cta">See the work ↓</a>
+        <svg class="cs-ruler" aria-hidden="true" width="368" height="18" viewBox="0 0 368 18">
+          <path d={'M0.5 0.5H360.5' + Array.from({ length: 46 }, (_, i) => `M${i * 8 + 0.5} 0V${i % 10 === 0 ? 16 : i % 5 === 0 ? 11 : 6}`).join('')} />
+        </svg>
       </div>
 
       <aside class="tag" aria-label="Project details">
@@ -474,6 +479,12 @@ function isTall(src: string) {
           <section class="bx-page cs-part cs-part--last" aria-labelledby="cs-outcome">
             <div class="bx-wrap">
               <p class="bx-sec" id="cs-outcome">§ {nextSec()} · <span class="bx-q">Outcome</span></p>
+              <div class="cs-out__marks" aria-hidden="true">
+                <BxReg size={56} spin />
+                <svg class="cs-dots" width="140" height="43" viewBox="0 0 101 31">
+                  {Array.from({ length: 24 }, (_, i) => <circle cx={1.5 + (i % 8) * 14} cy={1.5 + Math.floor(i / 8) * 14} r="1.5" />)}
+                </svg>
+              </div>
               <div class:list={['cs-out', { 'cs-out--two': statRows.length > 0 && takeaway }]}>
                 {statRows.length > 0 && (
                   <dl class="cs-out__stats">
@@ -501,6 +512,7 @@ function isTall(src: string) {
 
   <!-- Next -->
   <nav class="bx-page cs-next" aria-label="More projects">
+    <div class="bx-wrap"><BxStrip n={index + 1} total={total} /></div>
     <div class="bx-wrap cs-next__grid">
       {
         nextProject && (
@@ -604,6 +616,36 @@ function isTall(src: string) {
   .cs-head__cta {
     align-self: flex-start;
     margin-top: 10px;
+  }
+
+  .cs-ruler {
+    display: block;
+    max-width: 100%;
+    margin-top: 32px;
+    fill: none;
+    stroke: var(--bx-signal);
+    stroke-width: 1.4;
+    opacity: 0.85;
+  }
+
+  .cs-part--last .bx-wrap {
+    position: relative;
+  }
+
+  .cs-out__marks {
+    position: absolute;
+    top: 56px;
+    right: 4%;
+    display: flex;
+    align-items: flex-end;
+    gap: 28px;
+    color: var(--bx-signal);
+    pointer-events: none;
+  }
+
+  .cs-dots circle {
+    fill: var(--bx-signal);
+    opacity: 0.7;
   }
 
   /* Care tag spec sheet */
@@ -1083,9 +1125,24 @@ function isTall(src: string) {
 
   .cs-cap .bx-mono {
     flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-size: 12px;
     color: var(--bx-signal);
     padding-top: 2px;
+    align-self: flex-start;
+  }
+
+  /* A short ticked lead-in, like a callout line pointing back up at the plate. */
+  .cs-cap .bx-mono::before {
+    content: '';
+    width: 22px;
+    height: 9px;
+    background:
+      linear-gradient(currentColor, currentColor) left 50% / 100% 1.25px no-repeat,
+      linear-gradient(currentColor, currentColor) left top / 1.25px 100% no-repeat,
+      linear-gradient(currentColor, currentColor) 50% 2px / 1px 5px no-repeat;
   }
 
   .cs-gallery {
@@ -1158,7 +1215,7 @@ function isTall(src: string) {
 
   /* The next project is its own block: ink rule, its own § head, big title, then the image. */
   .cs-next {
-    padding-top: clamp(112px, 12vw, 176px);
+    padding-top: clamp(24px, 4vw, 56px);
   }
 
   .cs-next__grid {
@@ -1407,6 +1464,11 @@ function isTall(src: string) {
     }
 
     .mg-spark {
+      width: 20px;
+      height: 20px;
+    }
+
+    .cs-out__marks {
       display: none;
     }
 

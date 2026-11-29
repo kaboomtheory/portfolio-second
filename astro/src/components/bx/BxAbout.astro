@@ -10,6 +10,8 @@ import { isPortableTextStory } from '~/utils/aboutStory'
 import type { AboutStory } from '~/utils/aboutStory'
 import { kernDisplay, pad } from '~/lib/bx'
 import BxContact from '~/components/bx/BxContact.vue'
+import BxSignal from '~/components/bx/BxSignal.astro'
+import BxStrip from '~/components/bx/BxStrip.astro'
 
 interface Props {
   name: string
@@ -48,19 +50,38 @@ const burst = Array.from({ length: 8 }, (_, i) => {
   }
 })
 const capCount = groups.reduce((n, g) => n + g.items.length, 0)
+/* Sections on the page: intro + experience + capabilities + contact. */
+const secTotal = 2 + (experienceItems.length > 0 ? 1 : 0) + (groups.length > 0 ? 1 : 0)
 ---
 
 <div class="bx-page about">
   <div class="bx-wrap">
     <header class="ab-head">
       <p class="bx-sec">§ 01 · <span class="bx-q">About</span></p>
-      <h1 class="ab-head__h"><Fragment set:html={kernDisplay('About Bryan.')} /><svg class="mg-spark" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></h1>
-      <svg class="mg mg-ruler" aria-hidden="true" width="368" height="12" viewBox="0 0 368 12">
-        <path d={Array.from({ length: 46 }, (_, i) => `M${i * 8 + 0.5} 0V${i % 5 === 0 ? 10 : 5}`).join('')} />
+      <h1 class="ab-head__h"><Fragment set:html={kernDisplay('About Bryan.')} /><svg class="mg-spark" aria-hidden="true" width="30" height="30" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></h1>
+      <svg class="mg mg-ruler" aria-hidden="true" width="368" height="18" viewBox="0 0 368 18">
+        <path d={'M0.5 0.5H360.5' + Array.from({ length: 46 }, (_, i) => `M${i * 8 + 0.5} 0V${i % 10 === 0 ? 16 : i % 5 === 0 ? 11 : 6}`).join('')} />
       </svg>
       <div class="ab-micro" aria-hidden="true">
         <span class="mg-light"></span>
         <span class="mg-swatches"><i></i><i></i><i></i><i></i><i></i></span>
+        <svg class="mg mg-burst" width="140" height="140" viewBox="0 0 140 140">
+          <g class="mg-burst-spin">
+            <circle cx="70" cy="70" r="6" />
+            {burst.map((r, n) => (
+              <>
+                <path d={r.d} />
+                <circle cx={r.x} cy={r.y} r={r.big ? 3 : 2} class:list={['mg-blink', `b${n}`, { 'mg-solid': r.fill, 'mg-hollow': !r.fill }]} />
+              </>
+            ))}
+          </g>
+        </svg>
+        <svg class="mg mg-grid2" width="101" height="31" viewBox="0 0 101 31">
+          {dots(8, 3).map((d) => <circle cx={d.x} cy={d.y} r="1.5" />)}
+        </svg>
+        <svg class="mg mg-hex" width="38" height="36" viewBox="0 0 38 36">
+          <path d={hex(10, 10, 9)} /><path d={hex(26, 10, 9)} class="mg-hexfill" /><path d={hex(18, 24, 9)} />
+        </svg>
       </div>
     </header>
 
@@ -100,12 +121,14 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
 
     {
       experienceItems.length > 0 && (
+        <>
+        <BxStrip n={2} total={secTotal} />
         <section class="ab-sec" aria-labelledby="exp-h">
           <div class="ab-sec__head">
             <span class="bx-sec">§ 02</span>
             <h2 id="exp-h" class="bx-h2">Experience</h2>
             <span class="bx-mono ab-count" aria-hidden="true">({experienceItems.length})</span>
-            <span class="ab-signal" aria-hidden="true"><i></i></span>
+            <BxSignal />
           </div>
           <ol class="exp">
             {experienceItems.map((e, i) => (
@@ -123,40 +146,24 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
               </li>
             ))}
           </ol>
-          <div class="ab-sec__micro" aria-hidden="true">
-            <svg class="mg mg-burst" width="140" height="140" viewBox="0 0 140 140">
-              <g class="mg-burst-spin">
-                <circle cx="70" cy="70" r="6" />
-                {burst.map((r, n) => (
-                  <>
-                    <path d={r.d} />
-                    <circle cx={r.x} cy={r.y} r={r.big ? 3 : 2} class:list={['mg-blink', `b${n}`, { 'mg-solid': r.fill, 'mg-hollow': !r.fill }]} />
-                  </>
-                ))}
-              </g>
-            </svg>
-            <svg class="mg mg-grid2" width="101" height="31" viewBox="0 0 101 31">
-              {dots(8, 3).map((d) => <circle cx={d.x} cy={d.y} r="1.5" />)}
-            </svg>
-          </div>
         </section>
+        </>
       )
     }
 
     {
       groups.length > 0 && (
+        <>
+        <BxStrip n={experienceItems.length > 0 ? 3 : 2} total={secTotal} />
         <section class="ab-sec" aria-labelledby="cap-h">
           <div class="ab-sec__head">
             <span class="bx-sec">§ 03</span>
             <h2 id="cap-h" class="bx-h2">Capabilities</h2>
             <span class="bx-mono ab-count" aria-hidden="true">({capCount})</span>
-            <span class="ab-signal" aria-hidden="true"><i></i></span>
+            <BxSignal />
           </div>
           <div class="ab-sec__micro" aria-hidden="true">
             <span class="mg-light mg-light--caps"></span>
-            <svg class="mg mg-hex" width="38" height="36" viewBox="0 0 38 36">
-              <path d={hex(10, 10, 9)} /><path d={hex(26, 10, 9)} class="mg-hexfill" /><path d={hex(18, 24, 9)} />
-            </svg>
           </div>
           <div class="caps">
             {groups.map((g) => (
@@ -174,9 +181,11 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
             ))}
           </div>
         </section>
+        </>
       )
     }
 
+    <BxStrip n={secTotal} total={secTotal} />
     <section id="contact" class="ab-contact" aria-labelledby="contact-heading">
       <BxContact client:visible linkedinHref={linkedinHref} num={groups.length > 0 ? '04' : '03'} />
     </section>
@@ -216,7 +225,7 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
   }
 
   .ab-contact {
-    margin-top: clamp(96px, 10vw, 140px);
+    margin-top: 0;
     scroll-margin-top: 96px;
   }
 
@@ -375,7 +384,7 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
   }
 
   .ab-sec {
-    margin-top: clamp(96px, 10vw, 140px);
+    margin-top: 0;
   }
 
   .ab-sec__head {
@@ -393,50 +402,6 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
     vertical-align: super;
   }
 
-  /* The cobalt signal line with a dot travelling to its arrow, as on the home. */
-  .ab-signal {
-    position: relative;
-    flex: 1;
-    align-self: center;
-    min-width: 80px;
-    height: 14px;
-    margin: 0 8px;
-    opacity: 0.5;
-  }
-
-  .ab-signal::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 6px;
-    border-top: 1px solid var(--bx-signal);
-  }
-
-  .ab-signal::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    top: 2px;
-    width: 8px;
-    height: 8px;
-    box-sizing: border-box;
-    border-top: 1px solid var(--bx-signal);
-    border-right: 1px solid var(--bx-signal);
-    transform: rotate(45deg) translate(-1px, 1px);
-  }
-
-  .ab-signal i {
-    position: absolute;
-    left: 0;
-    top: 3px;
-    width: 7px;
-    height: 7px;
-    border-radius: var(--bx-pill);
-    border: 1px solid var(--bx-signal);
-    box-sizing: border-box;
-    background: var(--bx-bg);
-  }
 
   /* ---------- micrographics: thin cobalt shapes, no words ---------- */
 
@@ -453,7 +418,7 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
   .mg-spark {
     position: absolute;
     top: 0.12em;
-    right: -34px;
+    right: -42px;
     fill: var(--bx-signal);
   }
 
@@ -469,7 +434,7 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
   .mg {
     fill: none;
     stroke: var(--bx-signal);
-    stroke-width: 1;
+    stroke-width: 1.4;
     overflow: visible;
   }
 
@@ -480,8 +445,8 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
 
   .mg-ruler {
     display: block;
-    margin-top: 8px;
-    opacity: 0.4;
+    margin-top: 12px;
+    opacity: 0.85;
   }
 
   .ab-micro,
@@ -544,9 +509,9 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
   .mg-swatches i:nth-child(4) { background: var(--bx-blush); }
   .mg-swatches i:nth-child(5) { background: var(--bx-lemon); }
 
-  .mg-hex { top: -64px; right: 30%; opacity: 0.55; }
-  .mg-burst { top: -150px; right: 4%; opacity: 0.5; }
-  .mg-grid2 { top: -60px; right: 24%; opacity: 0.28; }
+  .mg-hex { top: 150px; right: 25%; width: 57px; height: 54px; }
+  .mg-burst { top: 40px; right: 6%; width: 180px; height: 180px; opacity: 0.9; }
+  .mg-grid2 { top: 60px; right: 26%; width: 140px; height: 43px; opacity: 0.7; }
 
   @media (prefers-reduced-motion: no-preference) {
     .mg-spark, .mg-glint { animation: mg-twinkle 3.2s ease-in-out infinite; }
@@ -557,7 +522,6 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
       transform-origin: 70px 70px;
       animation: mg-rot 60s linear infinite;
     }
-    .ab-signal i { animation: mg-travel 5s var(--bx-ease-in-out) infinite; }
   }
 
   .b0 { animation-delay: 0s; } .b1 { animation-delay: 0.4s; } .b2 { animation-delay: 0.8s; }
@@ -714,11 +678,22 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
 
   @media (max-width: 960px) {
     .ab-micro,
-    .ab-sec__micro,
-    .mg-spark,
-    .mg-ruler,
-    .ab-signal {
+    .ab-sec__micro {
       display: none;
+    }
+
+    .mg-spark {
+      position: static;
+      display: inline-block;
+      vertical-align: top;
+      width: 22px;
+      height: 22px;
+      margin: 0.1em 0 0 0.1em;
+    }
+
+    .mg-ruler {
+      width: 100%;
+      max-width: 368px;
     }
   }
 

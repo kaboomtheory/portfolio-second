@@ -1,0 +1,84 @@
+---
+/**
+ * Section break printed like the edge of a press sheet: registration targets
+ * at both ends, a ticked rule between, the section count in mono and the
+ * palette's color bar. Numbers and marks only, no words.
+ */
+import BxReg from './BxReg.astro'
+interface Props {
+  n: number
+  total: number
+  class?: string
+}
+const { n, total, class: cls } = Astro.props
+const pad = (v: number) => String(v).padStart(2, '0')
+---
+
+<div class:list={['strip', cls]} aria-hidden="true">
+  <BxReg size={26} spin />
+  <span class="strip__rule"></span>
+  <span class="strip__n">{pad(n)}<span>/{pad(total)}</span></span>
+  <span class="strip__bar"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="strip__rule strip__rule--r"></span>
+  <BxReg size={26} />
+</div>
+
+<style>
+  .strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: clamp(56px, 7vw, 96px) 0;
+    color: var(--bx-signal);
+    pointer-events: none;
+  }
+
+  .strip__rule {
+    flex: 1;
+    height: 10px;
+    background:
+      linear-gradient(currentColor, currentColor) left 50% / 100% 1.25px no-repeat,
+      repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 10px) left 2px / 100% 6px no-repeat;
+    opacity: 0.6;
+  }
+
+  .strip__rule--r {
+    background:
+      linear-gradient(currentColor, currentColor) left 50% / 100% 1.25px no-repeat,
+      repeating-linear-gradient(90deg, currentColor 0 1.25px, transparent 1.25px 50px) left top / 100% 10px no-repeat;
+  }
+
+  .strip__n {
+    font-family: var(--bx-mono);
+    font-size: 13px;
+    letter-spacing: var(--bx-mono-track);
+    font-variant-numeric: tabular-nums;
+    color: var(--bx-signal);
+  }
+
+  .strip__n span {
+    opacity: 0.55;
+  }
+
+  .strip__bar {
+    display: flex;
+    border: 1px solid rgba(var(--bx-ink-rgb), 0.18);
+  }
+
+  .strip__bar i {
+    width: 12px;
+    height: 12px;
+  }
+
+  .strip__bar i:nth-child(1) { background: var(--bx-ink); }
+  .strip__bar i:nth-child(2) { background: var(--bx-signal); }
+  .strip__bar i:nth-child(3) { background: var(--bx-sky); }
+  .strip__bar i:nth-child(4) { background: var(--bx-mint); }
+  .strip__bar i:nth-child(5) { background: var(--bx-blush); }
+  .strip__bar i:nth-child(6) { background: var(--bx-lemon); }
+
+  @media (max-width: 560px) {
+    .strip { gap: 8px; margin: 48px 0; }
+    .strip__bar i { width: 9px; height: 9px; }
+  }
+</style>

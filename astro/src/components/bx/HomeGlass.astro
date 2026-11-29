@@ -9,6 +9,8 @@ import type { StatusItem } from '~/data/home'
 import BxContact from '~/components/bx/BxContact.vue'
 import BxNowTag from '~/components/bx/BxNowTag.astro'
 import BxHeroField from '~/components/bx/BxHeroField.astro'
+import BxSignal from '~/components/bx/BxSignal.astro'
+import BxStrip from '~/components/bx/BxStrip.astro'
 import { pad, shortLabel, sized, srcset } from '~/lib/bx'
 import { croppedImage } from '~/utils/sanity'
 
@@ -73,7 +75,7 @@ const sparkle = (n: number) => {
       <div class="intro__text">
         <p class="bx-sec">§ 01 · <span class="bx-q">Portfolio</span> {year}</p>
         <h1 id="intro-heading" class="intro__h">
-          <span class="intro__hi">Howdy!<svg class="mg-spark" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></span>
+          <span class="intro__hi">Howdy!<svg class="mg-spark" aria-hidden="true" width="30" height="30" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></span>
           <span class="intro__name">I’m B<span class="bx-kern bx-kern--wide">r</span>yan.</span>
         </h1>
         <p class="intro__tag">
@@ -85,8 +87,8 @@ const sparkle = (n: number) => {
             Resume<span class="bx-sr"> (opens in new tab)</span>
           </a>
         </div>
-        <svg class="mg mg-ruler" aria-hidden="true" width="368" height="12" viewBox="0 0 368 12">
-          <path d={Array.from({ length: 46 }, (_, i) => `M${i * 8 + 0.5} 0V${i % 5 === 0 ? 10 : 5}`).join('')} />
+        <svg class="mg mg-ruler" aria-hidden="true" width="368" height="18" viewBox="0 0 368 18">
+          <path d={'M0.5 0.5H360.5' + Array.from({ length: 46 }, (_, i) => `M${i * 8 + 0.5} 0V${i % 10 === 0 ? 16 : i % 5 === 0 ? 11 : 6}`).join('')} />
         </svg>
       </div>
 
@@ -121,13 +123,15 @@ const sparkle = (n: number) => {
       </div>
     </section>
 
+    <BxStrip n={2} total={3} class="home__strip" />
+
     <!-- § 02 Work -->
     <section id="work" class="work" aria-labelledby="work-heading">
       <div class="work__head">
         <span class="bx-sec">§ 02</span>
         <h2 id="work-heading" class="bx-h2">Selected work</h2>
         <span class="bx-mono work__count" aria-hidden="true">({visible.length})</span>
-        <span class="work__signal" aria-hidden="true"><i></i></span>
+        <BxSignal />
       </div>
 
       <div class="work__grid">
@@ -198,6 +202,8 @@ const sparkle = (n: number) => {
         }
       </div>
     </section>
+
+    <BxStrip n={3} total={3} class="home__strip home__strip--contact" />
 
     <!-- § 03 Contact -->
     <section id="contact" class="contact" aria-labelledby="contact-heading">
@@ -384,7 +390,7 @@ const sparkle = (n: number) => {
   .mg-spark {
     position: absolute;
     top: 0.05em;
-    right: -30px;
+    right: -40px;
     fill: var(--bx-signal);
   }
 
@@ -400,7 +406,7 @@ const sparkle = (n: number) => {
   .mg {
     fill: none;
     stroke: var(--bx-signal);
-    stroke-width: 1;
+    stroke-width: 1.4;
     overflow: visible;
   }
 
@@ -416,7 +422,7 @@ const sparkle = (n: number) => {
   .mg-ruler {
     display: block;
     margin-top: 36px;
-    opacity: 0.4;
+    opacity: 0.85;
   }
 
   .intro__micro {
@@ -473,54 +479,10 @@ const sparkle = (n: number) => {
     vertical-align: super;
   }
 
-  .work__signal {
-    position: relative;
-    flex: 1;
-    align-self: center;
-    min-width: 80px;
-    height: 14px;
-    margin: 0 8px;
-    opacity: 0.5;
-  }
-
-  .work__signal::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 6px;
-    border-top: 1px solid var(--bx-signal);
-  }
-
-  .work__signal::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    top: 2px;
-    width: 8px;
-    height: 8px;
-    box-sizing: border-box;
-    border-top: 1px solid var(--bx-signal);
-    border-right: 1px solid var(--bx-signal);
-    transform: rotate(45deg) translate(-1px, 1px);
-  }
-
-  .work__signal i {
-    position: absolute;
-    left: 0;
-    top: 3px;
-    width: 7px;
-    height: 7px;
-    border-radius: var(--bx-pill);
-    border: 1px solid var(--bx-signal);
-    box-sizing: border-box;
-    background: var(--bx-bg);
-  }
-
-  .mg-hex { top: 12%; right: 4%; opacity: 0.55; }
+  .mg-hex { top: 12%; right: 4%; width: 57px; height: 54px; }
   .mg .mg-hexfill { fill: var(--bx-peach); }
-  .mg-burst { top: 26%; left: 38%; opacity: 0.5; }
-  .mg-grid2 { bottom: 22%; right: 12%; opacity: 0.28; }
+  .mg-burst { top: 22%; left: 36%; width: 180px; height: 180px; opacity: 0.9; }
+  .mg-grid2 { bottom: 22%; right: 12%; width: 140px; height: 43px; opacity: 0.7; }
 
   @media (prefers-reduced-motion: no-preference) {
     .mg-spark, .mg-glint {
@@ -551,7 +513,6 @@ const sparkle = (n: number) => {
       animation: mg-rot 60s linear infinite;
     }
     .mg-fill { animation: mg-fill 3s steps(1) infinite; }
-    .work__signal i { animation: mg-travel 5s var(--bx-ease-in-out) infinite; }
   }
 
   .b0 { animation-delay: 0s; } .b1 { animation-delay: 0.4s; } .b2 { animation-delay: 0.8s; }
@@ -761,7 +722,7 @@ const sparkle = (n: number) => {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 32px;
     align-items: start;
-    margin-top: clamp(96px, 10vw, 140px);
+    margin-top: 0;
     scroll-margin-top: 96px;
   }
 
@@ -801,10 +762,14 @@ const sparkle = (n: number) => {
 
 
     .intro__micro,
-    .work__micro,
-    .mg-ruler,
-    .work__signal {
+    .work__micro {
       display: none;
+    }
+
+    .mg-ruler {
+      width: 100%;
+      max-width: 368px;
+      margin-top: 28px;
     }
 
     .contact__main {

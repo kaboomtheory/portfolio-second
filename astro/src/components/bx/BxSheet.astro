@@ -85,8 +85,7 @@ const swatches = ['#101a2c', '#2a55c9', '#cfe0ff', '#c8f0e8', '#b0e6ff', '#e2dcf
     position: absolute;
     top: 0;
     bottom: 0;
-    border-left: 1px dotted var(--bx-rule-strong);
-    opacity: 0.55;
+    border-left: 1px dotted rgba(var(--bx-signal-rgb), 0.55);
   }
 
   .sheet__rule--l { left: var(--edge); }
@@ -95,15 +94,15 @@ const swatches = ['#101a2c', '#2a55c9', '#cfe0ff', '#c8f0e8', '#b0e6ff', '#e2dcf
   /* Crop marks where the gutter rules meet the sheet's top and bottom. */
   .sheet__crop {
     position: absolute;
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
     border: 0 solid currentColor;
   }
 
-  .sheet__crop--tl { left: calc(var(--edge) - 18px); top: 96px; border-right-width: 1px; border-bottom-width: 1px; }
-  .sheet__crop--tr { right: calc(var(--edge) - 18px); top: 96px; border-left-width: 1px; border-bottom-width: 1px; }
-  .sheet__crop--bl { left: calc(var(--edge) - 18px); bottom: 24px; border-right-width: 1px; border-top-width: 1px; }
-  .sheet__crop--br { right: calc(var(--edge) - 18px); bottom: 24px; border-left-width: 1px; border-top-width: 1px; }
+  .sheet__crop--tl { left: calc(var(--edge) - 22px); top: 96px; border-right-width: 1.5px; border-bottom-width: 1.5px; }
+  .sheet__crop--tr { right: calc(var(--edge) - 22px); top: 96px; border-left-width: 1.5px; border-bottom-width: 1.5px; }
+  .sheet__crop--bl { left: calc(var(--edge) - 22px); bottom: 24px; border-right-width: 1.5px; border-top-width: 1.5px; }
+  .sheet__crop--br { right: calc(var(--edge) - 22px); bottom: 24px; border-left-width: 1.5px; border-top-width: 1.5px; }
 
   /* Ruler on the left gutter. Ticks every 10px, longer every 50px and 100px; it slides as you scroll. */
   .sheet__ruler {
@@ -111,8 +110,8 @@ const swatches = ['#101a2c', '#2a55c9', '#cfe0ff', '#c8f0e8', '#b0e6ff', '#e2dcf
     top: 132px;
     bottom: 72px;
     left: calc(var(--edge) + 1px);
-    width: 12px;
-    opacity: 0.55;
+    width: 14px;
+    opacity: 0.9;
     background:
       repeating-linear-gradient(180deg, currentColor 0 1px, transparent 1px 100px) left var(--sy, 0px) / 12px 100% no-repeat,
       repeating-linear-gradient(180deg, currentColor 0 1px, transparent 1px 50px) left var(--sy, 0px) / 8px 100% no-repeat,
@@ -126,7 +125,7 @@ const swatches = ['#101a2c', '#2a55c9', '#cfe0ff', '#c8f0e8', '#b0e6ff', '#e2dcf
     left: calc(var(--edge) + 8px);
     bottom: 32px;
     font-family: var(--bx-mono);
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: var(--bx-mono-track);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -153,8 +152,8 @@ const swatches = ['#101a2c', '#2a55c9', '#cfe0ff', '#c8f0e8', '#b0e6ff', '#e2dcf
   }
 
   .sheet__sw {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
 
   /* The ruler, readout and stamp need a gutter wide enough to sit in. */
@@ -168,8 +167,14 @@ const swatches = ['#101a2c', '#2a55c9', '#cfe0ff', '#c8f0e8', '#b0e6ff', '#e2dcf
 
   @media (max-width: 720px) {
     .sheet__crop {
-      display: none;
+      width: 12px;
+      height: 12px;
+      opacity: 0.8;
     }
+
+    .sheet__crop--tl, .sheet__crop--bl { left: 4px; }
+    .sheet__crop--tr, .sheet__crop--br { right: 4px; }
+    .sheet__crop--tl, .sheet__crop--tr { top: 84px; }
 
     .sheet__grain {
       opacity: 0.12;

@@ -1,0 +1,69 @@
+---
+/**
+ * The line that runs out from a section head: a cobalt ruler (a tick every
+ * 8px, a tall one every 40px) with a dot travelling along it, ending on a
+ * registration target. Fills whatever room the head leaves.
+ */
+import BxReg from './BxReg.astro'
+interface Props {
+  class?: string
+}
+const { class: cls } = Astro.props
+---
+
+<span class:list={['sig', cls]} aria-hidden="true">
+  <span class="sig__rule"><i></i></span>
+  <BxReg size={22} class="sig__reg" spin />
+</span>
+
+<style>
+  .sig {
+    position: relative;
+    flex: 1;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 72px;
+    margin: 0 4px 0 12px;
+    color: var(--bx-signal);
+  }
+
+  .sig__rule {
+    position: relative;
+    flex: 1;
+    height: 12px;
+    background:
+      linear-gradient(currentColor, currentColor) left 50% / 100% 1.25px no-repeat,
+      repeating-linear-gradient(90deg, currentColor 0 1.25px, transparent 1.25px 40px) left top / 100% 12px no-repeat,
+      repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 8px) left 3px / 100% 6px no-repeat;
+    opacity: 0.75;
+  }
+
+  .sig__rule i {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--bx-pill);
+    background: currentColor;
+    box-shadow: 0 0 0 3px var(--bx-bg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sig__rule i { animation: sig-travel 5s var(--bx-ease-in-out) infinite; }
+  }
+
+  @keyframes sig-travel {
+    0% { left: 0; opacity: 0; }
+    8%, 92% { opacity: 1; }
+    100% { left: calc(100% - 8px); opacity: 0; }
+  }
+
+  /* Too narrow for a ruler beside the head: keep the target only. */
+  @media (max-width: 560px) {
+    .sig { flex: none; min-width: 0; margin-left: 10px; }
+    .sig__rule { display: none; }
+  }
+</style>

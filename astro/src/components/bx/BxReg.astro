@@ -1,0 +1,56 @@
+---
+/**
+ * Registration target: a ring with a crosshair that runs past it and a solid
+ * center. The print mark every sheet carries; numbers and lines only.
+ */
+interface Props {
+  size?: number
+  class?: string
+  spin?: boolean
+}
+const { size = 28, class: cls, spin = false } = Astro.props
+---
+
+<svg class:list={['reg', cls, { 'reg--spin': spin }]} aria-hidden="true" width={size} height={size} viewBox="0 0 28 28">
+  <path class="reg__x" d="M14 0V28M0 14H28" />
+  <circle class="reg__ring" cx="14" cy="14" r="8.5" />
+  <circle class="reg__dash" cx="14" cy="14" r="12" />
+  <circle class="reg__dot" cx="14" cy="14" r="2.4" />
+</svg>
+
+<style>
+  .reg {
+    display: block;
+    flex: none;
+    overflow: visible;
+    color: var(--bx-signal);
+  }
+
+  .reg__x,
+  .reg__ring,
+  .reg__dash {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .reg__dash {
+    stroke-dasharray: 1.5 3;
+    opacity: 0.7;
+  }
+
+  .reg__dot {
+    fill: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reg--spin .reg__dash {
+      transform-box: view-box;
+      transform-origin: 14px 14px;
+      animation: reg-rot 18s linear infinite;
+    }
+  }
+
+  @keyframes reg-rot { to { transform: rotate(360deg); } }
+</style>
