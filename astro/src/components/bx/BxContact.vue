@@ -134,7 +134,7 @@ async function sendAnother() {
 <template>
   <div class="bxc">
     <p class="bx-sec">§ {{ num || '03' }} · <span class="bx-q">Contact</span></p>
-    <h2 id="contact-heading" class="bxc__h">Let's work<br />together.</h2>
+    <h2 id="contact-heading" class="bxc__h">Let’s wo<span class="bx-kern">r</span>k<br />t<span class="bx-kern">o</span>gether.</h2>
 
     <div v-if="!open && !success" class="bxc__actions bxc__actions--intro">
       <button type="button" class="bx-pill bx-pill--ink" aria-controls="contact-form" :aria-expanded="open" @click="openForm">
@@ -209,8 +209,9 @@ async function sendAnother() {
   margin: 0;
   font-weight: 700;
   font-size: clamp(64px, 14vw, 200px);
-  line-height: 0.86;
-  letter-spacing: -0.055em;
+  line-height: 0.88;
+  letter-spacing: var(--bx-track-display);
+  word-spacing: var(--bx-word-display);
 }
 
 /* The two buttons sit beside "together." on wide screens. */

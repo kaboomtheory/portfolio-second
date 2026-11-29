@@ -40,3 +40,12 @@ export function pad(n: number): string {
 export function shortLabel(text: string | undefined | null): string {
   return (text ?? '').trim().split(/\s+/).slice(0, 2).join(' ')
 }
+
+/**
+ * Display-size pair kerning: wraps the r in r+y / r+v / r+w so it keeps some
+ * air (see .bx-kern--wide in brand.css). Returns escaped HTML for set:html.
+ */
+export function kernDisplay(text: string | undefined | null): string {
+  const esc = (text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+  return esc.replace(/r(?=[yvw])/g, '<span class="bx-kern bx-kern--wide">r</span>')
+}
