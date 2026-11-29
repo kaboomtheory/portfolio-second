@@ -87,8 +87,32 @@ const { items } = Astro.props
       })
     }
 
+    /*
+     * Desktop placement follows the content column, not the window, so the wall stays
+     * balanced on wide screens. The fractions reproduce Bryan's tuned 1440px view
+     * (x 70%, copy fade 30% to 50%). Wider screens get extra columns so the wall also
+     * fills the left gutter, which fades out before the intro copy.
+     */
+    const geometry = () => {
+      const base = root.getBoundingClientRect()
+      const box = (intro ?? root).getBoundingClientRect()
+      const left = box.left - base.left
+      const w = box.width
+      return {
+        width: base.width,
+        cx: left + 0.733 * w,
+        fadeFrom: left + 0.267 * w,
+        fadeTo: left + 0.5 * w,
+        gutterEnd: left - 140,
+        gutterFade: left - 20,
+      }
+    }
+    let cols = DESKTOP.cols
+
     const build = () => {
       o = window.innerWidth < 700 ? PHONE : DESKTOP
+      const g = geometry()
+      cols = o === PHONE ? o.cols : o.cols + Math.max(0, Math.ceil((g.width - 1440) / 500))
       root.textContent = ''
       plane = document.createElement('div')
       plane.className = 'iw__p'
@@ -113,12 +137,14 @@ const { items } = Astro.props
 
       const S = o.size
       const G = o.gap
-      const cols: Item[][] = Array.from({ length: o.cols }, () => [])
-      const list = o === PHONE ? items.slice(0, PHONE_MAX) : items
-      list.forEach((it, i) => cols[i % o.cols].push(it))
+      const lanes: Item[][] = Array.from({ length: cols }, () => [])
+      let list = o === PHONE ? items.slice(0, PHONE_MAX) : items
+      /* Extra columns on wide screens reuse images so every column stays long enough to loop. */
+      while (o !== PHONE && list.length < cols * 10) list = list.concat(items).slice(0, cols * 10)
+      list.forEach((it, i) => lanes[i % cols].push(it))
       cards = []
       colLen = []
-      cols.forEach((list, ci) => {
+      lanes.forEach((list, ci) => {
         let y = 0
         for (const it of list) {
           const h = Math.round((S - 14) * it.r + 14)
@@ -146,9 +172,22 @@ const { items } = Astro.props
       })
       hMax = Math.max(...colLen)
       off = colLen.map(() => 0)
-      plane.style.width = o.cols * (S + G) - G + 'px'
+      plane.style.width = cols * (S + G) - G + 'px'
       plane.style.height = hMax + 'px'
-      plane.style.left = o.x + '%'
+      if (o === PHONE) {
+        plane.style.left = o.x + '%'
+        root.style.removeProperty('-webkit-mask-image')
+        root.style.removeProperty('mask-image')
+      } else {
+        plane.style.left = g.cx.toFixed(0) + 'px'
+        const px = (n: number) => Math.max(0, n).toFixed(0) + 'px'
+        const side = g.gutterEnd > 0
+          ? `#000 0, #000 ${px(g.gutterEnd)}, transparent ${px(g.gutterFade)}, `
+          : ''
+        const mask = `linear-gradient(90deg, ${side}transparent ${px(g.fadeFrom)}, #000 ${px(g.fadeTo)}), linear-gradient(to bottom, transparent 0%, #000 26%, #000 70%, transparent 100%)`
+        root.style.setProperty('-webkit-mask-image', mask)
+        root.style.setProperty('mask-image', mask)
+      }
       plane.style.top = o.y + '%'
       plane.style.transform = `translate(-50%, -50%) rotateX(${o.tilt}deg) rotateZ(${o.turn}deg)`
       plane.style.setProperty('--iw-th', o.thick + 'px')
@@ -241,8 +280,15 @@ const { items } = Astro.props
     else window.addEventListener('load', () => setTimeout(loadImages, 200), { once: true })
 
     let width = window.innerWidth
+    let rebuild = 0
     new ResizeObserver(() => {
-      if ((window.innerWidth < 700) !== (width < 700)) build()
+      if (window.innerWidth !== width) {
+        clearTimeout(rebuild)
+        rebuild = window.setTimeout(() => {
+          build()
+          draw(0)
+        }, 150)
+      }
       width = window.innerWidth
       map = null
       draw(0)
