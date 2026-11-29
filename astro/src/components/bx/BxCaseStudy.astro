@@ -1,13 +1,12 @@
 ---
 /**
- * Case study, Redline edition. The first images from Sanity play as a pinned
- * scroll sequence with the site's marks (crop marks, a dimension line in the
- * image's real pixel width, a quoted word per step). The rest of the sections
+ * Case study, glass edition, on the home's rules: glass over pastel light, captions
+ * under images, cobalt micrographics with no words. The first images from Sanity play
+ * as a pinned scroll sequence with a quoted word per step. The rest of the sections
  * follow as the write-up: text, figures, quotes, results and video.
  */
 import type { ProjectItem, ProjectStorySection } from '~/types/project'
 import { pad, sanityDims, shortLabel, sized, srcset } from '~/lib/bx'
-import { penArrow } from '~/lib/proof'
 import { sanitizeEmbedUrl } from '~/utils/embed'
 
 interface Props {
@@ -72,6 +71,12 @@ const color = project.color && /^#[0-9a-f]{6}$/i.test(project.color) ? project.c
 const hasWriteup = blocks.length > 0
 
 /** Long email and A+ strips read better at a column width than full bleed. */
+const sparkle = (n: number) => {
+  const h = n / 2, k = n * 0.12
+  return `M${h} 0C${h + k} ${h - k} ${h + k} ${h - k} ${n} ${h}C${h + k} ${h + k} ${h + k} ${h + k} ${h} ${n}C${h - k} ${h + k} ${h - k} ${h + k} 0 ${h}C${h - k} ${h - k} ${h - k} ${h - k} ${h} 0Z`
+}
+const figTotal = pad(allFigs.length)
+
 function isTall(src: string) {
   const d = sanityDims(src)
   return d ? d.h / d.w > 1.4 : false
@@ -87,18 +92,14 @@ function isTall(src: string) {
           § {pad(index + 1)} · <span class="bx-q">Case study</span>
           <span class="cs-head__of">{pad(index + 1)} / {pad(total)}</span>
         </p>
-        <h1 class="cs-head__h">{project.name}</h1>
+        <h1 class="cs-head__h">{project.name}<svg class="mg-spark" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></h1>
         {project.summary && <p class="cs-head__sum">{project.summary}</p>}
         <a href="#work" class="bx-pill bx-pill--ink cs-head__cta">See the work ↓</a>
       </div>
 
-      <aside class="tag bx-crop" aria-label="Project details">
-        <span class="bx-crop__m bx-crop__m--tl" aria-hidden="true"></span>
-        <span class="bx-crop__m bx-crop__m--tr" aria-hidden="true"></span>
-        <span class="bx-crop__m bx-crop__m--bl" aria-hidden="true"></span>
-        <span class="bx-crop__m bx-crop__m--br" aria-hidden="true"></span>
-        
-        <span class="tag__hole" aria-hidden="true"></span>
+      <aside class="tag" aria-label="Project details">
+        <span class="tag__light" aria-hidden="true"></span>
+        <svg class="mg-glint" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d={sparkle(20)} /></svg>
         <div class="tag__top">
           <span class="bx-q">{firstWord}</span>
           <span class="bx-mono">No. {pad(index + 1)} / {pad(total)}</span>
@@ -163,6 +164,7 @@ function isTall(src: string) {
     stageFigs.length > 0 && (
       <section id="work" class="story" data-story data-steps={stageFigs.length} aria-label="Project images">
         <div class="story__stage" data-stage data-step="0">
+          <span class="story__light" aria-hidden="true"></span>
           <div class="story__figs">
             {stageFigs.map((f, i) => {
               const d = sanityDims(f.src)
@@ -181,26 +183,10 @@ function isTall(src: string) {
                         height={d?.h}
                       />
                     </button>
-                    <div class="story__marks" aria-hidden="true">
-                      <span class="bx-crop__m bx-crop__m--tl" />
-                      <span class="bx-crop__m bx-crop__m--tr" />
-                      <span class="bx-crop__m bx-crop__m--bl" />
-                      <span class="bx-crop__m bx-crop__m--br" />
-                      {d && <span class="bx-dim story__dim">{d.w} PX</span>}
-                      {d && (
-                        <span class="story__dimv">
-                          <span>{d.h} PX</span>
-                        </span>
-                      )}
-                      {f.caption && (
-                        <div class="story__proof">
-                          <svg class="bx-proof story__arrow" viewBox="0 0 90 70">
-                            <path d={penArrow(80, 62, 8, 10, i % 2 ? 0.3 : -0.3)} pathLength="1" />
-                          </svg>
-                          <p class="bx-pen story__pen">{f.caption}</p>
-                        </div>
-                      )}
-                    </div>
+                    <p class="story__cap">
+                      <span class="bx-mono">{pad(i + 1)}/{figTotal}</span>
+                      {f.caption && <span>{f.caption}</span>}
+                    </p>
                   </div>
                 </figure>
               )
@@ -254,7 +240,6 @@ function isTall(src: string) {
         <div class="bx-wrap cs-body__flow">
           <div class="cs-body__head">
             <p class="bx-sec">§ {pad(index + 1)}.2 · <span class="bx-q">Plates</span></p>
-            <span class="bx-dim" data-bx-measure aria-hidden="true">1248 PX</span>
           </div>
           {blocks.map((b) => {
             if (b.type === 'statsRow' && b.stats?.length)
@@ -306,7 +291,7 @@ function isTall(src: string) {
                           <img src={sized(f.src, 1280)} srcset={srcset(f.src, 1600) || undefined} sizes="(min-width: 900px) 45vw, 90vw" alt={f.alt || `${project.name}, plate ${n}`} loading="lazy" decoding="async" />
                         </button>
                         <figcaption class="cs-cap">
-                          <span class="bx-mono">FIG. {n}</span>
+                          <span class="bx-mono">{n}/{figTotal}</span>
                           {f.caption && <span>{f.caption}</span>}
                         </figcaption>
                       </figure>
@@ -331,7 +316,7 @@ function isTall(src: string) {
                       <img src={sized(b.image, 1600)} srcset={srcset(b.image) || undefined} sizes="(min-width: 1300px) 1248px, 92vw" alt={`${project.name}, plate ${n}`} loading="lazy" decoding="async" />
                     </button>
                     <figcaption class="cs-cap">
-                      <span class="bx-mono">FIG. {n}</span>
+                      <span class="bx-mono">{n}/{figTotal}</span>
                       {b.caption && <span>{b.caption}</span>}
                     </figcaption>
                   </figure>
@@ -350,15 +335,14 @@ function isTall(src: string) {
       {
         nextProject && (
           <a href={`/projects/${nextProject.slug}`} class="next bx-focus">
-            {nextProject.thumbnail && <img data-vt-slug={nextProject.slug} src={sized(nextProject.thumbnail, 1600)} alt="" loading="lazy" decoding="async" />}
-            <span class="next__cap bx-glass">
-              <span>
-                <span class="bx-label">
-                  <span class="bx-q">Next</span> · <span class="bx-mono">{pad(index + 2)}</span>
-                </span>
-                <span class="next__name">{nextProject.name}</span>
+            <span class="next__media">
+              {nextProject.thumbnail && <img data-vt-slug={nextProject.slug} src={sized(nextProject.thumbnail, 1600)} alt="" loading="lazy" decoding="async" />}
+            </span>
+            <span class="next__cap">
+              <span class="bx-label">
+                <span class="bx-q">Next</span> <span class="bx-mono">{pad(index + 2)}/{pad(total)}</span>
               </span>
-              <span class="next__go" aria-hidden="true">→</span>
+              <span class="next__name">{nextProject.name}</span>
             </span>
           </a>
         )
@@ -387,6 +371,10 @@ function isTall(src: string) {
 
 <style>
   /* ---------- header ---------- */
+
+  .cs {
+    overflow-x: clip;
+  }
 
   .cs-head {
     padding-top: 136px;
@@ -436,25 +424,61 @@ function isTall(src: string) {
   }
 
   /* Care tag spec sheet */
+  /* Project details in glass over pastel light, like the home's tags. */
   .tag {
     position: relative;
+    isolation: isolate;
     box-sizing: border-box;
-    padding: 34px 24px 20px;
-    border: 1.5px solid var(--bx-ink);
-    border-radius: 6px;
-    background: var(--bx-white);
+    padding: 24px 24px 18px;
+    border-radius: 28px;
+    background: var(--bx-glass-fill);
+    backdrop-filter: var(--bx-blur);
+    -webkit-backdrop-filter: var(--bx-blur);
+    border: 1px solid var(--bx-glass-border);
+    box-shadow: inset 0 1px 0 var(--bx-glass-hi), var(--bx-shadow-glass);
   }
 
-  .tag__hole {
+  .tag__light {
     position: absolute;
-    top: 12px;
-    left: 50%;
-    width: 10px;
-    height: 10px;
-    margin-left: -5px;
-    border-radius: var(--bx-pill);
-    border: 1.5px solid var(--bx-ink);
-    background: var(--bx-bg);
+    z-index: -2;
+    top: -120px;
+    left: -120px;
+    width: 560px;
+    height: 520px;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side at 62% 34%, var(--bx-sky), transparent),
+      radial-gradient(closest-side at 38% 62%, var(--bx-blush), transparent 85%),
+      radial-gradient(closest-side at 70% 78%, var(--bx-lemon), transparent 80%);
+    opacity: 0.85;
+    filter: blur(14px);
+    pointer-events: none;
+  }
+
+  .mg-spark {
+    display: inline-block;
+    vertical-align: top;
+    margin: 0.08em 0 0 0.12em;
+    fill: var(--bx-signal);
+  }
+
+  .mg-glint {
+    position: absolute;
+    z-index: 2;
+    top: -10px;
+    right: 26px;
+    fill: var(--bx-white);
+    filter: drop-shadow(0 0 2px rgba(var(--bx-signal-rgb), 0.6));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mg-spark, .mg-glint { animation: mg-twinkle 3.2s ease-in-out infinite; }
+    .mg-glint { animation-delay: 1.1s; }
+  }
+
+  @keyframes mg-twinkle {
+    0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+    50% { transform: scale(0.55) rotate(45deg); opacity: 0.5; }
   }
 
   .tag__top {
@@ -463,7 +487,7 @@ function isTall(src: string) {
     justify-content: space-between;
     gap: 12px;
     padding-bottom: 14px;
-    border-bottom: 1.5px solid var(--bx-ink);
+    border-bottom: 1px solid var(--bx-rule-strong);
     font-size: 15px;
   }
 
@@ -570,7 +594,7 @@ function isTall(src: string) {
   }
 
   .story__open {
-    border-radius: 14px;
+    border-radius: 24px;
     overflow: hidden;
     background: var(--bx-white);
     box-shadow: 0 40px 80px -40px rgba(var(--bx-ink-rgb), 0.45);
@@ -584,93 +608,46 @@ function isTall(src: string) {
     max-height: calc(100svh - 230px);
   }
 
-  /* Marks sit in front of the tilted image, so it never hides them. */
-  .story__marks {
+  /* The caption sits under the image: number, then his caption when there is one. */
+  .story__cap {
     position: absolute;
-    inset: 0;
-    transform: translateZ(80px) scale(0.95);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s ease 0.2s;
-  }
-
-  .story__dim {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -40px;
-  }
-
-  /* Vertical dimension, same marks as .bx-dim turned on its side. */
-  .story__dimv {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -40px;
+    top: 100%;
+    left: 4px;
+    right: 4px;
     display: flex;
-    flex-direction: column;
-    align-items: center;
     gap: 10px;
+    margin: 14px 0 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--bx-mid);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.5s ease 0.2s, transform 0.5s var(--bx-ease-out) 0.2s;
+  }
+
+  .story__cap .bx-mono {
+    flex: none;
+    font-size: 12px;
     color: var(--bx-signal);
-    font-family: var(--bx-mono);
-    font-size: 11px;
-    letter-spacing: var(--bx-mono-track);
+    padding-top: 2px;
   }
 
-  .story__dimv::before,
-  .story__dimv::after {
-    content: '';
-    flex: 1;
-    width: 9px;
-    background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
-  }
-
-  .story__dimv::before {
-    border-top: 1px solid currentColor;
-  }
-
-  .story__dimv::after {
-    border-bottom: 1px solid currentColor;
-  }
-
-  .story__dimv span {
-    writing-mode: vertical-rl;
-    rotate: 180deg;
-    white-space: nowrap;
-  }
-
-  /* Proof mark: the caption as a pen line, with an arrow back into the plate. */
-  .story__proof {
+  .story__light {
     position: absolute;
-    left: calc(100% - 40px);
-    bottom: 10%;
-    width: 190px;
-  }
-
-  .story__arrow {
-    position: relative;
-    display: block;
-    width: 90px;
-    height: 70px;
-  }
-
-  .story__pen {
-    margin: 6px 0 0 34px;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .story__arrow path {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-      transition: stroke-dashoffset 0.8s var(--bx-ease-in-out) 0.35s;
-    }
-
-    [data-step='0'] .story__fig.s0 .story__arrow path,
-    [data-step='1'] .story__fig.s1 .story__arrow path,
-    [data-step='2'] .story__fig.s2 .story__arrow path,
-    [data-step='3'] .story__fig.s3 .story__arrow path {
-      stroke-dashoffset: 0;
-    }
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    width: min(1100px, 90vw);
+    height: 80svh;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background:
+      radial-gradient(closest-side at 30% 40%, var(--bx-sky), transparent),
+      radial-gradient(closest-side at 70% 60%, var(--bx-blush), transparent 85%),
+      radial-gradient(closest-side at 50% 85%, var(--bx-lemon), transparent 80%);
+    opacity: 0.55;
+    filter: blur(20px);
+    pointer-events: none;
   }
 
   .story__words {
@@ -778,11 +755,12 @@ function isTall(src: string) {
     transition: transform 0.1s linear;
   }
 
-  [data-step='0'] .story__fig.s0 .story__marks,
-  [data-step='1'] .story__fig.s1 .story__marks,
-  [data-step='2'] .story__fig.s2 .story__marks,
-  [data-step='3'] .story__fig.s3 .story__marks {
+  [data-step='0'] .story__fig.s0 .story__cap,
+  [data-step='1'] .story__fig.s1 .story__cap,
+  [data-step='2'] .story__fig.s2 .story__cap,
+  [data-step='3'] .story__fig.s3 .story__cap {
     opacity: 1;
+    transform: none;
   }
 
   [data-step='0'] .story__word.s0,
@@ -810,7 +788,7 @@ function isTall(src: string) {
   /* ---------- single hero ---------- */
 
   .cs-hero .cs-plate {
-    border-radius: 18px;
+    border-radius: 24px;
     overflow: hidden;
     background: var(--bx-white);
   }
@@ -882,7 +860,7 @@ function isTall(src: string) {
   }
 
   .cs-fig .cs-plate {
-    border-radius: 14px;
+    border-radius: 24px;
     overflow: hidden;
     background: var(--bx-white);
   }
@@ -923,7 +901,7 @@ function isTall(src: string) {
 
   .cs-cap .bx-mono {
     flex: none;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--bx-signal);
     padding-top: 2px;
   }
@@ -1006,15 +984,23 @@ function isTall(src: string) {
     gap: 24px;
   }
 
+  /* Next project: a tile like the home grid, caption under the image. */
   .next {
-    position: relative;
     display: block;
-    height: clamp(260px, 30vw, 420px);
-    border-radius: 30px;
-    overflow: hidden;
-    background: var(--bx-white);
+    width: min(100%, 440px);
     color: var(--bx-ink);
     text-decoration: none;
+  }
+
+  .next__media {
+    display: block;
+    aspect-ratio: 1 / 1;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--bx-white);
+    transition:
+      transform 0.5s var(--bx-ease-out),
+      box-shadow 0.5s var(--bx-ease-out);
   }
 
   .next img {
@@ -1025,27 +1011,31 @@ function isTall(src: string) {
     transition: transform 0.8s var(--bx-ease-out);
   }
 
+  .next:hover .next__media {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 40px -24px rgba(var(--bx-ink-rgb), 0.45);
+  }
+
   .next:hover img {
-    transform: scale(1.03);
+    transform: scale(1.04);
+  }
+
+  .next:active .next__media {
+    transform: translateY(-1px) scale(0.99);
+    transition-duration: 0.15s;
   }
 
   .next__cap {
-    position: absolute;
-    left: 18px;
-    bottom: 18px;
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    box-sizing: border-box;
-    max-width: calc(100% - 36px);
-    padding: 18px 22px;
-    border-radius: 20px;
+    display: block;
+    padding: 14px 4px 0;
   }
 
   .next__cap .bx-label {
-    display: block;
-    font-size: 11px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
     margin-bottom: 4px;
+    font-size: 12px;
   }
 
   .next__cap .bx-mono {
@@ -1055,28 +1045,18 @@ function isTall(src: string) {
 
   .next__name {
     display: block;
-    font-weight: 700;
-    font-size: clamp(24px, 2.6vw, 36px);
-    letter-spacing: -0.03em;
-    line-height: 1.05;
+    width: fit-content;
+    font-weight: 600;
+    font-size: clamp(20px, 2vw, 28px);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+    transition: background-size 0.4s var(--bx-ease-out), color 0.3s;
   }
 
-  .next__go {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--bx-pill);
-    background: var(--bx-ink);
-    color: var(--bx-bg);
-    font-size: 20px;
-    transition: transform 0.3s var(--bx-ease-out);
-  }
-
-  .next:hover .next__go {
-    transform: translateX(4px);
+  .next:hover .next__name {
+    color: var(--bx-signal);
+    background-size: 100% 1.5px;
   }
 
   .cs-next__links {
@@ -1132,8 +1112,7 @@ function isTall(src: string) {
   /* ---------- responsive ---------- */
 
   @media (max-width: 1100px) {
-    .story__rail,
-    .story__proof {
+    .story__rail {
       display: none;
     }
 
@@ -1181,10 +1160,6 @@ function isTall(src: string) {
       max-height: calc(100svh - 280px);
     }
 
-    .story__dimv {
-      display: none;
-    }
-
     .story__words {
       left: 50%;
       top: auto;
@@ -1219,18 +1194,8 @@ function isTall(src: string) {
       grid-template-columns: 1fr;
     }
 
-    .next {
-      height: auto;
-      aspect-ratio: 4 / 5;
-    }
-
-    .next__cap {
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      max-width: none;
-      justify-content: space-between;
-      padding: 14px 16px;
+    .mg-spark {
+      display: none;
     }
   }
 
