@@ -80,8 +80,7 @@ function isTall(src: string) {
 
 <article class="cs" data-cs>
   <!-- Header -->
-  <header class="bx-page cs-head bx-has-ghost">
-    <p class="bx-ghost cs-ghost" aria-hidden="true">{firstWord}</p>
+  <header class="bx-page cs-head">
     <div class="bx-wrap cs-head__grid">
       <div class="cs-head__text">
         <p class="bx-sec">
@@ -169,7 +168,7 @@ function isTall(src: string) {
               const d = sanityDims(f.src)
               return (
                 <figure class:list={['story__fig', `s${i}`]} data-fig={i}>
-                  <div class="story__plate" data-tilt>
+                  <div class="story__plate" data-tilt data-vt-hero={i === 0 ? '' : undefined}>
                     <button type="button" class="story__open bx-focus" data-lightbox={sized(f.src, 2200)} data-alt={f.alt}>
                       <img
                         src={sized(f.src, 1600)}
@@ -240,7 +239,7 @@ function isTall(src: string) {
     hero && (
       <div id="work" class="bx-page cs-hero">
         <div class="bx-wrap">
-          <button type="button" class="cs-plate bx-focus" data-lightbox={sized(hero.src, 2200)} data-alt={hero.alt}>
+          <button type="button" class="cs-plate bx-focus" data-vt-hero={stageFigs.length === 0 ? '' : undefined} data-lightbox={sized(hero.src, 2200)} data-alt={hero.alt}>
             <img src={sized(hero.src, 1600)} srcset={srcset(hero.src) || undefined} sizes="90vw" alt={hero.alt || project.name} decoding="async" />
           </button>
         </div>
@@ -351,7 +350,7 @@ function isTall(src: string) {
       {
         nextProject && (
           <a href={`/projects/${nextProject.slug}`} class="next bx-focus">
-            {nextProject.thumbnail && <img src={sized(nextProject.thumbnail, 1600)} alt="" loading="lazy" decoding="async" />}
+            {nextProject.thumbnail && <img data-vt-slug={nextProject.slug} src={sized(nextProject.thumbnail, 1600)} alt="" loading="lazy" decoding="async" />}
             <span class="next__cap bx-glass">
               <span>
                 <span class="bx-label">
@@ -368,7 +367,7 @@ function isTall(src: string) {
         {prevProject && (
           <a href={`/projects/${prevProject.slug}`} class="bx-pill bx-pill--line bx-pill--sm">← {prevProject.name}</a>
         )}
-        <a href="/#index" class="bx-pill bx-pill--line bx-pill--sm">All projects</a>
+        <a href="/#work" class="bx-pill bx-pill--line bx-pill--sm">All projects</a>
       </div>
     </div>
   </nav>
@@ -394,10 +393,6 @@ function isTall(src: string) {
     padding-bottom: 72px;
   }
 
-  .cs-ghost {
-    right: -0.06em;
-    bottom: -0.2em;
-  }
 
   .cs-head__grid {
     display: grid;
@@ -421,8 +416,8 @@ function isTall(src: string) {
   .cs-head__h {
     margin: 6px 0 0 -0.04em;
     font-weight: 700;
-    font-size: clamp(52px, 6.7vw, 96px);
-    line-height: 0.92;
+    font-size: clamp(56px, 8vw, 120px);
+    line-height: 0.9;
     letter-spacing: -0.045em;
     text-wrap: balance;
   }

@@ -9,6 +9,7 @@ import '~/styles/tailwind.css'
 import '~/styles/main.css'
 import '~/styles/transitions.css'
 import '~/styles/brand.css'
+import '~/styles/motion.css'
 import SpeedInsights from '@vercel/speed-insights/astro'
 import BxNav from '~/components/bx/BxNav.astro'
 import BxFooter from '~/components/bx/BxFooter.astro'
@@ -72,6 +73,8 @@ const {
 
     <!-- Clears the old dark mode setting before first paint. -->
     <script is:inline src="/theme-init.js"></script>
+    <!-- Names the shared project image before first paint, for page transitions. -->
+    <script is:inline src="/vt.js"></script>
 
     <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
 

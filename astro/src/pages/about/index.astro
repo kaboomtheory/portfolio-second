@@ -5,7 +5,7 @@ import BxAbout from '~/components/bx/BxAbout.astro'
 import { getAboutPage } from '~/lib/content'
 import { aboutMe as fallbackAboutMe } from '~/data/home'
 import { experiences as fallbackExperiences } from '~/data/resume'
-import { profile } from '~/data/site'
+import { profile, socialLinks } from '~/data/site'
 import { groupCapabilities, resolveHero } from '~/lib/about'
 
 const aboutPage = await getAboutPage()
@@ -13,6 +13,7 @@ const hero = resolveHero(aboutPage)
 const story = aboutPage?.story?.length ? aboutPage.story : fallbackAboutMe.story
 const experienceItems = aboutPage?.experiences?.length ? aboutPage.experiences : fallbackExperiences
 const groupedCapabilities = groupCapabilities(aboutPage)
+const linkedinHref = socialLinks.find((l) => /linkedin/i.test(l.label))?.href ?? 'https://www.linkedin.com/in/bryan-mendez/'
 const resumeHref = aboutPage?.resumeUrl || '/Bryan_Mendez_resume_2026-1.pdf'
 
 const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://bryanxmendez.com').replace(/\/$/, '')
@@ -39,5 +40,6 @@ Astro.response.headers.set('CDN-Cache-Control', 'public, s-maxage=86400, stale-w
     resumeHref={resumeHref}
     experienceItems={experienceItems}
     groups={groupedCapabilities}
+    linkedinHref={linkedinHref}
   />
 </BaseLayout>

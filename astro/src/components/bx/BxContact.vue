@@ -10,6 +10,8 @@ import { socialLinks } from '~/data/site'
 
 const props = defineProps<{
   linkedinHref?: string
+  /** Section number in the page's § sequence. */
+  num?: string
 }>()
 
 const resolvedLinkedin = computed(() => {
@@ -131,7 +133,7 @@ async function sendAnother() {
 
 <template>
   <div class="bxc">
-    <p class="bx-sec">§ 03 · <span class="bx-q">Contact</span></p>
+    <p class="bx-sec">§ {{ num || '03' }} · <span class="bx-q">Contact</span></p>
     <h2 id="contact-heading" class="bxc__h">Let's work<br />together.</h2>
 
     <div v-if="!open && !success" class="bxc__actions bxc__actions--intro">

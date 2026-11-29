@@ -132,7 +132,7 @@ const sparkle = (n: number) => {
             const contain = containSlugs.has(p.slug)
             return (
               <a href={`/projects/${p.slug}`} class="tile bx-focus bx-reveal">
-                <div class:list={['tile__media', `card__media--${tones[i % tones.length]}`, { 'tile__media--contain': contain, [`tile__media--${p.slug}`]: contain, 'tile__media--knockout': knockoutSlugs.has(p.slug) }]}>
+                <div data-vt-slug={p.slug} class:list={['tile__media', `card__media--${tones[i % tones.length]}`, { 'tile__media--contain': contain, [`tile__media--${p.slug}`]: contain, 'tile__media--knockout': knockoutSlugs.has(p.slug) }]}>
                   {p.thumbnail && (
                     <img
                       src={sized(p.thumbnail, 900)}
