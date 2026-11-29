@@ -10,6 +10,7 @@ import BxContact from '~/components/bx/BxContact.vue'
 import BxNowTag from '~/components/bx/BxNowTag.astro'
 import BxHeroField from '~/components/bx/BxHeroField.astro'
 import { pad, shortLabel, sized, srcset } from '~/lib/bx'
+import { croppedImage } from '~/utils/sanity'
 
 interface Props {
   projects: ProjectItem[]
@@ -25,12 +26,13 @@ interface Props {
 const { projects, role, location, availability, tagline, resumeHref, linkedinHref, statusItems } = Astro.props
 
 const visible = projects.filter((p) => !p.underConstruction || p.thumbnail)
-/* Every project in one square grid. Tiles take a pastel behind art that does not fill the square. */
+/* Every project in one grid. Tiles take a pastel behind art that does not fill the frame. */
 const tones = ['peach', 'mint', 'sky', 'lemon', 'mint', 'lemon', 'blush', 'sky', 'peach', 'blush']
 /* Art with its own backdrop and lettering near the edges: show it whole. */
 const containSlugs = new Set(['radiant-valley'])
 const knockoutSlugs = new Set(['cubby'])
 const year = new Date().getFullYear()
+const tileSizes = '(min-width: 1440px) 395px, (min-width: 961px) 30vw, (min-width: 720px) 45vw, calc(50vw - 24px)'
 
 function cardTag(p: ProjectItem) {
   return shortLabel(p.tags?.[0]) || p.client?.trim() || 'Concept'
@@ -135,16 +137,30 @@ const sparkle = (n: number) => {
             return (
               <a href={`/projects/${p.slug}`} class="tile bx-focus bx-reveal">
                 <div data-vt-slug={p.slug} class:list={['tile__media', `card__media--${tones[i % tones.length]}`, { 'tile__media--contain': contain, [`tile__media--${p.slug}`]: contain, 'tile__media--knockout': knockoutSlugs.has(p.slug) }]}>
-                  {p.thumbnail && (
-                    <img
-                      src={sized(p.thumbnail, 900)}
-                      srcset={srcset(p.thumbnail) || undefined}
-                      sizes="(min-width: 1440px) 395px, (min-width: 961px) 30vw, (min-width: 561px) 45vw, 45vw"
-                      alt=""
-                      loading={i < 3 ? 'eager' : 'lazy'}
-                      decoding="async"
-                    />
-                  )}
+                  {p.thumbnail && (() => {
+                    /* Cropped on the CDN to the tile's own ratio (16:10, 4:3 on phones), so the
+                       file the browser picks is the size it paints. Contain art stays uncropped. */
+                    const wide = contain ? null : croppedImage(p.thumbnailSource, 16 / 10)
+                    const tall = contain ? null : croppedImage(p.thumbnailSource, 4 / 3, [320, 480, 640, 800])
+                    const img = (
+                      <img
+                        src={wide?.src ?? sized(p.thumbnail, 900)}
+                        srcset={(wide?.srcset ?? srcset(p.thumbnail, 1600)) || undefined}
+                        sizes={tileSizes}
+                        width={wide?.width}
+                        height={wide?.height}
+                        alt=""
+                        loading={i < 3 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                    )
+                    return tall ? (
+                      <picture>
+                        <source media="(max-width: 719px)" srcset={tall.srcset} sizes="calc(50vw - 24px)" />
+                        {img}
+                      </picture>
+                    ) : img
+                  })()}
                 </div>
                 <div class="tile__cap">
                   <p class="tile__label">
@@ -618,14 +634,19 @@ const sparkle = (n: number) => {
     border-radius: 24px;
   }
 
+  /* The original site's card ratio: 16:10, 4:3 on phones. */
   .tile__media {
     position: relative;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 16 / 10;
     border-radius: 24px;
     overflow: hidden;
     transition:
       transform 0.5s var(--bx-ease-out),
       box-shadow 0.5s var(--bx-ease-out);
+  }
+
+  .tile__media picture {
+    display: contents;
   }
 
   .tile__media img {
@@ -793,6 +814,12 @@ const sparkle = (n: number) => {
 
   @media (max-width: 560px) {
     .intro__me { --s: 0.7; }
+  }
+
+  @media (max-width: 719px) {
+    .tile__media {
+      aspect-ratio: 4 / 3;
+    }
   }
 
   @media (max-width: 960px) {

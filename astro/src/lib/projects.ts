@@ -115,6 +115,7 @@ export function projectItemsFromSanityRaw(
       name: project.name || '',
       summary: overlay?.summary || project.summary || '',
       thumbnail,
+      thumbnailSource: project.thumbnail?.asset ? project.thumbnail : undefined,
       protected: project.protected || false,
       underConstruction: project.underConstruction || false,
       tags: project.tags || [],

@@ -162,3 +162,46 @@ export function isSanityImage(value: unknown): value is SanityImage {
     'asset' in value
   )
 }
+
+/**
+ * Responsive image cropped on Sanity's CDN to a fixed aspect ratio, honoring the
+ * crop and hotspot set in the Studio. Because the file already matches the box,
+ * the browser's srcset pick (by width) is the size it actually paints, unlike a
+ * wide file squeezed into a box by `object-fit: cover`, which renders blurry.
+ * Widths stop at what the source can give, so nothing is upscaled.
+ */
+export function croppedImage(
+  source: SanityImage | null | undefined,
+  aspect: number,
+  widths: number[] = [400, 640, 800, 1000, 1280],
+  quality = 80,
+): { src: string; srcset: string; width: number; height: number } | null {
+  if (!source || !canBuildImageSource(source)) return null
+  const dims = source.asset?._ref?.match(/-(\d+)x(\d+)-[a-z0-9]+$/i)
+  let maxW = Infinity
+  if (dims) {
+    const c = source.crop
+    const w = Number(dims[1]) * (1 - (c?.left ?? 0) - (c?.right ?? 0))
+    const h = Number(dims[2]) * (1 - (c?.top ?? 0) - (c?.bottom ?? 0))
+    maxW = Math.floor(Math.min(w, h * aspect))
+  }
+  const fit = widths.filter((w) => w <= maxW)
+  if (fit.length < widths.length && maxW !== Infinity) fit.push(maxW)
+  const url = (w: number) =>
+    buildImageUrlWithProps(source, {
+      width: w,
+      height: Math.round(w / aspect),
+      quality,
+      auto: 'format',
+      fit: 'crop',
+    })
+  const candidates = fit.map((w) => ({ w, u: url(w) })).filter((c) => c.u)
+  if (!candidates.length) return null
+  const mid = candidates[Math.min(2, candidates.length - 1)]
+  return {
+    src: mid.u,
+    srcset: candidates.map((c) => `${c.u} ${c.w}w`).join(', '),
+    width: mid.w,
+    height: Math.round(mid.w / aspect),
+  }
+}
