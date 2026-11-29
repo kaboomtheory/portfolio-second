@@ -49,7 +49,7 @@ const nodes = Array.from({ length: total }, (_, i) => {
   total > 0 && (
     <div class="now" data-now data-count={total}>
       <p class="bx-label now__label">
-        <span class="now__live" aria-hidden="true"></span>
+        <span class="bx-live" aria-hidden="true"></span>
         <span class="bx-q">Currently</span>
       </p>
 
@@ -240,12 +240,6 @@ const nodes = Array.from({ length: total }, (_, i) => {
     padding-left: 30px;
   }
 
-  .now__live {
-    width: 7px;
-    height: 7px;
-    border-radius: 99px;
-    background: var(--bx-signal);
-  }
 
   .dock {
     position: relative;
@@ -264,12 +258,12 @@ const nodes = Array.from({ length: total }, (_, i) => {
     align-items: center;
     gap: 18px;
     padding: 0 28px 0 102px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.36));
-    backdrop-filter: blur(24px) saturate(1.6);
-    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    border-radius: var(--bx-pill);
+    background: var(--bx-glass-fill);
+    backdrop-filter: var(--bx-blur);
+    -webkit-backdrop-filter: var(--bx-blur);
     border: 1px solid var(--bx-glass-border);
-    box-shadow: inset 0 1px 0 var(--bx-glass-hi), 0 24px 48px -28px rgba(16, 26, 44, 0.45);
+    box-shadow: inset 0 1px 0 var(--bx-glass-hi), var(--bx-shadow-glass);
     overflow: hidden;
   }
 
@@ -292,7 +286,7 @@ const nodes = Array.from({ length: total }, (_, i) => {
     opacity: 0;
     transform: translateY(6px);
     pointer-events: none;
-    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 0.5s var(--bx-ease), transform 0.5s var(--bx-ease);
   }
 
   .dock__line.is-on {
@@ -310,7 +304,7 @@ const nodes = Array.from({ length: total }, (_, i) => {
 
   .dock__n {
     font-size: 11px;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--bx-mono-track);
     color: var(--bx-signal);
   }
 
@@ -338,9 +332,9 @@ const nodes = Array.from({ length: total }, (_, i) => {
     flex: none;
     width: 42px;
     height: 42px;
-    border-radius: 99px;
+    border-radius: var(--bx-pill);
     background: var(--bx-blush);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 6px 14px -8px rgba(16, 26, 44, 0.35);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 6px 14px -8px rgba(var(--bx-ink-rgb), 0.35);
     transition: background-color 0.5s ease;
   }
 
@@ -357,7 +351,7 @@ const nodes = Array.from({ length: total }, (_, i) => {
     opacity: 0;
     transform: scale(0.7);
     filter: blur(3px);
-    transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), filter 0.45s ease;
+    transition: opacity 0.45s var(--bx-ease), transform 0.45s var(--bx-ease), filter 0.45s ease;
   }
 
   .dock__glyph.is-on {
@@ -382,7 +376,7 @@ const nodes = Array.from({ length: total }, (_, i) => {
   }
 
   .ico__track {
-    stroke: rgba(42, 85, 201, 0.22);
+    stroke: rgba(var(--bx-signal-rgb), 0.22);
     stroke-width: 1.25;
   }
 
@@ -413,9 +407,9 @@ const nodes = Array.from({ length: total }, (_, i) => {
   .dock__dot {
     width: 7px;
     height: 7px;
-    border-radius: 99px;
-    background: rgba(16, 26, 44, 0.2);
-    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease;
+    border-radius: var(--bx-pill);
+    background: rgba(var(--bx-ink-rgb), 0.2);
+    transition: width 0.4s var(--bx-ease), background-color 0.4s ease;
   }
 
   .dock__dot.is-on {
@@ -429,7 +423,7 @@ const nodes = Array.from({ length: total }, (_, i) => {
     right: 40px;
     bottom: 0;
     height: 2px;
-    background: rgba(16, 26, 44, 0.08);
+    background: rgba(var(--bx-ink-rgb), 0.08);
   }
 
   .dock__prog {
@@ -454,11 +448,11 @@ const nodes = Array.from({ length: total }, (_, i) => {
     position: absolute;
     inset: 14px;
     border-radius: 50%;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.36));
-    backdrop-filter: blur(24px) saturate(1.6);
-    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    background: var(--bx-glass-fill);
+    backdrop-filter: var(--bx-blur);
+    -webkit-backdrop-filter: var(--bx-blur);
     border: 1px solid var(--bx-glass-border);
-    box-shadow: inset 0 1px 0 var(--bx-glass-hi), 0 24px 48px -28px rgba(16, 26, 44, 0.45);
+    box-shadow: inset 0 1px 0 var(--bx-glass-hi), var(--bx-shadow-glass);
   }
 
   .dial__marks {
@@ -484,7 +478,7 @@ const nodes = Array.from({ length: total }, (_, i) => {
     transform-box: view-box;
     transform-origin: 88px 88px;
     transform: rotate(var(--turn, 0deg));
-    transition: transform 0.9s cubic-bezier(0.7, 0, 0.3, 1);
+    transition: transform 0.9s var(--bx-ease-in-out);
   }
 
   .dial__arc {
@@ -506,7 +500,7 @@ const nodes = Array.from({ length: total }, (_, i) => {
     border-radius: 50%;
     overflow: hidden;
     border: 3px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 16px 30px -16px rgba(16, 26, 44, 0.6);
+    box-shadow: 0 16px 30px -16px rgba(var(--bx-ink-rgb), 0.6);
     background: var(--bx-peach);
   }
 
@@ -517,7 +511,7 @@ const nodes = Array.from({ length: total }, (_, i) => {
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 0.6s var(--bx-ease);
   }
 
   .dial__img--blank {
@@ -527,7 +521,7 @@ const nodes = Array.from({ length: total }, (_, i) => {
     background: radial-gradient(circle at 35% 30%, var(--bx-white), var(--bx-peach) 70%);
     color: var(--bx-signal);
     font-size: 22px;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--bx-mono-track);
   }
 
   .dial__img.is-on {
@@ -537,18 +531,15 @@ const nodes = Array.from({ length: total }, (_, i) => {
   /* ---------- motion ---------- */
 
   @media (prefers-reduced-motion: no-preference) {
-    .now__live {
-      animation: now-live 1.8s ease-out infinite;
-    }
 
     .ico__pad {
-      animation: ico-pad 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      animation: mg-pad 2.4s var(--bx-ease) infinite;
     }
 
     .ico__press {
       transform-box: fill-box;
       transform-origin: center;
-      animation: ico-press 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      animation: mg-press 1.6s var(--bx-ease) infinite;
     }
 
     .ico__press--b {
@@ -558,21 +549,21 @@ const nodes = Array.from({ length: total }, (_, i) => {
     .ico__play {
       transform-box: fill-box;
       transform-origin: center;
-      animation: ico-breathe 1.8s ease-in-out infinite;
+      animation: mg-breathe 1.8s ease-in-out infinite;
     }
 
     .ico__fill {
       transform-box: fill-box;
       transform-origin: 0 50%;
-      animation: ico-fill 3s linear infinite;
+      animation: mg-grow 3s linear infinite;
     }
 
     .ico__bar {
-      animation: ico-bar 1s ease-in-out infinite;
+      animation: mg-bar 1s ease-in-out infinite;
     }
 
     .ico__caret {
-      animation: ico-caret 1.1s steps(1) infinite;
+      animation: mg-caret 1.1s steps(1) infinite;
     }
 
     .ico__bar--1 { --lo: 0.35; --hi: 0.95; }
@@ -581,49 +572,41 @@ const nodes = Array.from({ length: total }, (_, i) => {
     .ico__bar--4 { --lo: 0.5; --hi: 0.7; animation-delay: -0.2s; animation-duration: 1.39s; }
 
     .now.is-live .dock__prog.is-run {
-      animation: dock-prog 3.2s linear both;
+      animation: mg-grow 3.2s linear both;
     }
   }
 
-  @keyframes now-live {
-    0% { box-shadow: 0 0 0 0 rgba(42, 85, 201, 0.45); }
-    100% { box-shadow: 0 0 0 9px rgba(42, 85, 201, 0); }
-  }
 
-  @keyframes ico-pad {
+  @keyframes mg-pad {
     0%, 100% { transform: translate(0, 0); }
     20% { transform: translate(0.9px, 0); }
     45% { transform: translate(0, 0.9px); }
     70% { transform: translate(-0.9px, 0); }
   }
 
-  @keyframes ico-press {
+  @keyframes mg-press {
     0%, 40%, 100% { transform: scale(1); opacity: 1; }
     20% { transform: scale(0.55); opacity: 0.55; }
   }
 
-  @keyframes ico-caret {
+  @keyframes mg-caret {
     50% { opacity: 0.15; }
   }
 
-  @keyframes ico-breathe {
+  @keyframes mg-breathe {
     50% { transform: scale(0.86); }
   }
 
-  @keyframes ico-fill {
+  @keyframes mg-grow {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
   }
 
-  @keyframes ico-bar {
+  @keyframes mg-bar {
     0%, 100% { transform: scaleY(var(--lo)); }
     50% { transform: scaleY(var(--hi)); }
   }
 
-  @keyframes dock-prog {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-  }
 
   /* ---------- small screens ---------- */
 

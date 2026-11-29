@@ -226,9 +226,9 @@ const rich = isPortableTextStory(story)
   .ab-dot {
     width: 9px;
     height: 9px;
-    border-radius: 99px;
+    border-radius: var(--bx-pill);
     background: var(--bx-signal);
-    box-shadow: 0 0 0 4px rgba(42, 85, 201, 0.2);
+    box-shadow: 0 0 0 4px rgba(var(--bx-signal-rgb), 0.2);
   }
 
   .ab-text {
@@ -237,7 +237,7 @@ const rich = isPortableTextStory(story)
     border-top: 1.5px solid var(--bx-ink);
     font-size: 19px;
     line-height: 1.6;
-    color: #24324a;
+    color: var(--bx-ink-soft);
   }
 
   .ab-text__label {
@@ -398,7 +398,7 @@ const rich = isPortableTextStory(story)
 
   .caps li {
     padding: 8px 14px;
-    border-radius: 999px;
+    border-radius: var(--bx-pill);
     border: 1px solid var(--bx-rule-strong);
     font-size: 14px;
     font-weight: 500;

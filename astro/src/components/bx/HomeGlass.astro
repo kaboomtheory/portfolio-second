@@ -105,7 +105,7 @@ const sparkle = (n: number) => {
             </div>
             <div class="intro__status">
               <dt class="bx-sr">Status</dt>
-              <dd><span class="intro__dot" aria-hidden="true"></span>{availability}</dd>
+              <dd><span class="bx-live" aria-hidden="true"></span>{availability}</dd>
             </div>
           </dl>
         </div>
@@ -212,7 +212,11 @@ const sparkle = (n: number) => {
                   <span class="index__name">{p.name}</span>
                   <span class="index__client">{p.client?.trim() || 'Concept'}</span>
                   <span class="index__tag bx-label">{p.tags?.[0] && <span class="bx-q">{shortLabel(p.tags[0])}</span>}</span>
-                  <span class="index__go" aria-hidden="true">↗</span>
+                  <span class="index__go card__go card__go--sm" aria-hidden="true">
+                    <span>[</span>
+                    <svg width="14" height="14" viewBox="0 0 18 18"><path d="M4 14L14 4M6.5 4H14v7.5" /></svg>
+                    <span>]</span>
+                  </span>
                 </a>
               </li>
             ))
@@ -373,7 +377,7 @@ const sparkle = (n: number) => {
     box-sizing: border-box;
     padding: 16px 22px 16px 16px;
     border-radius: 28px;
-    box-shadow: inset 0 1px 0 var(--bx-glass-hi), 0 24px 48px -28px rgba(16, 26, 44, 0.45);
+    box-shadow: inset 0 1px 0 var(--bx-glass-hi), var(--bx-shadow-glass);
   }
 
   .intro__card img {
@@ -410,26 +414,6 @@ const sparkle = (n: number) => {
     font-size: 15px;
   }
 
-  .intro__dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 99px;
-    background: var(--bx-signal);
-    box-shadow: 0 0 0 4px rgba(42, 85, 201, 0.2);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .intro__dot {
-      animation: bx-pulse 2.4s ease-in-out infinite;
-    }
-  }
-
-  @keyframes bx-pulse {
-    50% {
-      box-shadow: 0 0 0 7px rgba(42, 85, 201, 0.08);
-    }
-  }
-
   /* ---------- micrographics: thin cobalt shapes, numbers only, no words ---------- */
 
   .intro__text {
@@ -458,7 +442,7 @@ const sparkle = (n: number) => {
     top: -10px;
     right: -8px;
     fill: var(--bx-white);
-    filter: drop-shadow(0 0 2px rgba(42, 85, 201, 0.6));
+    filter: drop-shadow(0 0 2px rgba(var(--bx-signal-rgb), 0.6));
   }
 
   .mg {
@@ -518,8 +502,8 @@ const sparkle = (n: number) => {
   .mg-swatches i {
     width: 10px;
     height: 10px;
-    border-radius: 99px;
-    box-shadow: inset 0 0 0 1px rgba(16, 26, 44, 0.12);
+    border-radius: var(--bx-pill);
+    box-shadow: inset 0 0 0 1px rgba(var(--bx-ink-rgb), 0.12);
   }
 
   .mg-swatches i:nth-child(1) { background: var(--bx-peach); }
@@ -537,7 +521,7 @@ const sparkle = (n: number) => {
   .work__count {
     margin-left: 6px;
     font-size: 13px;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--bx-mono-track);
     color: var(--bx-signal);
     vertical-align: super;
   }
@@ -580,7 +564,7 @@ const sparkle = (n: number) => {
     top: 3px;
     width: 7px;
     height: 7px;
-    border-radius: 99px;
+    border-radius: var(--bx-pill);
     border: 1px solid var(--bx-signal);
     box-sizing: border-box;
     background: var(--bx-bg);
@@ -632,8 +616,8 @@ const sparkle = (n: number) => {
       animation: mg-rot 60s linear infinite;
     }
     .mg-fill { animation: mg-fill 3s steps(1) infinite; }
-    .work__signal i { animation: mg-travel 5s cubic-bezier(0.6, 0, 0.4, 1) infinite; }
-    .card__go svg { animation: mg-nudge 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .work__signal i { animation: mg-travel 5s var(--bx-ease-in-out) infinite; }
+    .card__go:not(.card__go--sm) svg { animation: mg-nudge 3.2s var(--bx-ease) infinite; }
   }
 
   .b0 { animation-delay: 0s; } .b1 { animation-delay: 0.4s; } .b2 { animation-delay: 0.8s; }
@@ -746,7 +730,7 @@ const sparkle = (n: number) => {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.8s var(--bx-ease-out);
   }
 
   .card:hover .card__media img {
@@ -779,7 +763,7 @@ const sparkle = (n: number) => {
 
   .card__n {
     font-size: 11px;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--bx-mono-track);
     color: var(--bx-signal);
   }
 
@@ -800,7 +784,7 @@ const sparkle = (n: number) => {
     font-size: 22px;
     line-height: 1;
     color: var(--bx-signal);
-    transition: gap 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: gap 0.3s var(--bx-ease-out);
   }
 
   .card__go svg {
@@ -839,14 +823,14 @@ const sparkle = (n: number) => {
 
   .index__row {
     display: grid;
-    grid-template-columns: 48px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 24px;
+    grid-template-columns: 48px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 56px;
     align-items: center;
     gap: 16px;
     padding: 18px 4px;
     border-top: 1px solid var(--bx-rule);
     color: var(--bx-ink);
     text-decoration: none;
-    transition: background-color 0.2s ease, padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color 0.2s ease, padding 0.3s var(--bx-ease-out);
   }
 
   .index__row:hover {
@@ -875,7 +859,16 @@ const sparkle = (n: number) => {
   }
 
   .index__go {
-    text-align: right;
+    justify-content: flex-end;
+  }
+
+  .card__go--sm {
+    font-size: 16px;
+    gap: 4px;
+  }
+
+  .index__row:hover .card__go svg {
+    stroke: var(--bx-signal);
   }
 
   /* ---------- contact ---------- */
@@ -980,12 +973,12 @@ const sparkle = (n: number) => {
       border-radius: 16px;
     }
 
-    .card__go {
+    .card__go:not(.card__go--sm) {
       font-size: 19px;
     }
 
     .index__row {
-      grid-template-columns: 36px minmax(0, 1fr) 20px;
+      grid-template-columns: 36px minmax(0, 1fr) 52px;
       gap: 12px;
     }
 

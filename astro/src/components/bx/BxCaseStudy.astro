@@ -457,7 +457,7 @@ function isTall(src: string) {
     width: 10px;
     height: 10px;
     margin-left: -5px;
-    border-radius: 99px;
+    border-radius: var(--bx-pill);
     border: 1.5px solid var(--bx-ink);
     background: var(--bx-bg);
   }
@@ -551,7 +551,7 @@ function isTall(src: string) {
     perspective: 1600px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.6s var(--bx-ease-out);
   }
 
   /* The plate shrink-wraps the image, so the marks measure the real picture. */
@@ -560,7 +560,7 @@ function isTall(src: string) {
     max-width: 100%;
     transform-style: preserve-3d;
     transform: scale(0.97) rotateX(var(--tilt, 0deg)) rotateY(var(--tilt-y, 0deg));
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.8s var(--bx-ease-out);
   }
 
   .story__open,
@@ -578,7 +578,7 @@ function isTall(src: string) {
     border-radius: 14px;
     overflow: hidden;
     background: var(--bx-white);
-    box-shadow: 0 40px 80px -40px rgba(16, 26, 44, 0.45);
+    box-shadow: 0 40px 80px -40px rgba(var(--bx-ink-rgb), 0.45);
   }
 
   .story__fig img {
@@ -619,7 +619,7 @@ function isTall(src: string) {
     color: var(--bx-signal);
     font-family: var(--bx-mono);
     font-size: 11px;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--bx-mono-track);
   }
 
   .story__dimv::before,
@@ -667,7 +667,7 @@ function isTall(src: string) {
     .story__arrow path {
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
-      transition: stroke-dashoffset 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.35s;
+      transition: stroke-dashoffset 0.8s var(--bx-ease-in-out) 0.35s;
     }
 
     [data-step='0'] .story__fig.s0 .story__arrow path,
@@ -696,7 +696,7 @@ function isTall(src: string) {
     transform: translateY(10px);
     transition:
       opacity 0.5s ease,
-      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      transform 0.6s var(--bx-ease-out);
     writing-mode: vertical-rl;
     rotate: 180deg;
   }
@@ -878,7 +878,7 @@ function isTall(src: string) {
     margin: 0 0 14px;
     font-size: 18px;
     line-height: 1.6;
-    color: #24324a;
+    color: var(--bx-ink-soft);
   }
 
   .cs-fig {
@@ -896,7 +896,7 @@ function isTall(src: string) {
     display: block;
     width: 100%;
     height: auto;
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.8s var(--bx-ease-out);
   }
 
   .cs-plate:hover img {
@@ -1027,7 +1027,7 @@ function isTall(src: string) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.8s var(--bx-ease-out);
   }
 
   .next:hover img {
@@ -1073,11 +1073,11 @@ function isTall(src: string) {
     justify-content: center;
     width: 48px;
     height: 48px;
-    border-radius: 99px;
+    border-radius: var(--bx-pill);
     background: var(--bx-ink);
     color: var(--bx-bg);
     font-size: 20px;
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.3s var(--bx-ease-out);
   }
 
   .next:hover .next__go {
@@ -1107,8 +1107,8 @@ function isTall(src: string) {
     padding: 0;
     border: 0;
     background: rgba(243, 247, 251, 0.94);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: var(--bx-blur);
+    backdrop-filter: var(--bx-blur);
   }
 
   .lb[open] {

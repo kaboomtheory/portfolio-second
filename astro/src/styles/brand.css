@@ -3,9 +3,9 @@
  * Loaded after main.css so these tokens win.
  *
  * Rules the redesign keeps to:
- * - Inter Tight for every word. Geist Mono only for numbers and measurements.
+ * - Inter Tight for every word. Geist Mono for numbers and for the [ ] of bracket tags.
  * - Labels are one or two words in 800 caps inside mono cobalt brackets: [ LIKE THIS ].
- * - Redline marks (crop marks, dimension lines, proof marks, hex chips) are cobalt.
+ * - Micrographics (dial, rulers, dot grids, crosshairs) are thin cobalt lines with no words.
  * - Every button is a pill. The work itself is never tinted.
  */
 
@@ -14,9 +14,13 @@
   --bx-ink: #101a2c;
   --bx-mid: #4f5b6e;
   --bx-signal: #2a55c9;
-  --bx-signal-line: rgba(42, 85, 201, 0.35);
-  --bx-rule: rgba(16, 26, 44, 0.12);
-  --bx-rule-strong: rgba(16, 26, 44, 0.45);
+  --bx-signal-rgb: 42, 85, 201;
+  --bx-ink-rgb: 16, 26, 44;
+  --bx-ink-soft: #24324a;
+  --bx-error: #b3261e;
+  --bx-signal-line: rgba(var(--bx-signal-rgb), 0.35);
+  --bx-rule: rgba(var(--bx-ink-rgb), 0.12);
+  --bx-rule-strong: rgba(var(--bx-ink-rgb), 0.45);
   --bx-white: #ffffff;
   --bx-peach: #cfe0ff;
   --bx-mint: #c8f0e8;
@@ -27,7 +31,19 @@
   --bx-glass-bg: rgba(255, 255, 255, 0.42);
   --bx-glass-border: rgba(255, 255, 255, 0.75);
   --bx-glass-hi: rgba(255, 255, 255, 0.95);
-  --bx-glass-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.4);
+  --bx-shadow-float: 0 18px 40px -22px rgba(0, 0, 0, 0.4);
+  --bx-shadow-glass: 0 24px 48px -28px rgba(var(--bx-ink-rgb), 0.45);
+  --bx-glass-fill: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.36));
+  --bx-blur: blur(24px) saturate(1.6);
+  --bx-pill: 999px;
+
+  /* Motion: three curves cover everything. */
+  --bx-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --bx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --bx-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Mono numbers share one tracking. */
+  --bx-mono-track: 0.08em;
 
   --bx-sans: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --bx-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -86,7 +102,7 @@ body {
 .bx-mono {
   font-family: var(--bx-mono);
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--bx-mono-track);
   font-variant-numeric: tabular-nums;
 }
 
@@ -94,7 +110,7 @@ body {
   margin: 0;
   font-family: var(--bx-mono);
   font-size: 13px;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--bx-mono-track);
   color: var(--bx-signal);
 }
 
@@ -123,6 +139,36 @@ body {
 
 .bx-q::after {
   content: '\00a0]';
+}
+
+/* A real quotation (his own words), not a label: keeps quotation marks. */
+.bx-quote {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.bx-quote::before { content: '\201C'; }
+.bx-quote::after { content: '\201D'; }
+
+/* Live dot: one size and one pulse everywhere (availability, Currently). */
+.bx-live {
+  flex: none;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--bx-pill);
+  background: var(--bx-signal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bx-live {
+    animation: bx-live 1.8s ease-out infinite;
+  }
+}
+
+@keyframes bx-live {
+  0% { box-shadow: 0 0 0 0 rgba(var(--bx-signal-rgb), 0.45); }
+  100% { box-shadow: 0 0 0 9px rgba(var(--bx-signal-rgb), 0); }
 }
 
 .bx-label {
@@ -172,7 +218,7 @@ body {
   gap: 10px;
   height: 52px;
   padding: 0 26px;
-  border-radius: 999px;
+  border-radius: var(--bx-pill);
   border: 1px solid transparent;
   font-family: var(--bx-sans);
   font-weight: 800;
@@ -183,7 +229,7 @@ body {
   white-space: nowrap;
   cursor: pointer;
   transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s var(--bx-ease-out),
     background-color 0.2s ease,
     border-color 0.2s ease;
 }
@@ -215,8 +261,8 @@ body {
   color: var(--bx-ink);
   background: var(--bx-glass-bg);
   border-color: var(--bx-glass-border);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: var(--bx-blur);
+  backdrop-filter: var(--bx-blur);
 }
 
 .bx-pill--sm {
@@ -234,8 +280,8 @@ body {
 
 .bx-glass {
   background: var(--bx-glass-bg);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: var(--bx-blur);
+  backdrop-filter: var(--bx-blur);
   border: 1px solid var(--bx-glass-border);
   box-shadow: inset 0 1px 0 var(--bx-glass-hi);
 }
@@ -298,7 +344,7 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .bx-proof--draw path {
     stroke-dasharray: 1;
-    animation: bx-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.4s both;
+    animation: bx-draw 0.9s var(--bx-ease-in-out) 0.4s both;
   }
 }
 
@@ -365,8 +411,8 @@ body {
     opacity: 0;
     transform: translateY(18px);
     transition:
-      opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity 0.6s var(--bx-ease-out),
+      transform 0.7s var(--bx-ease-out);
   }
 
   .bx-js .bx-reveal.is-in {
@@ -412,7 +458,7 @@ body {
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(42, 85, 201, 0.16);
+  -webkit-text-stroke: 1px rgba(var(--bx-signal-rgb), 0.16);
 }
 
 .bx-ghost::before,

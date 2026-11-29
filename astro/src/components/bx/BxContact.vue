@@ -279,7 +279,7 @@ async function sendAnother() {
 
 .bxc__error {
   margin: 0;
-  color: #b3261e;
+  color: var(--bx-error);
   font-weight: 500;
 }
 
