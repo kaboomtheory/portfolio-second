@@ -6,7 +6,7 @@
  * follow as the write-up: text, figures, quotes, results and video.
  */
 import type { ProjectItem, ProjectStorySection } from '~/types/project'
-import { pad, sanityDims, shortLabel, sized, srcset } from '~/lib/bx'
+import { kernDisplay, pad, sanityDims, shortLabel, sized, srcset } from '~/lib/bx'
 import { sanitizeEmbedUrl } from '~/utils/embed'
 
 interface Props {
@@ -92,7 +92,7 @@ function isTall(src: string) {
           § {pad(index + 1)} · <span class="bx-q">Case study</span>
           <span class="cs-head__of">{pad(index + 1)} / {pad(total)}</span>
         </p>
-        <h1 class="cs-head__h">{project.name}<svg class="mg-spark" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></h1>
+        <h1 class="cs-head__h"><Fragment set:html={kernDisplay(project.name)} /><svg class="mg-spark" aria-hidden="true" width="22" height="22" viewBox="0 0 22 22"><path d={sparkle(22)} /></svg></h1>
         {project.summary && <p class="cs-head__sum">{project.summary}</p>}
         <a href="#work" class="bx-pill bx-pill--ink cs-head__cta">See the work ↓</a>
       </div>
@@ -340,7 +340,7 @@ function isTall(src: string) {
               <span class="bx-mono next__of">{pad(index + 2)}/{pad(total)}</span>
             </span>
             <span class="next__row">
-              <span class="next__name">{nextProject.name}</span>
+              <span class="next__name" set:html={kernDisplay(nextProject.name)} />
               <span class="next__go" aria-hidden="true">→</span>
             </span>
             <span class="next__media">
@@ -408,7 +408,8 @@ function isTall(src: string) {
     font-weight: 700;
     font-size: clamp(56px, 8vw, 120px);
     line-height: 0.9;
-    letter-spacing: -0.045em;
+    letter-spacing: var(--bx-track-display);
+    word-spacing: var(--bx-word-display);
     text-wrap: balance;
   }
 
@@ -491,11 +492,12 @@ function isTall(src: string) {
     padding-bottom: 14px;
     border-bottom: 1px solid var(--bx-rule-strong);
     font-size: 15px;
+    letter-spacing: var(--bx-track-small);
   }
 
   .tag__top .bx-mono {
     font-size: 11px;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--bx-mono-track);
     color: var(--bx-mid);
   }
 
@@ -521,7 +523,7 @@ function isTall(src: string) {
     font-weight: 700;
     font-size: 13px;
     line-height: 1.35;
-    letter-spacing: 0.02em;
+    letter-spacing: var(--bx-track-caps-lg);
     text-transform: uppercase;
   }
 
@@ -531,7 +533,7 @@ function isTall(src: string) {
 
   .tag__num {
     font-weight: 500;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--bx-mono-track);
   }
 
 
@@ -701,7 +703,7 @@ function isTall(src: string) {
 
   .story__rail .bx-mono {
     color: var(--bx-signal);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--bx-mono-track);
   }
 
   .story__meter {
@@ -846,7 +848,7 @@ function isTall(src: string) {
     font-weight: 700;
     font-size: clamp(28px, 2.8vw, 38px);
     line-height: 1.05;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--bx-track-h3);
   }
 
   .cs-sec__text p {
@@ -896,6 +898,7 @@ function isTall(src: string) {
     margin-top: 12px;
     font-size: 14px;
     color: var(--bx-mid);
+    letter-spacing: var(--bx-track-small);
   }
 
   .cs-cap .bx-mono {
@@ -928,7 +931,7 @@ function isTall(src: string) {
     font-weight: 600;
     font-size: clamp(26px, 3vw, 40px);
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--bx-track-h3);
   }
 
   .cs-quote blockquote::before { content: '"'; }
@@ -1019,7 +1022,8 @@ function isTall(src: string) {
     font-weight: 700;
     font-size: clamp(48px, 7.2vw, 104px);
     line-height: 0.92;
-    letter-spacing: -0.045em;
+    letter-spacing: var(--bx-track-display);
+    word-spacing: var(--bx-word-display);
     text-wrap: balance;
     transition: color 0.3s ease;
   }

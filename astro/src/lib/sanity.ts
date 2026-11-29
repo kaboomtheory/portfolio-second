@@ -1,4 +1,5 @@
 import { createClient, type QueryParams } from '@sanity/client'
+import { typesetDeep } from './typeset'
 
 /** Same defaults as sanity-studio/sanity.config.ts. Override with env vars for other datasets. */
 export const sanityConfig = {
@@ -26,5 +27,5 @@ export async function sanityQuery<T>(
   options: { useToken?: boolean } = {},
 ): Promise<T> {
   const client = options.useToken ? tokenClient() : publicClient
-  return client.fetch<T>(query, params)
+  return typesetDeep(await client.fetch<T>(query, params))
 }
