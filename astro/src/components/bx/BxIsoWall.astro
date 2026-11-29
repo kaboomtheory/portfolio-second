@@ -42,6 +42,8 @@ const { items } = Astro.props
 
   const DESKTOP = { tilt: 55, turn: -45, size: 210, gap: 40, cols: 6, thick: 7, speed: 0.45, lift: 46, x: 70, y: 46 }
   const PHONE = { ...DESKTOP, size: 130, gap: 26, cols: 5, x: 50, y: 74 }
+  /* Phones show about a dozen cards at once, so they get half the images. */
+  const PHONE_MAX = 30
   const CLEAR = ['.me__avatar', '.me__tag', '.me__now']
 
   function init(root: HTMLElement) {
@@ -112,7 +114,8 @@ const { items } = Astro.props
       const S = o.size
       const G = o.gap
       const cols: Item[][] = Array.from({ length: o.cols }, () => [])
-      items.forEach((it, i) => cols[i % o.cols].push(it))
+      const list = o === PHONE ? items.slice(0, PHONE_MAX) : items
+      list.forEach((it, i) => cols[i % o.cols].push(it))
       cards = []
       colLen = []
       cols.forEach((list, ci) => {
