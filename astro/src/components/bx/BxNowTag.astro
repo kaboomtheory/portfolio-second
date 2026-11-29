@@ -211,6 +211,17 @@ const bars = [
     opacity: 1;
   }
 
+  /* words and icon hand off instead of overlapping: out first, then in */
+  .tag__line,
+  .tag__glyph {
+    transition: opacity 0.25s ease;
+  }
+
+  .tag__line.is-on,
+  .tag__glyph.is-on {
+    transition: opacity 0.45s var(--bx-ease) 0.25s;
+  }
+
   .tag__thumb {
     position: relative;
     flex: none;
