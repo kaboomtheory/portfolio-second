@@ -6,23 +6,14 @@
  * Arriving: every page is a full load, and its headline, then its images, then
  * its text come in one after another (the order is set below per page).
  *
- * Where cross-document view transitions exist (Chrome, Safari) they are used
- * only to keep the nav still and slide its ink pill (motion.css); the page
- * itself swaps instantly, since it has already faded out.
+ * The nav never fades; its ink pill slides to the clicked item (BxNav.astro).
+ * No view transitions, so it behaves the same in Firefox, Chrome and Safari.
  */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
 
 :root {
   --bx-in-dur: 0.8s;
   --bx-in-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --bx-out-dur: 0.28s;
+  --bx-out-dur: 0.3s;
 }
 
 @media (prefers-reduced-motion: no-preference) {

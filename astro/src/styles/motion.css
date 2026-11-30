@@ -3,53 +3,6 @@
  * shared hover / press language. Everything here is off under reduced motion.
  */
 
-/* ---------- page transitions ----------
- * The page wipe and the Redline sweep live in transitions.css. The nav and its
- * sliding ink pill are their own layers so they stay put on every page.
- */
-
-.bx-nav {
-  view-transition-name: bx-nav;
-}
-
-/* The nav stays put; its ink pill slides over to the new item. */
-::view-transition-group(bx-nav) {
-  animation-duration: 0s;
-}
-
-::view-transition-group(bx-nav-ind) {
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-::view-transition-group(bx-nav-t1),
-::view-transition-group(bx-nav-t2),
-::view-transition-group(bx-nav-t3) {
-  animation-duration: 0s;
-}
-
-::view-transition-old(bx-nav-t1),
-::view-transition-old(bx-nav-t2),
-::view-transition-old(bx-nav-t3),
-::view-transition-new(bx-nav-t1),
-::view-transition-new(bx-nav-t2),
-::view-transition-new(bx-nav-t3) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-@keyframes bx-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes bx-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
 /* ---------- entrances ----------
  * The load-in sequence for each page lives in transitions.css.
  */
@@ -159,12 +112,6 @@
 /* ---------- reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-
   .bx-pill--ink:hover,
   .bx-pill--line:hover {
     transform: none;

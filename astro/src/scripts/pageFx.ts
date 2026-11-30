@@ -3,7 +3,7 @@
  * so the next page's staggered load-in (styles/transitions.css) reads as one
  * transition. Works in every browser; nothing here under reduced motion.
  */
-const OUT_MS = 280
+const OUT_MS = 320
 
 /** Fade the page out, then go to `href`. Use for navigations started from script. */
 export function leaveTo(href: string) {
