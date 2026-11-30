@@ -1,0 +1,434 @@
+---
+/**
+ * Home hero wall: every case study image, whole, on white cards with real thickness,
+ * laid on an isometric table over a faint Redline floor grid. Columns drift in
+ * opposite directions; the card under the cursor lifts and clicking it opens that
+ * project. Cards fade out where they pass behind the avatar and its tags.
+ *
+ * Settings were tuned by Bryan in the showcase (2026-11-29):
+ * tilt 55, turn -45, size 210, gap 40, cols 6, thick 7, speed 0.45, lift 46, x 70%, y 46%,
+ * grid, natural card shapes, fog, clear zone, hover.
+ *
+ * Decorative (aria-hidden): every project is also linked in § 02 below.
+ * Touch screens and reduced motion get the same wall, held still.
+ * Images load after the page's own load event so they never compete with the intro.
+ */
+import type { WallImage } from '~/lib/bx'
+
+interface Props {
+  items: WallImage[]
+}
+
+const { items } = Astro.props
+---
+
+<div class="iw" aria-hidden="true" data-iso-wall={JSON.stringify(items)}></div>
+
+<script>
+  type Item = { src: string; r: number; slug: string }
+  type Card = {
+    c: HTMLDivElement
+    card: HTMLDivElement
+    sh: HTMLDivElement
+    ci: number
+    x: number
+    y0: number
+    h: number
+    y: number
+    z: number
+    a: number
+    slug: string
+  }
+
+  const DESKTOP = { tilt: 55, turn: -45, size: 210, gap: 40, cols: 6, thick: 7, speed: 0.45, lift: 46, x: 70, y: 46 }
+  const PHONE = { ...DESKTOP, size: 130, gap: 26, cols: 5, x: 50, y: 74 }
+  /* Phones show about a dozen cards at once, so they get half the images. */
+  const PHONE_MAX = 30
+  const CLEAR = ['.me__avatar', '.me__tag', '.me__now']
+  // Intro copy: cards fade behind the text itself (tight text boxes, not whole blocks).
+  const CLEAR_TEXT = ['#intro .bx-sec', '.intro__hi', '.intro__name', '.intro__tag', '.intro__ctas a']
+
+  function init(root: HTMLElement) {
+    let items: Item[] = []
+    try {
+      items = JSON.parse(root.dataset.isoWall || '[]')
+    } catch {
+      return
+    }
+    if (!items.length) return
+
+    const still =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    const intro = root.closest('section') as HTMLElement | null
+
+    let o = DESKTOP
+    let cards: Card[] = []
+    let colLen: number[] = []
+    let off: number[] = []
+    let hMax = 0
+    let plane: HTMLDivElement
+    let marks: HTMLElement[] = []
+    let map: { ox: number; oy: number; ex: [number, number]; ey: [number, number]; det: number } | null = null
+    let zone: { l: number; r: number; t: number; b: number }[] = []
+    let ptr = { x: -1, y: -1, on: false }
+    let hover: Card | null = null
+    let raf = 0
+    let last = 0
+    let visible = true
+    let loaded = false
+
+    const srcset = (src: string) =>
+      [320, 480, 640].map((w) => `${src}?w=${w}&q=72&auto=format&fit=max ${w}w`).join(', ')
+
+    const loadImages = () => {
+      loaded = true
+      root.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((img) => {
+        img.srcset = img.dataset.src || ''
+        img.removeAttribute('data-src')
+      })
+    }
+
+    /*
+     * Desktop placement follows the content column, not the window, so the wall stays
+     * balanced on wide screens. The fractions reproduce Bryan's tuned 1440px view
+     * (x 70%). Wider screens get extra columns so the wall also fills the left gutter.
+     * Cards run behind the intro copy with no side fade (Bryan, 2026-11-29); only the
+     * top and bottom edges fog out.
+     */
+    const geometry = () => {
+      const base = root.getBoundingClientRect()
+      const box = (intro ?? root).getBoundingClientRect()
+      const left = box.left - base.left
+      const w = box.width
+      return { width: base.width, cx: left + 0.733 * w }
+    }
+    let cols = DESKTOP.cols
+
+    const build = () => {
+      o = window.innerWidth < 700 ? PHONE : DESKTOP
+      const g = geometry()
+      cols = o === PHONE ? o.cols : o.cols + Math.max(0, Math.ceil((g.width - 1440) / 500))
+      root.textContent = ''
+      plane = document.createElement('div')
+      plane.className = 'iw__p'
+      root.appendChild(plane)
+      const floor = document.createElement('div')
+      floor.className = 'iw__floor'
+      floor.style.backgroundSize = `${o.size + o.gap}px ${o.size + o.gap}px`
+      floor.style.backgroundPosition = `${400 - o.gap / 2}px ${400 - o.gap / 2}px`
+      plane.appendChild(floor)
+      marks = [
+        [0, 0],
+        [1000, 0],
+        [0, 1000],
+      ].map(([x, y]) => {
+        const m = document.createElement('i')
+        m.className = 'iw__mark'
+        m.style.left = x + 'px'
+        m.style.top = y + 'px'
+        plane.appendChild(m)
+        return m
+      })
+
+      const S = o.size
+      const G = o.gap
+      const lanes: Item[][] = Array.from({ length: cols }, () => [])
+      let list = o === PHONE ? items.slice(0, PHONE_MAX) : items
+      /* Extra columns on wide screens reuse images so every column stays long enough to loop. */
+      while (o !== PHONE && list.length < cols * 10) list = list.concat(items).slice(0, cols * 10)
+      list.forEach((it, i) => lanes[i % cols].push(it))
+      cards = []
+      colLen = []
+      lanes.forEach((list, ci) => {
+        let y = 0
+        for (const it of list) {
+          const h = Math.round((S - 14) * it.r + 14)
+          const c = document.createElement('div')
+          c.className = 'iw__c'
+          c.style.width = S + 'px'
+          c.style.height = h + 'px'
+          const sh = document.createElement('div')
+          sh.className = 'iw__sh'
+          const card = document.createElement('div')
+          card.className = 'iw__card'
+          const img = document.createElement('img')
+          img.alt = ''
+          img.decoding = 'async'
+          img.sizes = S + 'px'
+          img.dataset.src = srcset(it.src)
+          img.addEventListener('load', () => img.classList.add('is-in'), { once: true })
+          card.appendChild(img)
+          c.append(sh, card)
+          plane.appendChild(c)
+          cards.push({ c, card, sh, ci, x: ci * (S + G), y0: y, h, y: 0, z: 0, a: 1, slug: it.slug })
+          y += h + G
+        }
+        colLen[ci] = y
+      })
+      hMax = Math.max(...colLen)
+      off = colLen.map(() => 0)
+      plane.style.width = cols * (S + G) - G + 'px'
+      plane.style.height = hMax + 'px'
+      plane.style.left = o === PHONE ? o.x + '%' : g.cx.toFixed(0) + 'px'
+      plane.style.top = o.y + '%'
+      plane.style.transform = `translate(-50%, -50%) rotateX(${o.tilt}deg) rotateZ(${o.turn}deg)`
+      plane.style.setProperty('--iw-th', o.thick + 'px')
+      map = null
+      if (loaded) loadImages()
+    }
+
+    /* Plane coordinates <-> layer coordinates, from three marker points (the projection is affine). */
+    const measure = () => {
+      const base = root.getBoundingClientRect()
+      const p = marks.map((m) => {
+        const r = m.getBoundingClientRect()
+        return { x: r.left - base.left, y: r.top - base.top }
+      })
+      const ex: [number, number] = [(p[1].x - p[0].x) / 1000, (p[1].y - p[0].y) / 1000]
+      const ey: [number, number] = [(p[2].x - p[0].x) / 1000, (p[2].y - p[0].y) / 1000]
+      map = { ox: p[0].x, oy: p[0].y, ex, ey, det: ex[0] * ey[1] - ey[0] * ex[1] }
+      zone = []
+      CLEAR.forEach((q) =>
+        document.querySelectorAll(q).forEach((n) => {
+          const r = n.getBoundingClientRect()
+          if (r.width) zone.push({ l: r.left - base.left - 30, r: r.right - base.left + 30, t: r.top - base.top - 30, b: r.bottom - base.top + 30 })
+        }),
+      )
+      const range = document.createRange()
+      CLEAR_TEXT.forEach((q) =>
+        document.querySelectorAll(q).forEach((n) => {
+          range.selectNodeContents(n)
+          const r = range.getBoundingClientRect()
+          if (r.width) zone.push({ l: r.left - base.left - 30, r: r.right - base.left + 30, t: r.top - base.top - 30, b: r.bottom - base.top + 30 })
+        }),
+      )
+    }
+
+    const draw = (dt: number) => {
+      if (!map) measure()
+      const m = map!
+      let px = -1e9
+      let py = -1e9
+      if (ptr.on) {
+        const base = root.getBoundingClientRect()
+        const dx = ptr.x - base.left - m.ox
+        const dy = ptr.y - base.top - m.oy
+        px = (dx * m.ey[1] - m.ey[0] * dy) / m.det
+        py = (m.ex[0] * dy - dx * m.ex[1]) / m.det
+      }
+      const step = still ? 0 : o.speed * dt * 60
+      off = off.map((v, ci) => v + (ci % 2 ? -step : step))
+      hover = null
+      let busy = false
+      for (const q of cards) {
+        const L = colLen[q.ci]
+        q.y = ((((q.y0 + off[q.ci]) % L) + L) % L) - (L - hMax) / 2
+        const cx = q.x + o.size / 2
+        const cy = q.y + q.h / 2
+        let ta = 1
+        const sx = m.ox + cx * m.ex[0] + cy * m.ey[0]
+        const sy = m.oy + cx * m.ex[1] + cy * m.ey[1]
+        for (const z of zone) {
+          if (sx > z.l && sx < z.r && sy > z.t && sy < z.b) {
+            ta = 0.12
+            break
+          }
+        }
+        const over = ta === 1 && px > q.x && px < q.x + o.size && py > q.y && py < q.y + q.h
+        if (over) hover = q
+        const tz = over ? o.lift : 0
+        q.z = still ? tz : q.z + (tz - q.z) * Math.min(1, 0.14 * dt * 60)
+        q.a = still ? ta : q.a + (ta - q.a) * Math.min(1, 0.08 * dt * 60)
+        if (Math.abs(tz - q.z) > 0.2 || Math.abs(ta - q.a) > 0.005) busy = true
+        const k = 1 + q.z / 40
+        q.c.style.transform = `translate3d(${q.x}px, ${q.y.toFixed(1)}px, 0)`
+        q.c.style.opacity = q.a.toFixed(3)
+        q.card.style.transform = `translateZ(${(o.thick + q.z).toFixed(1)}px)`
+        q.sh.style.transform = `translate(${(4 * k).toFixed(1)}px, ${(6 * k).toFixed(1)}px) scale(${(1 + q.z / 400).toFixed(3)})`
+        q.sh.style.opacity = (0.55 - q.z / 200).toFixed(3)
+      }
+      return busy
+    }
+
+    const tick = (now: number) => {
+      raf = 0
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60
+      last = now
+      draw(dt)
+      if (visible && !document.hidden) raf = requestAnimationFrame(tick)
+      else last = 0
+    }
+    const wake = () => {
+      if (!raf && visible && !still) raf = requestAnimationFrame(tick)
+    }
+
+    build()
+    draw(0)
+    root.classList.add('is-on')
+
+    if (document.readyState === 'complete') setTimeout(loadImages, 200)
+    else window.addEventListener('load', () => setTimeout(loadImages, 200), { once: true })
+
+    let width = window.innerWidth
+    let rebuild = 0
+    new ResizeObserver(() => {
+      if (window.innerWidth !== width) {
+        clearTimeout(rebuild)
+        rebuild = window.setTimeout(() => {
+          build()
+          draw(0)
+        }, 150)
+      }
+      width = window.innerWidth
+      map = null
+      draw(0)
+    }).observe(root)
+
+    if (still) return
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return
+        ptr = { x: e.clientX, y: e.clientY, on: true }
+        if (intro) {
+          const t = e.target as Element | null
+          const blocked = !!t?.closest?.('a, button, input, label, h1, p, dl, .me__now, .me__avatar')
+          intro.style.cursor = hover && !blocked ? 'pointer' : ''
+        }
+      },
+      { passive: true },
+    )
+    document.documentElement.addEventListener('pointerleave', () => {
+      ptr.on = false
+    })
+    intro?.addEventListener('click', (e) => {
+      const t = e.target as Element | null
+      if (!hover || t?.closest?.('a, button, input, label, h1, p, dl, .me__now, .me__avatar')) return
+      window.location.href = `/projects/${hover.slug}`
+    })
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) wake()
+    }).observe(root)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) wake()
+    })
+    wake()
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-iso-wall]').forEach(init)
+</script>
+
+<style is:global>
+  .iw {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 900ms var(--bx-ease);
+    /* Fog at the top and bottom edges. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 26%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 26%, #000 70%, transparent 100%);
+  }
+
+  .iw.is-on {
+    opacity: 1;
+  }
+
+  .iw__p {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+  }
+
+  .iw__mark {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .iw__floor {
+    position: absolute;
+    inset: -400px;
+    background-image:
+      linear-gradient(rgba(42, 85, 201, 0.24) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42, 85, 201, 0.24) 1px, transparent 1px);
+  }
+
+  .iw__c {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .iw__sh {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background: rgba(16, 26, 44, 0.32);
+    filter: blur(10px);
+  }
+
+  .iw__card {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    background: #fff;
+    border-radius: 10px;
+    padding: 7px;
+  }
+
+  /* The card's two visible edges, so it reads as a printed board with thickness. */
+  .iw__card::before,
+  .iw__card::after {
+    content: '';
+    position: absolute;
+  }
+
+  .iw__card::before {
+    left: 10px;
+    right: 10px;
+    top: 100%;
+    height: var(--iw-th);
+    transform-origin: top;
+    transform: rotateX(-90deg);
+    background: linear-gradient(#e6ecf4, #cfd8e5);
+  }
+
+  .iw__card::after {
+    top: 10px;
+    bottom: 10px;
+    right: 100%;
+    width: var(--iw-th);
+    transform-origin: right;
+    transform: rotateY(-90deg);
+    background: linear-gradient(90deg, #c6d0de, #e1e7f0);
+  }
+
+  .iw__card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 5px;
+    background: #eef3f8;
+    opacity: 0;
+    transition: opacity 500ms var(--bx-ease);
+  }
+
+  .iw__card img.is-in {
+    opacity: 1;
+  }
+
+  @media (max-width: 699px) {
+    .iw {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 56%, #000 70%, #000 90%, transparent);
+      mask-image: linear-gradient(to bottom, transparent 56%, #000 70%, #000 90%, transparent);
+    }
+  }
+</style>
