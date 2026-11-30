@@ -160,7 +160,8 @@ const items = [
 <script>
   /*
    * Sliding ink pill. Placed under the active link on load (no animation),
-   * and slid to a clicked link so it lands as the page fades out (pageFx.ts).
+   * slid to a clicked link (as the page fades out, see pageFx.ts), and on the
+   * home page slid between Home and Work as you scroll.
    * Same in every browser; no view transitions involved.
    */
   const pill = document.querySelector<HTMLElement>('.bx-nav__pill')
@@ -188,21 +189,57 @@ const items = [
     document.fonts?.ready.then(() => place(active()))
     window.addEventListener('resize', () => place(active()))
 
+    const setActive = (link: HTMLAnchorElement | undefined, slide = true) => {
+      if (!link || link === active()) return
+      links.forEach((l) => {
+        l.classList.toggle('is-active', l === link)
+        // aria-current="page" stays on Home while on the home page.
+        if (l === link && new URL(l.href, location.href).pathname !== location.pathname) l.setAttribute('aria-current', 'page')
+      })
+      ind.classList.toggle('is-sliding', slide)
+      place(link)
+    }
+
+    // While a clicked link's smooth scroll runs, the scroll spy below waits.
+    let spyLockUntil = 0
+    let spyAfterLock = () => {}
+
     links.forEach((link) =>
       link.addEventListener('click', (e) => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-        const url = new URL(link.href, location.href)
-        // Same page links (Home on home, Work on home) just scroll.
-        if (url.pathname === location.pathname) return
-        links.forEach((l) => {
-          l.classList.toggle('is-active', l === link)
-          if (l === link) l.setAttribute('aria-current', 'page')
-          else l.removeAttribute('aria-current')
-        })
-        ind.classList.add('is-sliding')
-        place(link)
+        setActive(link)
+        spyLockUntil = performance.now() + 1400
+        window.setTimeout(() => spyAfterLock(), 1450)
       }),
     )
+
+    // On the home page the pill follows the scroll: Home at the top, Work once
+    // the project grid is in view.
+    const work = document.getElementById('work')
+    const homeLink = links.find((l) => l.getAttribute('href') === '/')
+    const workLink = links.find((l) => l.getAttribute('href') === '/#work')
+    if (work && homeLink && workLink && location.pathname === '/') {
+      let ticking = false
+      const spy = () => {
+        ticking = false
+        if (performance.now() < spyLockUntil) return
+        const inWork = work.getBoundingClientRect().top < window.innerHeight * 0.45
+        setActive(inWork ? workLink : homeLink)
+      }
+      spyAfterLock = spy
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            ticking = true
+            requestAnimationFrame(spy)
+          }
+        },
+        { passive: true },
+      )
+      // Arriving at /#work: start on Work without a slide.
+      if (work.getBoundingClientRect().top < window.innerHeight * 0.45 || location.hash === '#work') setActive(workLink, false)
+    }
 
     // Back/forward cache: put the pill back under this page's link.
     window.addEventListener('pageshow', (e) => {
