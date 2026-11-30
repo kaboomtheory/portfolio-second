@@ -49,3 +49,41 @@ export function kernDisplay(text: string | undefined | null): string {
   const esc = (text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
   return esc.replace(/r(?=[yvw])/g, '<span class="bx-kern bx-kern--wide">r</span>')
 }
+
+/** One image for the home hero's isometric wall: CDN base URL, height / width, and its project. */
+export interface WallImage {
+  src: string
+  r: number
+  slug: string
+}
+
+/**
+ * Every case study image for the hero wall, interleaved so neighbours come from
+ * different projects. Wide side-by-side banner strips and very tall infographics
+ * are left out: at card size they read as cut-off fragments.
+ */
+export function wallImages(
+  projects: { slug: string; sections?: { image?: string; images?: { image: string }[] }[] }[],
+  max = 60,
+): WallImage[] {
+  const seen = new Set<string>()
+  const perProject = projects.map((p) => {
+    const urls = (p.sections ?? []).flatMap((s) => [s.image, ...(s.images ?? []).map((i) => i.image)])
+    const out: WallImage[] = []
+    for (const url of urls) {
+      const d = sanityDims(url)
+      if (!url || !d) continue
+      const src = url.split('?')[0]
+      const r = d.h / d.w
+      if (seen.has(src) || r < 0.3 || r > 2) continue
+      seen.add(src)
+      out.push({ src, r: Math.round(r * 1000) / 1000, slug: p.slug })
+    }
+    return out
+  })
+  const mixed: WallImage[] = []
+  for (let i = 0; mixed.length < max && perProject.some((l) => l.length > i); i++) {
+    for (const list of perProject) if (list[i] && mixed.length < max) mixed.push(list[i])
+  }
+  return mixed
+}
