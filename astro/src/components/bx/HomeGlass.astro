@@ -270,6 +270,8 @@ const sparkle = (n: number) => {
     font-size: clamp(19px, 1.8vw, 26px);
     line-height: 1.4;
     text-wrap: pretty;
+    /* Soft light halo so the tagline reads where it crosses the work wall. */
+    text-shadow: 0 0 14px rgba(243, 247, 251, 0.95), 0 0 3px rgba(243, 247, 251, 0.9);
   }
 
   .intro__tag em {

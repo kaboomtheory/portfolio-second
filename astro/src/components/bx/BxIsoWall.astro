@@ -91,19 +91,15 @@ const { items } = Astro.props
      * Desktop placement follows the content column, not the window, so the wall stays
      * balanced on wide screens. The fractions reproduce Bryan's tuned 1440px view
      * (x 70%). Wider screens get extra columns so the wall also fills the left gutter.
-     * The copy is kept clear with a soft oval fade around the intro text, so there is
-     * no straight edge or band anywhere.
+     * Cards run behind the intro copy with no side fade (Bryan, 2026-11-29); only the
+     * top and bottom edges fog out.
      */
     const geometry = () => {
       const base = root.getBoundingClientRect()
       const box = (intro ?? root).getBoundingClientRect()
       const left = box.left - base.left
       const w = box.width
-      const text = root.closest('section')?.querySelector('.intro__text')?.getBoundingClientRect()
-      const t = text
-        ? { x: text.left - base.left, y: text.top - base.top, w: text.width, h: text.height }
-        : { x: left, y: base.height * 0.2, w: w * 0.45, h: base.height * 0.5 }
-      return { width: base.width, left, w, cx: left + 0.733 * w, text: t }
+      return { width: base.width, cx: left + 0.733 * w }
     }
     let cols = DESKTOP.cols
 
@@ -172,23 +168,7 @@ const { items } = Astro.props
       off = colLen.map(() => 0)
       plane.style.width = cols * (S + G) - G + 'px'
       plane.style.height = hMax + 'px'
-      if (o === PHONE) {
-        plane.style.left = o.x + '%'
-        root.style.removeProperty('-webkit-mask-image')
-        root.style.removeProperty('mask-image')
-      } else {
-        plane.style.left = g.cx.toFixed(0) + 'px'
-        const { text: t } = g
-        /* Oval centered just inside the copy's left edge; its right rim lands where the
-           tuned 1440 view faded in (half the column), the left rim fades into the gutter. */
-        const cxh = g.left + 0.1 * g.w
-        const rx = 0.4 * g.w
-        const ry = (t.h / 2) * 1.45
-        const hole = `radial-gradient(ellipse ${rx.toFixed(0)}px ${ry.toFixed(0)}px at ${cxh.toFixed(0)}px ${(t.y + t.h / 2).toFixed(0)}px, transparent 62%, rgba(0, 0, 0, 0.5) 82%, #000 100%)`
-        const mask = `${hole}, linear-gradient(to bottom, transparent 0%, #000 26%, #000 70%, transparent 100%)`
-        root.style.setProperty('-webkit-mask-image', mask)
-        root.style.setProperty('mask-image', mask)
-      }
+      plane.style.left = o === PHONE ? o.x + '%' : g.cx.toFixed(0) + 'px'
       plane.style.top = o.y + '%'
       plane.style.transform = `translate(-50%, -50%) rotateX(${o.tilt}deg) rotateZ(${o.turn}deg)`
       plane.style.setProperty('--iw-th', o.thick + 'px')
@@ -339,11 +319,9 @@ const { items } = Astro.props
     overflow: hidden;
     opacity: 0;
     transition: opacity 900ms var(--bx-ease);
-    /* Clear behind the intro copy on the left; fog at the top and bottom edges. */
-    -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 50%), linear-gradient(to bottom, transparent 0%, #000 26%, #000 70%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(90deg, transparent 30%, #000 50%), linear-gradient(to bottom, transparent 0%, #000 26%, #000 70%, transparent 100%);
-    mask-composite: intersect;
+    /* Fog at the top and bottom edges. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 26%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 26%, #000 70%, transparent 100%);
   }
 
   .iw.is-on {
