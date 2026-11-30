@@ -1,64 +1,154 @@
 /*
- * Page transitions between documents, standing in for the JS transition in
- * the Nuxt layout (app/layouts/default.vue). Same feel: the old page scales
- * down slightly, blurs and fades; the new one settles in from a touch larger.
+ * Page transitions (cross-document view transitions).
+ *
+ * The new page is pulled down over the old one like a sheet coming off the
+ * press, with one cobalt Redline riding the edge. The old page eases back a
+ * touch under it. Going back in history runs the same wipe upward.
+ *
+ * The nav, its sliding pill (motion.css) and the project image morph (bx-proj,
+ * motion.css) are their own layers and ride on top of the wipe.
+ * public/vt.js turns the Redline on for the new page and tags back navigations.
  * Browsers without cross-document view transitions just navigate normally.
  */
 @view-transition {
   navigation: auto;
 }
 
-/* The navbar and scroll bar stay put; only the page frame animates. */
-.navbar {
-  view-transition-name: site-navbar;
+:root {
+  --bx-vt-dur: 0.72s;
+  --bx-vt-ease: cubic-bezier(0.77, 0, 0.18, 1);
 }
 
-.layout-page-frame {
-  view-transition-name: page-frame;
+/* ---------- the page wipe ---------- */
+
+::view-transition-group(root) {
+  animation-duration: var(--bx-vt-dur);
 }
 
-::view-transition-old(root),
+::view-transition-old(root) {
+  animation: bx-vt-recede var(--bx-vt-dur) var(--bx-vt-ease) both;
+}
+
 ::view-transition-new(root) {
+  animation: bx-vt-reveal var(--bx-vt-dur) var(--bx-vt-ease) both;
+}
+
+html:active-view-transition-type(back)::view-transition-old(root) {
+  animation-name: bx-vt-recede-back;
+}
+
+html:active-view-transition-type(back)::view-transition-new(root) {
+  animation-name: bx-vt-reveal-back;
+}
+
+@keyframes bx-vt-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes bx-vt-reveal-back {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes bx-vt-recede {
+  to {
+    transform: translateY(-4vh);
+    opacity: 0.55;
+  }
+}
+
+@keyframes bx-vt-recede-back {
+  to {
+    transform: translateY(4vh);
+    opacity: 0.55;
+  }
+}
+
+/* ---------- the Redline ---------- */
+
+/*
+ * A 2px cobalt rule fixed to the top of the viewport. It is invisible on the
+ * page itself; vt.js adds .bx-vt to <html> on the incoming page only, so the
+ * line exists in the new snapshot and rides down with the wipe's edge.
+ */
+.bx-wipe {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--bx-signal);
+  opacity: 0;
+  pointer-events: none;
+  view-transition-name: bx-wipe;
+}
+
+html.bx-vt .bx-wipe {
+  opacity: 1;
+}
+
+::view-transition-group(bx-wipe) {
+  z-index: 3;
   animation: none;
 }
 
-::view-transition-old(page-frame) {
-  animation:
-    page-leave-transform 550ms cubic-bezier(0.16, 1, 0.3, 1) both,
-    page-leave-fade 248ms cubic-bezier(0.55, 0, 1, 0.45) 220ms both;
+::view-transition-old(bx-wipe) {
+  display: none;
 }
 
-::view-transition-new(page-frame) {
-  animation: page-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+::view-transition-new(bx-wipe) {
+  animation: bx-vt-line var(--bx-vt-dur) var(--bx-vt-ease) both;
 }
 
-::view-transition-group(page-frame) {
-  animation-duration: 0s;
+html:active-view-transition-type(back)::view-transition-new(bx-wipe) {
+  animation-name: bx-vt-line-back;
 }
 
-@keyframes page-leave-transform {
-  to {
-    transform: scale(0.97);
-    filter: blur(0.6rem);
-  }
-}
-
-@keyframes page-leave-fade {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes page-enter {
+@keyframes bx-vt-line {
   from {
+    transform: translateY(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100vh);
     opacity: 0;
-    transform: scale(1.015);
-    filter: blur(0.4rem);
   }
 }
+
+@keyframes bx-vt-line-back {
+  from {
+    transform: translateY(100vh);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+/* ---------- reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
+  }
+
+  .bx-wipe {
+    display: none;
   }
 }

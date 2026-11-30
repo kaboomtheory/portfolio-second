@@ -39,6 +39,21 @@
     e.viewTransition.finished.finally(function () { clear(el) })
   })
 
+  /*
+   * Page wipe (styles/transitions.css): show the Redline on the incoming page
+   * only, and run the wipe upward when going back in history.
+   */
+  window.addEventListener('pagereveal', function (e) {
+    if (!e.viewTransition) return
+    var root = document.documentElement
+    root.classList.add('bx-vt')
+    var act = window.navigation && navigation.activation
+    if (act && act.navigationType === 'traverse' && act.from && act.entry && act.entry.index < act.from.index) {
+      try { e.viewTransition.types.add('back') } catch (err) {}
+    }
+    e.viewTransition.finished.finally(function () { root.classList.remove('bx-vt') })
+  })
+
   window.addEventListener('pagereveal', function (e) {
     if (!e.viewTransition || !window.navigation || !navigation.activation || !navigation.activation.from) return
     var from = slugOf(navigation.activation.from.url)

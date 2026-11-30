@@ -3,18 +3,13 @@
  * shared hover / press language. Everything here is off under reduced motion.
  */
 
-/* ---------- page transitions (cross-document view transitions) ---------- */
+/* ---------- page transitions ----------
+ * The page wipe and the Redline sweep live in transitions.css. The nav and its
+ * sliding ink pill are their own layers so they stay put on every page.
+ */
 
 .bx-nav {
   view-transition-name: bx-nav;
-}
-
-.bx-main {
-  view-transition-name: bx-page;
-}
-
-.bx-foot {
-  view-transition-name: bx-foot;
 }
 
 /* The nav stays put; its ink pill slides over to the new item. */
@@ -43,22 +38,6 @@
   animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-::view-transition-old(bx-page) {
-  animation: bx-page-out 0.22s cubic-bezier(0.55, 0, 1, 0.45) both;
-}
-
-::view-transition-new(bx-page) {
-  animation: bx-page-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-}
-
-::view-transition-old(bx-foot) {
-  animation: bx-fade-out 0.2s ease both;
-}
-
-::view-transition-new(bx-foot) {
-  animation: bx-fade-in 0.4s ease 0.3s both;
-}
-
 /* A project's thumbnail grows into its case study plate. */
 ::view-transition-group(bx-proj) {
   z-index: 4;
@@ -80,21 +59,6 @@
 
 ::view-transition-new(bx-proj) {
   animation: bx-fade-in 0.3s ease both;
-}
-
-@keyframes bx-page-out {
-  to {
-    opacity: 0;
-    transform: translateY(-18px) scale(0.985);
-    filter: blur(6px);
-  }
-}
-
-@keyframes bx-page-in {
-  from {
-    opacity: 0;
-    transform: translateY(36px);
-  }
 }
 
 @keyframes bx-fade-out {
