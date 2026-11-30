@@ -45,6 +45,8 @@ const { items } = Astro.props
   /* Phones show about a dozen cards at once, so they get half the images. */
   const PHONE_MAX = 30
   const CLEAR = ['.me__avatar', '.me__tag', '.me__now']
+  // Intro copy: cards fade behind the text itself (tight text boxes, not whole blocks).
+  const CLEAR_TEXT = ['#intro .bx-sec', '.intro__hi', '.intro__name', '.intro__tag', '.intro__ctas a']
 
   function init(root: HTMLElement) {
     let items: Item[] = []
@@ -190,6 +192,14 @@ const { items } = Astro.props
       CLEAR.forEach((q) =>
         document.querySelectorAll(q).forEach((n) => {
           const r = n.getBoundingClientRect()
+          if (r.width) zone.push({ l: r.left - base.left - 30, r: r.right - base.left + 30, t: r.top - base.top - 30, b: r.bottom - base.top + 30 })
+        }),
+      )
+      const range = document.createRange()
+      CLEAR_TEXT.forEach((q) =>
+        document.querySelectorAll(q).forEach((n) => {
+          range.selectNodeContents(n)
+          const r = range.getBoundingClientRect()
           if (r.width) zone.push({ l: r.left - base.left - 30, r: r.right - base.left + 30, t: r.top - base.top - 30, b: r.bottom - base.top + 30 })
         }),
       )
