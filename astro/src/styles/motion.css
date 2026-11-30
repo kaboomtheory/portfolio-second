@@ -38,29 +38,6 @@
   animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* A project's thumbnail grows into its case study plate. */
-::view-transition-group(bx-proj) {
-  z-index: 4;
-  animation-duration: 0.62s;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-::view-transition-old(bx-proj),
-::view-transition-new(bx-proj) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  overflow: clip;
-}
-
-::view-transition-old(bx-proj) {
-  animation: bx-fade-out 0.3s ease both;
-}
-
-::view-transition-new(bx-proj) {
-  animation: bx-fade-in 0.3s ease both;
-}
-
 @keyframes bx-fade-out {
   to {
     opacity: 0;
@@ -73,44 +50,12 @@
   }
 }
 
-/* ---------- entrances ---------- */
+/* ---------- entrances ----------
+ * The load-in sequence for each page lives in transitions.css.
+ */
 
+/* Grid items arrive in a short stagger across each row. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Big headings rise out of a mask line by line on load. */
-  .intro__name,
-  .ab-head__h,
-  .cs-head__h {
-    animation: bx-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-  }
-
-  .intro__hi,
-  .intro__tag,
-  .intro__ctas,
-  .ab-head .bx-sec,
-  .cs-head__text .bx-sec,
-  .cs-head__sum,
-  .cs-head__cta {
-    animation: bx-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .intro__hi { animation-delay: 0.02s; }
-  .intro__tag, .cs-head__sum { animation-delay: 0.22s; }
-  .intro__ctas, .cs-head__cta { animation-delay: 0.32s; }
-
-  /* The avatar drops in, then its tags pop one after another. */
-  .me__avatar {
-    animation: bx-drop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
-  }
-
-  .me__tag {
-    animation: bx-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  }
-
-  .me__tag--1 { animation-delay: 0.55s; }
-  .me__tag--2 { animation-delay: 0.65s; }
-  .me__tag--3 { animation-delay: 0.75s; }
-
-  /* Grid items arrive in a short stagger across each row. */
   .bx-js .work__grid > .bx-reveal:nth-child(3n + 2),
   .bx-js .caps > .bx-reveal:nth-child(3n + 2) {
     transition-delay: 0.08s;
@@ -119,31 +64,6 @@
   .bx-js .work__grid > .bx-reveal:nth-child(3n),
   .bx-js .caps > .bx-reveal:nth-child(3n) {
     transition-delay: 0.16s;
-  }
-}
-
-@keyframes bx-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.35em);
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(-10% -5% -20% -5%);
-  }
-}
-
-@keyframes bx-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-
-@keyframes bx-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-28px) scale(0.96);
   }
 }
 

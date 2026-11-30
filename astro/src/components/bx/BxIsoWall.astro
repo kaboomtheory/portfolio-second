@@ -25,6 +25,7 @@ const { items } = Astro.props
 <div class="iw" aria-hidden="true" data-iso-wall={JSON.stringify(items)}></div>
 
 <script>
+  import { leaveTo } from '~/scripts/pageFx'
   type Item = { src: string; r: number; slug: string }
   type Card = {
     c: HTMLDivElement
@@ -306,7 +307,7 @@ const { items } = Astro.props
     intro?.addEventListener('click', (e) => {
       const t = e.target as Element | null
       if (!hover || t?.closest?.('a, button, input, label, h1, p, dl, .me__now, .me__avatar')) return
-      window.location.href = `/projects/${hover.slug}`
+      leaveTo(`/projects/${hover.slug}`)
     })
 
     new IntersectionObserver(([entry]) => {
