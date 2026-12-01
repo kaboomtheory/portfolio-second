@@ -111,14 +111,14 @@ const nextCrop = nextProject ? croppedImage(nextProject.thumbnailSource, 4 / 3, 
 
   {
     leadFig && (
-      <figure class="cs-lead ax-wrap ax-in ax-d3">
+      <div class="ax-wrap"><figure class="cs-lead ax-in ax-d3">
         <div class="cs-lead__media">
           <img src={sized(leadFig.src, 1600)} srcset={srcset(leadFig.src, 2200) || undefined} sizes="100vw" alt={leadFig.alt} decoding="async" fetchpriority="high" />
         </div>
         {leadFig.n > 0 && (
           <figcaption class="cs-cap ax-meta"><span class="ax-x">Fig. {pad(leadFig.n)}</span> / {pad(figTotal)}{leadFig.caption && <span class="cs-cap__t">{leadFig.caption}</span>}</figcaption>
         )}
-      </figure>
+      </figure></div>
     )
   }
 
@@ -260,8 +260,8 @@ const nextCrop = nextProject ? croppedImage(nextProject.thumbnailSource, 4 / 3, 
     margin: clamp(40px, 6vw, 96px) 0 0 -0.05em;
     font-size: clamp(54px, 10.4vw, 184px);
     font-weight: 800;
-    line-height: 0.86;
-    letter-spacing: -0.058em;
+    line-height: 0.88;
+    letter-spacing: -0.045em;
     text-wrap: balance;
   }
 
@@ -508,7 +508,7 @@ const nextCrop = nextProject ? croppedImage(nextProject.thumbnailSource, 4 / 3, 
     font-size: clamp(44px, 6.6vw, 116px);
     font-weight: 800;
     line-height: 0.9;
-    letter-spacing: -0.055em;
+    letter-spacing: -0.045em;
     transition: color 0.3s var(--ax-ease);
   }
 
