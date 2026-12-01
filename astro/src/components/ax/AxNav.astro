@@ -1,0 +1,180 @@
+---
+/**
+ * One nav bar for every page: wordmark, three links, and live meta (local time
+ * in Los Angeles, availability). The active link is marked with the X.
+ */
+interface Props {
+  currentPath: string
+  availability?: string
+  workCount?: number
+}
+
+const { currentPath, availability = 'Open to Work', workCount } = Astro.props
+const onCase = currentPath.startsWith('/projects/')
+const links = [
+  { label: 'Work', href: '/#work', active: currentPath === '/' || onCase, count: workCount },
+  { label: 'About', href: '/about', active: currentPath.startsWith('/about') },
+  { label: 'Contact', href: '/#contact', active: false },
+]
+---
+
+<header class="ax-nav">
+  <div class="ax-wrap ax-nav__in">
+    <a href="/" class="ax-nav__mark" aria-label="Bryan X. Mendez, home">
+      Bryan <span class="ax-nav__x">X</span>. Mendez
+    </a>
+    <nav class="ax-nav__links" aria-label="Main">
+      {
+        links.map((l) => (
+          <a href={l.href} class:list={['ax-nav__link', { 'is-active': l.active }]} aria-current={l.active ? 'page' : undefined}>
+            <span class="ax-nav__tick" aria-hidden="true">×</span>
+            {l.label}
+            {l.count ? <sup class="ax-nav__count">{l.count}</sup> : null}
+          </a>
+        ))
+      }
+    </nav>
+    <p class="ax-nav__meta ax-meta">
+      <span>LA <time data-ax-clock>--:--</time></span>
+      <span class="ax-nav__status"><i aria-hidden="true"></i>{availability}</span>
+    </p>
+  </div>
+</header>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-ax-clock]')
+  if (el) {
+    const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' })
+    const tick = () => (el.textContent = fmt.format(new Date()))
+    tick()
+    setInterval(tick, 15000)
+  }
+</script>
+
+<style>
+  .ax-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid var(--ax-line);
+  }
+
+  .ax-nav__in {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 60px;
+  }
+
+  .ax-nav__mark {
+    justify-self: start;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .ax-nav__x {
+    color: var(--ax-signal);
+  }
+
+  .ax-nav__links {
+    display: flex;
+    gap: 34px;
+  }
+
+  .ax-nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    transition: color 0.2s var(--ax-ease);
+  }
+
+  .ax-nav__tick {
+    position: absolute;
+    right: 100%;
+    margin-right: 6px;
+    font-family: var(--ax-mono);
+    font-size: 11px;
+    color: var(--ax-signal);
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
+    transition: opacity 0.25s var(--ax-ease), transform 0.35s var(--ax-ease);
+  }
+
+  .ax-nav__link:hover {
+    color: var(--ax-signal);
+  }
+
+  .ax-nav__link:hover .ax-nav__tick,
+  .ax-nav__link.is-active .ax-nav__tick {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ax-nav__count {
+    margin-left: 3px;
+    font-family: var(--ax-mono);
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--ax-mid);
+  }
+
+  .ax-nav__meta {
+    justify-self: end;
+    display: flex;
+    gap: 22px;
+    white-space: nowrap;
+  }
+
+  .ax-nav__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ax-ink);
+  }
+
+  .ax-nav__status i {
+    width: 7px;
+    height: 7px;
+    background: var(--ax-signal);
+    animation: ax-blink 2.4s steps(1) infinite;
+  }
+
+  @keyframes ax-blink {
+    50% { opacity: 0.25; }
+  }
+
+  @media (max-width: 820px) {
+    .ax-nav__in {
+      grid-template-columns: 1fr auto;
+      height: 54px;
+    }
+
+    .ax-nav__meta {
+      display: none;
+    }
+
+    .ax-nav__links {
+      gap: 22px;
+    }
+
+    .ax-nav__link {
+      font-size: 13px;
+    }
+
+    .ax-nav__count {
+      display: none;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .ax-nav__mark { font-size: 14px; }
+    .ax-nav__links { gap: 16px; }
+  }
+</style>

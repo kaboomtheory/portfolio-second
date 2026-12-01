@@ -1,7 +1,7 @@
 ---
 /** About page, ported from app/pages/about/index.vue. */
-import BaseLayout from '~/layouts/BaseLayout.astro'
-import BxAbout from '~/components/bx/BxAbout.astro'
+import AxLayout from '~/layouts/AxLayout.astro'
+import AxAbout from '~/components/ax/AxAbout.astro'
 import { getAboutPage } from '~/lib/content'
 import { aboutMe as fallbackAboutMe } from '~/data/home'
 import { experiences as fallbackExperiences } from '~/data/resume'
@@ -23,14 +23,14 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate'
 Astro.response.headers.set('CDN-Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400')
 ---
 
-<BaseLayout
-  title="About — Bryan X. Mendez"
+<AxLayout
+  title="About | Bryan X. Mendez"
   description={description}
   canonical={`${siteUrl}/about`}
-  ogTitle="About — Bryan X. Mendez"
-  bare
+  ogTitle="About | Bryan X. Mendez"
+  availability={hero.availabilityText}
 >
-  <BxAbout
+  <AxAbout
     name={hero.name}
     avatar={hero.avatar || profile.photo}
     role={profile.role}
@@ -42,4 +42,4 @@ Astro.response.headers.set('CDN-Cache-Control', 'public, s-maxage=86400, stale-w
     groups={groupedCapabilities}
     linkedinHref={linkedinHref}
   />
-</BaseLayout>
+</AxLayout>

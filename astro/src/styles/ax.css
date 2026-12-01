@@ -1,0 +1,263 @@
+/*
+ * Concept "Index": the site as a catalog of Bryan's work.
+ * One grotesk (Schibsted Grotesk) for every word, Martian Mono for numbers and
+ * meta. Sky print palette, white paper, one cobalt signal. The brand mark is the
+ * X from Bryan X. Mendez: it numbers every item (×01), separates meta, and marks
+ * the active nav link. Labels are quoted caps, Off-White style, and only ever
+ * reuse words that already exist (tags, section names, client names).
+ */
+@import '@fontsource-variable/schibsted-grotesk/wght.css';
+@import '@fontsource/martian-mono/latin-400.css';
+@import '@fontsource/martian-mono/latin-500.css';
+
+:root {
+  --ax-paper: #ffffff;
+  --ax-field: #eef3f9;
+  --ax-field-2: #e3ecf7;
+  --ax-ink: #101a2c;
+  --ax-mid: #5a6679;
+  --ax-soft: #8b95a5;
+  --ax-line: rgba(16, 26, 44, 0.14);
+  --ax-line-strong: rgba(16, 26, 44, 0.9);
+  --ax-signal: #2a55c9;
+  --ax-signal-soft: #cfe0ff;
+
+  --ax-sans: 'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --ax-mono: 'Martian Mono', ui-monospace, monospace;
+
+  --ax-gut: clamp(16px, 2.2vw, 32px);
+  --ax-max: 1680px;
+  --ax-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+html.ax {
+  background: var(--ax-paper);
+  color: var(--ax-ink);
+  font-family: var(--ax-sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  scroll-padding-top: 80px;
+  overflow-x: clip;
+}
+
+html.ax body {
+  margin: 0;
+  background: var(--ax-paper);
+  color: var(--ax-ink);
+  font-family: var(--ax-sans);
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+}
+
+.ax *,
+.ax *::before,
+.ax *::after {
+  box-sizing: border-box;
+}
+
+.ax img {
+  display: block;
+  max-width: 100%;
+}
+
+.ax a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ax h1,
+.ax h2,
+.ax h3,
+.ax p,
+.ax dl,
+.ax dd,
+.ax figure,
+.ax ul,
+.ax ol {
+  margin: 0;
+  padding: 0;
+}
+
+.ax ul,
+.ax ol {
+  list-style: none;
+}
+
+.ax ::selection {
+  background: var(--ax-signal);
+  color: #fff;
+}
+
+.ax-wrap {
+  width: 100%;
+  max-width: var(--ax-max);
+  margin: 0 auto;
+  padding: 0 var(--ax-gut);
+}
+
+.ax-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--ax-gut);
+}
+
+/* Meta: mono caps, small. Numbers, counts, client names. */
+.ax-meta {
+  font-family: var(--ax-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ax-mid);
+}
+
+/* Quoted label: "PACKAGING". */
+.ax-q {
+  font-family: var(--ax-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ax-q::before {
+  content: '\201C';
+}
+
+.ax-q::after {
+  content: '\201D';
+}
+
+/* The X. */
+.ax-x {
+  color: var(--ax-signal);
+  font-family: var(--ax-mono);
+  font-weight: 500;
+}
+
+.ax-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.ax-skip {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--ax-ink);
+  color: #fff;
+  font-size: 14px;
+}
+
+.ax-skip:focus {
+  top: 12px;
+}
+
+.ax :focus-visible {
+  outline: 2px solid var(--ax-signal);
+  outline-offset: 3px;
+}
+
+/* Section head: (01) "WORK" ........................ 10 */
+.ax-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--ax-line-strong);
+}
+
+.ax-head__n {
+  font-family: var(--ax-mono);
+  font-size: 10.5px;
+  color: var(--ax-signal);
+}
+
+.ax-head__end {
+  margin-left: auto;
+}
+
+/* Buttons: flat, square-cornered blocks. */
+.ax-btn,
+.ax a.ax-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--ax-ink);
+  background: var(--ax-ink);
+  color: #fff;
+  font-family: var(--ax-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: background 0.25s var(--ax-ease), border-color 0.25s var(--ax-ease), color 0.25s var(--ax-ease);
+}
+
+.ax-btn .ax-btn__a {
+  font-family: var(--ax-mono);
+  font-size: 12px;
+  transition: transform 0.3s var(--ax-ease);
+}
+
+.ax-btn:hover {
+  background: var(--ax-signal);
+  border-color: var(--ax-signal);
+}
+
+.ax-btn:hover .ax-btn__a {
+  transform: translate(2px, -2px);
+}
+
+.ax-btn--line,
+.ax a.ax-btn--line {
+  background: transparent;
+  color: var(--ax-ink);
+}
+
+.ax-btn--line:hover,
+.ax a.ax-btn--line:hover {
+  background: transparent;
+  color: var(--ax-signal);
+  border-color: var(--ax-signal);
+}
+
+/* Reveal: elements rise in once, in Firefox too. */
+.ax-js .ax-in {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.8s var(--ax-ease), transform 0.9s var(--ax-ease);
+  transition-delay: var(--ax-d, 0s);
+}
+
+.ax-js .ax-in.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ax-js .ax-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.ax-d1 { --ax-d: 0.06s; }
+.ax-d2 { --ax-d: 0.12s; }
+.ax-d3 { --ax-d: 0.18s; }
+.ax-d4 { --ax-d: 0.24s; }
+.ax-d5 { --ax-d: 0.3s; }

@@ -1,0 +1,145 @@
+---
+/** Footer for the Index concept: the wordmark set large, then every link the site has. */
+import { getProjects } from '~/lib/content'
+import { socialLinks } from '~/data/site'
+
+let projects: { name: string; slug: string }[] = []
+try {
+  projects = (await getProjects()).filter((p) => !p.underConstruction).map((p) => ({ name: p.name, slug: p.slug }))
+} catch {
+  projects = []
+}
+const linkedinHref = socialLinks.find((l) => /linkedin/i.test(l.label))?.href ?? 'https://www.linkedin.com/in/bryan-mendez/'
+const year = new Date().getFullYear()
+const pad = (n: number) => String(n).padStart(2, '0')
+---
+
+<footer class="ax-foot">
+  <div class="ax-wrap">
+    <div class="ax-foot__cols ax-grid">
+      <div class="ax-foot__col ax-foot__col--site">
+        <p class="ax-q">Site</p>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/#work">Work</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/Bryan_Mendez_resume_2026-1.pdf" target="_blank" rel="noopener noreferrer">Resume</a></li>
+        </ul>
+      </div>
+      <div class="ax-foot__col ax-foot__col--work">
+        <p class="ax-q">Work</p>
+        <ul class="ax-foot__work">
+          {projects.map((p, i) => (
+            <li><a href={`/projects/${p.slug}`}><span class="ax-meta">×{pad(i + 1)}</span>{p.name}</a></li>
+          ))}
+        </ul>
+      </div>
+      <div class="ax-foot__col ax-foot__col--contact">
+        <p class="ax-q">Contact</p>
+        <ul>
+          <li><a href="/#contact">Send a message</a></li>
+          <li><a href={linkedinHref} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="ax-foot__mark" aria-hidden="true">Bryan <span>X</span>. Mendez</p>
+    <div class="ax-foot__base ax-meta">
+      <span>&copy; {year} Bryan X. Mendez</span>
+      <a href="/privacy">Privacy</a>
+      <span data-ax-greeting>Made in Los Angeles</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-ax-greeting]')
+  if (el) {
+    const h = new Date().getHours()
+    el.textContent =
+      h >= 5 && h < 12
+        ? 'Made with coffee in Los Angeles'
+        : h < 18 && h >= 12
+          ? 'Made in Los Angeles'
+          : h >= 18 && h < 23
+            ? 'Made after hours in Los Angeles'
+            : 'Made past bedtime in Los Angeles'
+  }
+</script>
+
+<style>
+  .ax-foot {
+    margin-top: clamp(80px, 10vw, 160px);
+    padding: 20px 0 22px;
+    border-top: 1px solid var(--ax-line-strong);
+  }
+
+  .ax-foot__cols {
+    row-gap: 36px;
+  }
+
+  .ax-foot__col--site { grid-column: 1 / span 3; }
+  .ax-foot__col--work { grid-column: 5 / span 5; }
+  .ax-foot__col--contact { grid-column: 10 / span 3; }
+
+  .ax-foot__col ul {
+    display: grid;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .ax-foot__work {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--ax-gut);
+  }
+
+  .ax-foot__col a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s var(--ax-ease);
+  }
+
+  .ax-foot__col a:hover {
+    color: var(--ax-signal);
+  }
+
+  .ax-foot__mark {
+    margin: clamp(56px, 7vw, 110px) 0 0 -0.04em;
+    font-size: clamp(56px, 12.4vw, 212px);
+    font-weight: 800;
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+  }
+
+  .ax-foot__mark span {
+    color: var(--ax-signal);
+  }
+
+  .ax-foot__base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin-top: 26px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ax-line);
+  }
+
+  .ax-foot__base a:hover {
+    color: var(--ax-signal);
+  }
+
+  .ax-foot__base span:last-child {
+    margin-left: auto;
+  }
+
+  @media (max-width: 820px) {
+    .ax-foot__col--site { grid-column: 1 / span 6; }
+    .ax-foot__col--contact { grid-column: 7 / span 6; }
+    .ax-foot__col--work { grid-column: 1 / -1; order: 3; }
+    .ax-foot__mark { font-size: 13.2vw; }
+    .ax-foot__base span:last-child { margin-left: 0; }
+  }
+</style>

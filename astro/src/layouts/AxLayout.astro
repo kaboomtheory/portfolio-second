@@ -1,0 +1,103 @@
+---
+/**
+ * Shell for the "Index" concept. Separate from BaseLayout so the concept carries
+ * none of the glass styles: its own nav, footer, type and motion.
+ */
+import '~/styles/ax.css'
+import SpeedInsights from '@vercel/speed-insights/astro'
+import AxNav from '~/components/ax/AxNav.astro'
+import AxFooter from '~/components/ax/AxFooter.astro'
+
+interface Props {
+  title?: string
+  description?: string
+  canonical?: string
+  ogTitle?: string
+  ogImage?: string
+  noindex?: boolean
+  availability?: string
+  workCount?: number
+}
+
+const siteTitle = 'Bryan X. Mendez Graphic Design Portfolio'
+const siteDescription =
+  'Portfolio of Bryan X. Mendez, graphic designer in Los Angeles. Brand identity, packaging, and digital experiences.'
+const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://bryanxmendez.com').replace(/\/$/, '')
+
+const {
+  title = siteTitle,
+  description = siteDescription,
+  canonical,
+  ogTitle = siteTitle,
+  ogImage = `${siteUrl}/og-default.png`,
+  noindex = false,
+  availability,
+  workCount,
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="en" class="ax">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteTitle} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
+    <script is:inline>document.documentElement.classList.add('ax-js')</script>
+    <script is:inline src="/clarity.js" async></script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main-content" class="ax-skip">Skip to main content</a>
+    <AxNav currentPath={Astro.url.pathname} availability={availability} workCount={workCount} />
+    <main id="main-content" class="ax-main" tabindex="-1">
+      <slot />
+    </main>
+    <AxFooter />
+    <SpeedInsights />
+
+    <script>
+      import { initLenis } from '~/scripts/lenis'
+      import { initHashLinks } from '~/scripts/hashLinks'
+      import { initAxFx } from '~/scripts/axFx'
+
+      initLenis()
+      initHashLinks()
+      initAxFx()
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .ax-main {
+    outline: none;
+  }
+
+  html.ax-js body {
+    animation: ax-page-in 0.5s var(--ax-ease) both;
+  }
+
+  html.ax-leave body {
+    opacity: 0;
+    transition: opacity 0.26s ease;
+  }
+
+  @keyframes ax-page-in {
+    from { opacity: 0; }
+  }
+</style>

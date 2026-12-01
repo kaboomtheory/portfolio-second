@@ -1,0 +1,259 @@
+---
+/**
+ * About, "Index" concept: the same poster head, spec row and ruled lists as the
+ * home and case studies. Story from Sanity, experience as a ruled table,
+ * capabilities as quoted labels.
+ */
+import StoryPortableText from '~/components/StoryPortableText.vue'
+import { isPortableTextStory } from '~/utils/aboutStory'
+import type { AboutStory } from '~/utils/aboutStory'
+import AxContact from '~/components/ax/AxContact.vue'
+
+interface Props {
+  name: string
+  avatar: string
+  role: string
+  location: string
+  availability: string
+  story: AboutStory
+  resumeHref: string
+  experienceItems: { title: string; company: string; year: string; description: string; image?: string | null }[]
+  groups: { category: string; items: string[] }[]
+  linkedinHref: string
+}
+
+const { name, avatar, role, location, availability, story, resumeHref, experienceItems, groups, linkedinHref } = Astro.props
+const rich = isPortableTextStory(story)
+const pad = (n: number) => String(n).padStart(2, '0')
+const capCount = groups.reduce((n, g) => n + g.items.length, 0)
+---
+
+<div class="ab">
+  <header class="ab-head ax-wrap">
+    <div class="ab-head__meta ax-grid ax-meta ax-in">
+      <span class="ab-m1"><span class="ax-x">×</span> <span class="ax-q">About</span></span>
+      <span class="ab-m2">{role}</span>
+      <span class="ab-m3">{location}</span>
+      <span class="ab-m4">{availability}</span>
+    </div>
+    <h1 class="ab-head__h ax-in ax-d1">About B<span>r</span>yan.</h1>
+  </header>
+
+  <section class="ab-story ax-wrap ax-grid" aria-label="Story">
+    <figure class="ab-photo ax-in ax-d2">
+      {avatar && <img src={avatar} alt={`Portrait of ${name}`} width="720" height="1073" decoding="async" />}
+      <figcaption class="ax-meta"><span class="ax-x">×</span> {name}</figcaption>
+    </figure>
+    <div class="ab-text ax-in ax-d3">
+      {rich ? <StoryPortableText value={story as any} /> : (story as string[]).map((p) => <p>{p}</p>)}
+      <div class="ab-ctas">
+        <a href={resumeHref} class="ax-btn" target="_blank" rel="noopener noreferrer">Resume <span class="ax-btn__a" aria-hidden="true">↗</span><span class="ax-sr"> (opens in new tab)</span></a>
+        <a href={linkedinHref} class="ax-btn ax-btn--line" target="_blank" rel="noopener noreferrer">LinkedIn <span class="ax-btn__a" aria-hidden="true">↗</span><span class="ax-sr"> (opens in new tab)</span></a>
+      </div>
+    </div>
+  </section>
+
+  {
+    experienceItems.length > 0 && (
+      <section class="ab-sec ax-wrap" aria-labelledby="exp-h">
+        <div class="ax-head ax-in">
+          <span class="ax-head__n">(01)</span>
+          <h2 id="exp-h" class="ax-q">Experience</h2>
+          <span class="ax-head__end ax-meta">{pad(experienceItems.length)}</span>
+        </div>
+        <ol class="exp">
+          {experienceItems.map((e, i) => (
+            <li class="exp__row ax-grid ax-in">
+              <span class="ax-meta ax-x exp__n">×{pad(i + 1)}</span>
+              <div class="exp__co">
+                {e.image && <img src={e.image} alt="" width="48" height="48" loading="lazy" decoding="async" />}
+                <span class="ax-meta">{e.company}</span>
+              </div>
+              <div class="exp__main">
+                <h3>{e.title}</h3>
+                {e.description && <p>{e.description}</p>}
+              </div>
+              <span class="ax-meta exp__year">{e.year}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  {
+    groups.length > 0 && (
+      <section class="ab-sec ax-wrap" aria-labelledby="cap-h">
+        <div class="ax-head ax-in">
+          <span class="ax-head__n">(02)</span>
+          <h2 id="cap-h" class="ax-q">Capabilities</h2>
+          <span class="ax-head__end ax-meta">{pad(capCount)}</span>
+        </div>
+        <div class="caps">
+          {groups.map((g) => (
+            <div class="caps__g ax-grid ax-in">
+              <h3 class="caps__h">{g.category}</h3>
+              <ul class="caps__list">
+                {g.items.map((it) => <li>{it}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section id="contact" class="ab-sec ax-wrap" aria-labelledby="contact-heading">
+    <div class="ax-head ax-in">
+      <span class="ax-head__n">(03)</span>
+      <span class="ax-q">Contact</span>
+      <span class="ax-head__end ax-meta">{location}</span>
+    </div>
+    <AxContact client:visible linkedinHref={linkedinHref} resumeHref={resumeHref} />
+  </section>
+</div>
+
+<style>
+  .ab-head { padding-top: 22px; }
+  .ab-m1 { grid-column: 1 / span 3; color: var(--ax-ink); }
+  .ab-m2 { grid-column: 4 / span 3; }
+  .ab-m3 { grid-column: 7 / span 3; }
+  .ab-m4 { grid-column: 10 / span 3; text-align: right; color: var(--ax-ink); }
+
+  .ab-head__h {
+    margin: clamp(40px, 6vw, 96px) 0 0 -0.05em;
+    font-size: clamp(72px, 16vw, 280px);
+    font-weight: 800;
+    line-height: 0.82;
+    letter-spacing: -0.062em;
+  }
+
+  .ab-head__h span { letter-spacing: -0.03em; }
+
+  .ab-story {
+    margin-top: clamp(36px, 4.4vw, 64px);
+    padding-top: 18px;
+    border-top: 1px solid var(--ax-line-strong);
+    row-gap: 32px;
+  }
+
+  .ab-photo { grid-column: 1 / span 4; }
+
+  .ab-photo img {
+    width: 100%;
+    height: auto;
+    background: var(--ax-field);
+  }
+
+  .ab-photo figcaption { padding-top: 10px; }
+
+  .ab-text {
+    grid-column: 6 / span 7;
+    display: grid;
+    gap: 1em;
+    align-content: start;
+    max-width: 760px;
+    font-size: clamp(19px, 1.6vw, 24px);
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+
+  .ab-text :global(p) { margin: 0; }
+
+  .ab-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 1em;
+  }
+
+  .ab-sec { margin-top: clamp(100px, 11vw, 180px); }
+
+  .exp { margin-top: 12px; }
+
+  .exp__row {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--ax-line);
+    align-items: start;
+    row-gap: 10px;
+  }
+
+  .exp__n { grid-column: 1 / span 1; padding-top: 6px; }
+
+  .exp__co {
+    grid-column: 2 / span 3;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .exp__co img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  .exp__main { grid-column: 5 / span 6; }
+
+  .exp__main h3 {
+    font-size: clamp(20px, 1.7vw, 26px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .exp__main p {
+    margin-top: 8px;
+    max-width: 640px;
+    color: var(--ax-mid);
+    font-size: 15px;
+  }
+
+  .exp__year { grid-column: 11 / span 2; text-align: right; padding-top: 6px; }
+
+  .caps { margin-top: 12px; }
+
+  .caps__g {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--ax-line);
+    row-gap: 12px;
+  }
+
+  .caps__h {
+    grid-column: 1 / span 4;
+    font-size: clamp(20px, 1.7vw, 26px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .caps__list {
+    grid-column: 5 / span 8;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+  }
+
+  .caps__list li {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .caps__list li::before { content: '\201C'; }
+  .caps__list li::after { content: '\201D'; }
+
+  @media (max-width: 820px) {
+    .ab-head__h { font-size: 17.5vw; }
+    .ab-m1, .ab-m3 { grid-column: 1 / span 6; }
+    .ab-m2, .ab-m4 { grid-column: 7 / span 6; text-align: right; }
+    .ab-photo { grid-column: 1 / span 8; }
+    .ab-text { grid-column: 1 / -1; }
+    .exp__n { grid-column: 1 / span 2; }
+    .exp__co { grid-column: 3 / span 7; }
+    .exp__year { grid-column: 10 / span 3; }
+    .exp__main { grid-column: 3 / -1; }
+    .caps__h, .caps__list { grid-column: 1 / -1; }
+  }
+</style>

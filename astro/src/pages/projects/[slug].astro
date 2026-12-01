@@ -6,7 +6,8 @@
  */
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import ProjectDetail from '~/components/pages/ProjectDetail.vue'
-import BxCaseStudy from '~/components/bx/BxCaseStudy.astro'
+import AxLayout from '~/layouts/AxLayout.astro'
+import AxCase from '~/components/ax/AxCase.astro'
 import { getProjects } from '~/lib/content'
 import { getUnlockedProject } from '~/lib/projectAccess'
 import { projectItemsFromSanityRaw } from '~/lib/projects'
@@ -59,21 +60,30 @@ if (listed.protected) {
 }
 ---
 
-<BaseLayout
-  title={`${project.name} — Bryan X. Mendez`}
-  description={description}
-  canonical={canonical}
-  ogTitle={`${project.name} — Bryan X. Mendez`}
-  ogImage={ogImage}
-  noindex={listed.protected}
-  bare={!project.underConstruction}
->
-  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(creativeWork)} />
-  {
-    project.underConstruction ? (
+{
+  project.underConstruction ? (
+    <BaseLayout
+      title={`${project.name} | Bryan X. Mendez`}
+      description={description}
+      canonical={canonical}
+      ogTitle={`${project.name} | Bryan X. Mendez`}
+      ogImage={ogImage}
+      noindex={listed.protected}
+    >
       <ProjectDetail client:load project={project} prevProject={prevProject} nextProject={nextProject} />
-    ) : (
-      <BxCaseStudy project={project} index={index} total={projects.length} prevProject={prevProject} nextProject={nextProject} />
-    )
-  }
-</BaseLayout>
+    </BaseLayout>
+  ) : (
+    <AxLayout
+      title={`${project.name} | Bryan X. Mendez`}
+      description={description}
+      canonical={canonical}
+      ogTitle={`${project.name} | Bryan X. Mendez`}
+      ogImage={ogImage}
+      noindex={listed.protected}
+      workCount={projects.filter((p) => !p.underConstruction || p.thumbnail).length}
+    >
+      <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(creativeWork)} />
+      <AxCase project={project} index={index} total={projects.length} nextProject={nextProject} />
+    </AxLayout>
+  )
+}

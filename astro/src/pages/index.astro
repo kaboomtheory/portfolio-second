@@ -3,8 +3,8 @@
  * Home page, ported from app/pages/index.vue. Sanity content is fetched here
  * on the server and handed to the Vue islands as props.
  */
-import BaseLayout from '~/layouts/BaseLayout.astro'
-import HomeGlass from '~/components/bx/HomeGlass.astro'
+import AxLayout from '~/layouts/AxLayout.astro'
+import AxHome from '~/components/ax/AxHome.astro'
 import { getHomeContent } from '~/lib/content'
 import { groupCapabilities, resolveHero } from '~/lib/about'
 import { aboutMe as fallbackAboutMe, homeHero } from '~/data/home'
@@ -34,7 +34,7 @@ const heroTaglineOneLine = firstLine.length <= 140 ? firstLine : `${firstLine.sl
 
 const siteUrl = (import.meta.env.PUBLIC_SITE_URL || 'https://bryanxmendez.com').replace(/\/$/, '')
 const siteDescription =
-  'Portfolio of Bryan X. Mendez — graphic designer in Los Angeles. Brand identity, packaging, and digital experiences.'
+  'Portfolio of Bryan X. Mendez, graphic designer in Los Angeles. Brand identity, packaging, and digital experiences.'
 const homeCanonicalUrl = `${siteUrl}/`
 
 /** Person + WebSite in one `@graph`. */
@@ -70,17 +70,17 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate'
 Astro.response.headers.set('CDN-Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400')
 ---
 
-<BaseLayout
+<AxLayout
   title="Bryan X. Mendez Graphic Design Portfolio"
   description={siteDescription}
   canonical={homeCanonicalUrl}
   ogTitle="Bryan X. Mendez"
-  homeLanding
-  bare
+  availability={hero.availabilityText}
+  workCount={projects.filter((p) => !p.underConstruction || p.thumbnail).length}
 >
   <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
 
-  <HomeGlass
+  <AxHome
     projects={projects}
     role={profile.role}
     location={profile.location}
@@ -90,4 +90,4 @@ Astro.response.headers.set('CDN-Cache-Control', 'public, s-maxage=86400, stale-w
     linkedinHref={linkedinHref}
     statusItems={statusItems}
   />
-</BaseLayout>
+</AxLayout>
