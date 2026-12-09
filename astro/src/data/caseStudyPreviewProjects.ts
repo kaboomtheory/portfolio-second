@@ -49,7 +49,7 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     sections: [
       text(
         'The brief',
-        'Dr. Moogega Cooper, or Dr. Moo, is a planetary protection scientist who speaks to schools, companies and events. She came to Citrus Studios through the LA County DEO program with a site on Wix.',
+        'Dr. Moogega Cooper, or Dr. Moo, is a planetary protection scientist who speaks to schools, companies and events. She came to Citrus Studios with a site on Wix through the LA County DEO program, which funded marketing, branding, websites and photography for 29 Altadena small businesses after the 2025 wildfire.',
         '[What she needed the new site to do, in your words.]',
       ),
       text(
@@ -91,7 +91,7 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     sections: [
       text(
         'The brief',
-        'Always Prosper [what they sell] joined the LA County DEO Marketing Lab+ program with a store on Wix. Their site had a creative feel the team cared about, and they wanted room to grow into features like bundle pricing.',
+        'Always Prosper is a Los Angeles streetwear brand that joined the LA County DEO Marketing Lab+ program with a store on Wix. Their site had a creative feel the team cared about, and they wanted room to grow into features like bundle pricing.',
         '[Anything else they asked for.]',
       ),
       text(
@@ -102,7 +102,8 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
         'Key decisions',
         'Lay out the platform options. With the mockup I explained what WordPress with WooCommerce would take, including hosting and plugin costs, and that staying on Wix was still an option. The team chose Shopify.',
         'Keep the personality of the old site. They liked the new direction but wanted more of their current site in it, so the progress bar, the sticky header with the logo and other details came back, and "Take Risk, Always Prosper" moved to the LED font.',
-        'Make the cart do some selling. We got a free gift bar running on the store.',
+        'Make the cart do some selling. A free gift bar in the header tracks the cart toward the next reward: stickers at $75, a keychain at $100 and free shipping at $150.',
+        'Sell the drop as a set. A Collection Bundle puts all four pieces of the drop at one price, the bundle pricing they asked for at the start.',
         'Skip what the header already does. Their notes asked for a branded shop button, but the header already had a shop dropdown, so I checked with them before adding another path to the same place.',
         'Hand over a store they own. I wrote up the launch steps so the store transfers to their own Shopify account and the domain they keep at Wix points to the new site, with billing and ownership staying with them.',
       ),
@@ -127,7 +128,7 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     sections: [
       text(
         'The brief',
-        'Education Spectrum, based in Altadena, is a vendored provider serving individuals and families through the San Gabriel/Pomona, Eastern Los Angeles and Frank D. Lanterman regional centers. They joined the LA County DEO program [what they needed].',
+        'Education Spectrum, based in Altadena, is a vendored provider serving individuals and families through the San Gabriel/Pomona, Eastern Los Angeles and Frank D. Lanterman regional centers. They were one of the 29 Altadena small businesses in the LA County DEO program after the 2025 wildfire. [What they needed.]',
       ),
       text(
         'What I did',
@@ -164,12 +165,33 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       text(
         'Key decisions',
         'Audit the sitemap before the pages. Going page by page to decide what to keep, cut or rewrite meant the new design was not carrying old content forward.',
-        'Lead with proof. The site leads with over 2,000 projects and highlights the LA County DEO work on the home page and in the footer.',
+        'Lead with proof. The home page opens with 1000+ partnerships and a 4.99/5 average client rating, and the LA County DEO work sits in the first row of projects.',
         'Question the pricing page. Feedback was that it made Citrus look too expensive. [What you decided.]',
         'Make the small things consistent. Every page got the same link casing, clear Home and Contact links, and a "See More" link into the projects.',
-        'Show the people behind the work. A behind-the-scenes shot of the kitchen crew and an Instagram section at the bottom bring the studio into the site.',
       ),
       text('What I took from it', '[Your takeaway.]'),
     ],
   }),
 ]
+
+/**
+ * Screenshots of the live sites (desktop at 1440px wide, phone at 375px),
+ * served from /public until they move into Sanity with the rest of the entry.
+ */
+interface PreviewImage {
+  src: string
+  alt: string
+}
+
+const shots = (prefix: string, name: string, phone = true): PreviewImage[] => [
+  { src: `/case-study-previews/${prefix}-desktop-1.webp`, alt: `${name} home page on desktop` },
+  { src: `/case-study-previews/${prefix}-desktop-2.webp`, alt: `${name} website section on desktop` },
+  { src: `/case-study-previews/${prefix}-desktop-3.webp`, alt: `${name} website section on desktop` },
+  ...(phone ? [{ src: `/case-study-previews/${prefix}-phone.webp`, alt: `${name} home page on a phone` }] : []),
+]
+
+export const caseStudyPreviewImages: Record<string, PreviewImage[]> = {
+  'moogega-cooper-website': shots('moo', 'Dr. Moogega Cooper'),
+  'always-prosper-website': shots('ap', 'Always Prosper'),
+  'citrus-studios-website': shots('citrus', 'Citrus Studios'),
+}

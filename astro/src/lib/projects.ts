@@ -1,7 +1,7 @@
 import type { SanityProjectItem, ProjectItem, ContentBlock, ProjectStorySection } from '~/types/project'
 import { buildImageUrl } from '~/utils/sanity'
 import { caseStudyCopyPreview, showCaseStudyCopyPreview } from '~/data/caseStudyCopyPreview'
-import { caseStudyPreviewProjects } from '~/data/caseStudyPreviewProjects'
+import { caseStudyPreviewImages, caseStudyPreviewProjects } from '~/data/caseStudyPreviewProjects'
 
 function isPresent<T>(value: T | null | undefined): value is T {
   return value != null
@@ -123,17 +123,24 @@ export function projectItemsFromSanityRaw(
     /* Skip the draft once Sanity has its own text, so real content always wins. */
     const hasSanityText = sections.some((s) => s.type === 'textSection' && (s.heading || s.body))
     const overlay = draft && !hasSanityText ? draft : undefined
+    /* Screenshots for draft projects that are not in Sanity yet. */
+    const previewShots = project._id?.startsWith('preview-') ? caseStudyPreviewImages[slug] ?? [] : []
+    const shotSections: ProjectStorySection[] = previewShots.map((shot) => ({
+      type: 'singleImage',
+      image: shot.src,
+      layout: 'large',
+    }))
 
     return {
       slug,
       name: project.name || '',
       summary: overlay?.summary || project.summary || '',
-      thumbnail,
+      thumbnail: thumbnail || previewShots[0]?.src || '',
       thumbnailSource: project.thumbnail?.asset ? project.thumbnail : undefined,
       protected: project.protected || false,
       underConstruction: project.underConstruction || false,
       tags: project.tags || [],
-      sections: overlay ? [...sections, ...overlay.sections] : sections,
+      sections: [...sections, ...(overlay?.sections ?? []), ...shotSections],
       order: project.order,
       client: project.client,
       role: project.role,
