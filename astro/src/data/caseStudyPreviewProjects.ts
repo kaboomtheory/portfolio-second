@@ -121,7 +121,7 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     order: 1.5,
     client: DEO_CLIENT,
     role: 'Designer & Project Manager',
-    projectUrl: 'https://edspectrum.org',
+    projectUrl: 'https://edspec.org',
     tags: ['Web Design', 'Branding', 'WordPress'],
     summary:
       'New branding and a WordPress website for Education Spectrum, a provider serving families through three Los Angeles regional centers.',
@@ -175,7 +175,7 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
 ]
 
 /**
- * Screenshots of the live sites (desktop at 1440px wide, phone at 375px),
+ * Screenshots of the live sites (desktop at 1486px wide, phone at 375px),
  * served from /public until they move into Sanity with the rest of the entry.
  */
 interface PreviewImage {
@@ -193,5 +193,6 @@ const shots = (prefix: string, name: string, phone = true): PreviewImage[] => [
 export const caseStudyPreviewImages: Record<string, PreviewImage[]> = {
   'moogega-cooper-website': shots('moo', 'Dr. Moogega Cooper'),
   'always-prosper-website': shots('ap', 'Always Prosper'),
+  'education-spectrum-website': shots('es', 'Education Spectrum', false),
   'citrus-studios-website': shots('citrus', 'Citrus Studios'),
 }
