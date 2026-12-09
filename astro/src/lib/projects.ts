@@ -1,7 +1,7 @@
 import type { SanityProjectItem, ProjectItem, ContentBlock, ProjectStorySection } from '~/types/project'
 import { buildImageUrl } from '~/utils/sanity'
 import { caseStudyCopyPreview, showCaseStudyCopyPreview } from '~/data/caseStudyCopyPreview'
-import { caseStudyPreviewImages, caseStudyPreviewProjects } from '~/data/caseStudyPreviewProjects'
+import { caseStudyPreviewImages, caseStudyPreviewProjects, caseStudyPreviewThumbs } from '~/data/caseStudyPreviewProjects'
 
 function isPresent<T>(value: T | null | undefined): value is T {
   return value != null
@@ -135,7 +135,7 @@ export function projectItemsFromSanityRaw(
       slug,
       name: project.name || '',
       summary: overlay?.summary || project.summary || '',
-      thumbnail: thumbnail || previewShots[0]?.src || '',
+      thumbnail: thumbnail || (previewShots.length ? caseStudyPreviewThumbs[slug] : '') || previewShots[0]?.src || '',
       thumbnailSource: project.thumbnail?.asset ? project.thumbnail : undefined,
       protected: project.protected || false,
       underConstruction: project.underConstruction || false,

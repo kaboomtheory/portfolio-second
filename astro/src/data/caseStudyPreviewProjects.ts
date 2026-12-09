@@ -196,3 +196,11 @@ export const caseStudyPreviewImages: Record<string, PreviewImage[]> = {
   'education-spectrum-website': shots('es', 'Education Spectrum'),
   'citrus-studios-website': shots('citrus', 'Citrus Studios'),
 }
+
+/** Card thumbnails (16:10): the live site in a browser window and on a phone. */
+export const caseStudyPreviewThumbs: Record<string, string> = {
+  'moogega-cooper-website': '/case-study-previews/moo-thumb.webp',
+  'always-prosper-website': '/case-study-previews/ap-thumb.webp',
+  'education-spectrum-website': '/case-study-previews/es-thumb.webp',
+  'citrus-studios-website': '/case-study-previews/citrus-thumb.webp',
+}
