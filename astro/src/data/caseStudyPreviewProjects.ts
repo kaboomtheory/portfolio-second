@@ -187,12 +187,12 @@ const shots = (prefix: string, name: string, phone = true): PreviewImage[] => [
   { src: `/case-study-previews/${prefix}-desktop-1.webp`, alt: `${name} home page on desktop` },
   { src: `/case-study-previews/${prefix}-desktop-2.webp`, alt: `${name} website section on desktop` },
   { src: `/case-study-previews/${prefix}-desktop-3.webp`, alt: `${name} website section on desktop` },
-  ...(phone ? [{ src: `/case-study-previews/${prefix}-phone.webp`, alt: `${name} home page on a phone` }] : []),
+  ...(phone ? [{ src: `/case-study-previews/${prefix}-phone.webp`, alt: `${name} website on a phone, three screens` }] : []),
 ]
 
 export const caseStudyPreviewImages: Record<string, PreviewImage[]> = {
   'moogega-cooper-website': shots('moo', 'Dr. Moogega Cooper'),
   'always-prosper-website': shots('ap', 'Always Prosper'),
-  'education-spectrum-website': shots('es', 'Education Spectrum', false),
+  'education-spectrum-website': shots('es', 'Education Spectrum'),
   'citrus-studios-website': shots('citrus', 'Citrus Studios'),
 }
