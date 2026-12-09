@@ -92,6 +92,7 @@ const did = byHeading('what i did')
 const decisionsSec = byHeading('key decisions')
 const takeaway = byHeading('what i took from it')
 const extraSecs = textSecs.filter((s) => ![brief, did, decisionsSec, takeaway].includes(s))
+const storyQuotes = project.sections.filter((s) => s.type === 'quote' && s.body)
 const statRows = project.sections.filter((s) => s.type === 'statsRow' && s.stats?.length).flatMap((s) => s.stats ?? [])
 const paras = (body?: string) => (body ?? '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
 
@@ -470,7 +471,7 @@ function isTall(src: string) {
           </section>
         )}
 
-        {(statRows.length > 0 || takeaway) && (
+        {(statRows.length > 0 || takeaway || storyQuotes.length > 0) && (
           <section class="bx-page cs-part cs-part--last" aria-labelledby="cs-outcome">
             <div class="bx-wrap">
               <p class="bx-sec" id="cs-outcome">§ {nextSec()} · <span class="bx-q">Outcome</span></p>
@@ -492,6 +493,18 @@ function isTall(src: string) {
                   </div>
                 )}
               </div>
+              {storyQuotes.length > 0 && (
+                <div class="cs-out__quotes">
+                  {storyQuotes.map((q) => (
+                    <figure class="cs-quote">
+                      <blockquote>{q.body}</blockquote>
+                      {(q.author || q.role) && (
+                        <figcaption class="bx-label">{[q.author, q.role].filter(Boolean).join(' · ')}</figcaption>
+                      )}
+                    </figure>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -1098,6 +1111,12 @@ function isTall(src: string) {
   .cs-gallery--1 { grid-template-columns: 1fr; }
   .cs-gallery--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cs-gallery--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .cs-out__quotes {
+    display: grid;
+    gap: 48px;
+    margin-top: 64px;
+  }
 
   .cs-quote {
     margin: 0;

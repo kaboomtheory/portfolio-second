@@ -6,7 +6,7 @@
  * he can confirm is in [brackets]. Once he approves, create each entry as a
  * Sanity `project` document (with screenshots), then delete this file.
  */
-import type { SanityProjectItem, TextSection } from '~/types/project'
+import type { Quote, SanityProjectItem, TextSection } from '~/types/project'
 
 let keyCount = 0
 const text = (heading: string, ...paragraphs: string[]): TextSection => ({
@@ -14,6 +14,14 @@ const text = (heading: string, ...paragraphs: string[]): TextSection => ({
   _key: `preview-${++keyCount}`,
   heading,
   body: paragraphs.join('\n\n'),
+})
+
+const quote = (body: string, author: string, role: string): Quote => ({
+  _type: 'quote',
+  _key: `preview-${++keyCount}`,
+  quote: body,
+  author,
+  role,
 })
 
 const project = (
@@ -33,7 +41,8 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     name: 'Dr. Moogega Cooper Website',
     order: 1.5,
     client: DEO_CLIENT,
-    role: '[Your role]',
+    role: 'Designer & Project Manager',
+    projectUrl: 'https://moogega.com',
     tags: ['Web Design', 'UX', 'WordPress'],
     summary:
       'A new speaker website for planetary protection scientist Dr. Moogega Cooper, moved off Wix and rebuilt on WordPress.',
@@ -46,7 +55,6 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       text(
         'What I did',
         'I designed the site concept and walked her through it, turned it into a clickable mockup so she could review every page, gathered her content, and worked with our developer to build and launch it on WordPress.',
-        '[Confirm or adjust your part, and name the developer if you want to credit them.]',
       ),
       text(
         'Key decisions',
@@ -58,6 +66,16 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
         'Launch first, add the blog later. The draft blog posts were turned off for launch and kept ready for when she writes her own.',
       ),
       text('What I took from it', '[Your takeaway.]'),
+      quote(
+        'You always steer me in the best direction and I agree with this path forward.',
+        'Dr. Moogega Cooper',
+        'Moogega LLC',
+      ),
+      quote(
+        'This whole process has been such a blast with all of the teams working their hardest to make some extremely cool products!!',
+        'Dr. Moogega Cooper',
+        'Moogega LLC',
+      ),
     ],
   }),
 
@@ -65,7 +83,8 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     name: 'Always Prosper Website',
     order: 1.5,
     client: DEO_CLIENT,
-    role: '[Your role]',
+    role: 'Designer & Project Manager',
+    projectUrl: 'https://alwaysprosper.co',
     tags: ['Web Design', 'Ecommerce', 'Shopify'],
     summary:
       'A Shopify store for Always Prosper that keeps the personality of their old Wix site.',
@@ -78,7 +97,6 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       text(
         'What I did',
         'I designed a new site, shared it as a live mockup, laid out the platform options, and took the store through revisions to launch on Shopify.',
-        '[Confirm or adjust your part, and name the developer if you want to credit them.]',
       ),
       text(
         'Key decisions',
@@ -89,6 +107,11 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
         'Hand over a store they own. I wrote up the launch steps so the store transfers to their own Shopify account and the domain they keep at Wix points to the new site, with billing and ownership staying with them.',
       ),
       text('What I took from it', '[Your takeaway.]'),
+      quote(
+        "Appreciate you guys and the work you're putting into this.",
+        'Frank Guzman',
+        'Always Prosper',
+      ),
     ],
   }),
 
@@ -96,7 +119,8 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     name: 'Education Spectrum Website',
     order: 1.5,
     client: DEO_CLIENT,
-    role: '[Your role]',
+    role: 'Designer & Project Manager',
+    projectUrl: 'https://edspectrum.org',
     tags: ['Web Design', 'Branding', 'WordPress'],
     summary:
       'New branding and a WordPress website for Education Spectrum, a provider serving families through three Los Angeles regional centers.',
@@ -108,7 +132,6 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       text(
         'What I did',
         'I designed their branding, with final logos, a brand guide and Canva templates for business cards, info cards, Facebook covers and event posts, and designed the website, which our team built on WordPress.',
-        '[Confirm or adjust your part, and name the developer if you want to credit them.]',
       ),
       text(
         'Key decisions',
@@ -117,6 +140,7 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
         'Give them templates, not just files. The brand went out as editable Canva templates, so the team can make business cards, social posts and event announcements in the new look on their own.',
       ),
       text('What I took from it', '[Your takeaway.]'),
+      quote('I love them!', 'Cathy Gott', 'President, Education Spectrum'),
     ],
   }),
 
@@ -124,7 +148,8 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     name: 'Citrus Studios Website',
     order: 1.5,
     client: 'Citrus Studios',
-    role: '[Your role]',
+    role: 'Designer & Project Manager',
+    projectUrl: 'https://citrusstudios.com',
     tags: ['Web Design', 'Branding', 'Sanity'],
     summary: 'A redesign of the Citrus Studios website, built on Sanity. [One line on the goal.]',
     sections: [
@@ -135,7 +160,6 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       text(
         'What I did',
         'I designed the new site. After the direction was chosen, I went through the sitemap to decide which pages stay and which go, and what content needs to be updated, removed or reworded. The new site runs on Sanity.',
-        '[Confirm or adjust your part, and name anyone you want to credit.]',
       ),
       text(
         'Key decisions',
