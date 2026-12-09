@@ -1,6 +1,7 @@
 import type { SanityProjectItem, ProjectItem, ContentBlock, ProjectStorySection } from '~/types/project'
 import { buildImageUrl } from '~/utils/sanity'
 import { caseStudyCopyPreview, showCaseStudyCopyPreview } from '~/data/caseStudyCopyPreview'
+import { caseStudyPreviewProjects } from '~/data/caseStudyPreviewProjects'
 
 function isPresent<T>(value: T | null | undefined): value is T {
   return value != null
@@ -92,6 +93,19 @@ function mapSection(section: ContentBlock): ProjectStorySection {
     default:
       return {}
   }
+}
+
+/**
+ * Adds draft case studies that are not in Sanity yet, on previews only.
+ * A Sanity project with the same slug always wins over its draft.
+ */
+export function withPreviewProjects(
+  rawProjects: SanityProjectItem[] | null | undefined,
+): SanityProjectItem[] {
+  const list = rawProjects ?? []
+  if (!showCaseStudyCopyPreview()) return list
+  const taken = new Set(list.map((p) => p.slug?.current))
+  return [...list, ...caseStudyPreviewProjects.filter((p) => !taken.has(p.slug.current))]
 }
 
 export function projectItemsFromSanityRaw(

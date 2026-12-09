@@ -1,0 +1,151 @@
+/**
+ * Draft case studies that do not exist in Sanity yet, shown on preview
+ * deployments only (same switch as caseStudyCopyPreview).
+ *
+ * Copy comes from Bryan's own Basecamp threads for each client. Anything only
+ * he can confirm is in [brackets]. Once he approves, create each entry as a
+ * Sanity `project` document (with screenshots), then delete this file.
+ */
+import type { SanityProjectItem, TextSection } from '~/types/project'
+
+let keyCount = 0
+const text = (heading: string, ...paragraphs: string[]): TextSection => ({
+  _type: 'textSection',
+  _key: `preview-${++keyCount}`,
+  heading,
+  body: paragraphs.join('\n\n'),
+})
+
+const project = (
+  slug: string,
+  fields: Omit<SanityProjectItem, '_id' | '_type' | 'slug'>,
+): SanityProjectItem => ({
+  _id: `preview-${slug}`,
+  _type: 'project',
+  slug: { _type: 'slug', current: slug },
+  ...fields,
+})
+
+const DEO_CLIENT = 'Citrus Studios · LA County DEO'
+
+export const caseStudyPreviewProjects: SanityProjectItem[] = [
+  project('moogega-cooper-website', {
+    name: 'Dr. Moogega Cooper Website',
+    order: 1.5,
+    client: DEO_CLIENT,
+    role: '[Your role]',
+    tags: ['Web Design', 'UX', 'WordPress'],
+    summary:
+      'A new speaker website for planetary protection scientist Dr. Moogega Cooper, moved off Wix and rebuilt on WordPress.',
+    sections: [
+      text(
+        'The brief',
+        'Dr. Moogega Cooper, or Dr. Moo, is a planetary protection scientist who speaks to schools, companies and events. She came to Citrus Studios through the LA County DEO program with a site on Wix.',
+        '[What she needed the new site to do, in your words.]',
+      ),
+      text(
+        'What I did',
+        'I designed the site concept and walked her through it, turned it into a clickable mockup so she could review every page, gathered her content, and worked with our developer to build and launch it on WordPress.',
+        '[Confirm or adjust your part, and name the developer if you want to credit them.]',
+      ),
+      text(
+        'Key decisions',
+        "Move off Wix. Once we were cleared to offer website creation, I recommended rebuilding on WordPress so we could deliver sooner, fully optimize the site and work without Wix's limits. She duplicated her old site first, so nothing was lost.",
+        'Build the site around booking her. The pages answer what an organizer needs to know: the audiences she speaks to, her talk topics, her talks and media, and a press kit with photos and bios.',
+        'Write the FAQ for search and AI. I asked her for the questions she hears most, so the FAQ helps potential clients and the site shows up better in search and AI answers.',
+        'Keep her employer out of the pitch. She asked to drop NASA JPL from the opening line, so it never looks like she uses her position to find personal business.',
+        'Let the praise stand without names. Organizers had sent her great feedback but had not given permission to be named, so the testimonials run as quotes with general sources like "University event planner".',
+        'Launch first, add the blog later. The draft blog posts were turned off for launch and kept ready for when she writes her own.',
+      ),
+      text('What I took from it', '[Your takeaway.]'),
+    ],
+  }),
+
+  project('always-prosper-website', {
+    name: 'Always Prosper Website',
+    order: 1.5,
+    client: DEO_CLIENT,
+    role: '[Your role]',
+    tags: ['Web Design', 'Ecommerce', 'Shopify'],
+    summary:
+      'A Shopify store for Always Prosper that keeps the personality of their old Wix site.',
+    sections: [
+      text(
+        'The brief',
+        'Always Prosper [what they sell] joined the LA County DEO Marketing Lab+ program with a store on Wix. Their site had a creative feel the team cared about, and they wanted room to grow into features like bundle pricing.',
+        '[Anything else they asked for.]',
+      ),
+      text(
+        'What I did',
+        'I designed a new site, shared it as a live mockup, laid out the platform options, and took the store through revisions to launch on Shopify.',
+        '[Confirm or adjust your part, and name the developer if you want to credit them.]',
+      ),
+      text(
+        'Key decisions',
+        'Lay out the platform options. With the mockup I explained what WordPress with WooCommerce would take, including hosting and plugin costs, and that staying on Wix was still an option. The team chose Shopify.',
+        'Keep the personality of the old site. They liked the new direction but wanted more of their current site in it, so the progress bar, the sticky header with the logo and other details came back, and "Take Risk, Always Prosper" moved to the LED font.',
+        'Make the cart do some selling. We got a free gift bar running on the store.',
+        'Skip what the header already does. Their notes asked for a branded shop button, but the header already had a shop dropdown, so I checked with them before adding another path to the same place.',
+        'Hand over a store they own. I wrote up the launch steps so the store transfers to their own Shopify account and the domain they keep at Wix points to the new site, with billing and ownership staying with them.',
+      ),
+      text('What I took from it', '[Your takeaway.]'),
+    ],
+  }),
+
+  project('education-spectrum-website', {
+    name: 'Education Spectrum Website',
+    order: 1.5,
+    client: DEO_CLIENT,
+    role: '[Your role]',
+    tags: ['Web Design', 'Branding', 'WordPress'],
+    summary:
+      'New branding and a WordPress website for Education Spectrum, a provider serving families through three Los Angeles regional centers.',
+    sections: [
+      text(
+        'The brief',
+        'Education Spectrum, based in Altadena, is a vendored provider serving individuals and families through the San Gabriel/Pomona, Eastern Los Angeles and Frank D. Lanterman regional centers. They joined the LA County DEO program [what they needed].',
+      ),
+      text(
+        'What I did',
+        'I designed their branding, with final logos, a brand guide and Canva templates for business cards, info cards, Facebook covers and event posts, and designed the website, which our team built on WordPress.',
+        '[Confirm or adjust your part, and name the developer if you want to credit them.]',
+      ),
+      text(
+        'Key decisions',
+        'Show the structure before the words. The first live mockup demonstrated the branding, sitemap and layout with copy still open, so the team could react to how the site worked before anyone finished the text.',
+        'Make the site theirs to run. I wrote a WordPress tutorial with short videos at the top of each section, so their staff could learn to update the site and bring questions to our next meeting.',
+        'Give them templates, not just files. The brand went out as editable Canva templates, so the team can make business cards, social posts and event announcements in the new look on their own.',
+      ),
+      text('What I took from it', '[Your takeaway.]'),
+    ],
+  }),
+
+  project('citrus-studios-website', {
+    name: 'Citrus Studios Website',
+    order: 1.5,
+    client: 'Citrus Studios',
+    role: '[Your role]',
+    tags: ['Web Design', 'Branding', 'Sanity'],
+    summary: 'A redesign of the Citrus Studios website, built on Sanity. [One line on the goal.]',
+    sections: [
+      text(
+        'The brief',
+        'Citrus Studios is the Los Angeles agency I design for. [Why the site needed a redesign.]',
+      ),
+      text(
+        'What I did',
+        'I designed the new site. After the direction was chosen, I went through the sitemap to decide which pages stay and which go, and what content needs to be updated, removed or reworded. The new site runs on Sanity.',
+        '[Confirm or adjust your part, and name anyone you want to credit.]',
+      ),
+      text(
+        'Key decisions',
+        'Audit the sitemap before the pages. Going page by page to decide what to keep, cut or rewrite meant the new design was not carrying old content forward.',
+        'Lead with proof. The site leads with over 2,000 projects and highlights the LA County DEO work on the home page and in the footer.',
+        'Question the pricing page. Feedback was that it made Citrus look too expensive. [What you decided.]',
+        'Make the small things consistent. Every page got the same link casing, clear Home and Contact links, and a "See More" link into the projects.',
+        'Show the people behind the work. A behind-the-scenes shot of the kitchen crew and an Instagram section at the bottom bring the studio into the site.',
+      ),
+      text('What I took from it', '[Your takeaway.]'),
+    ],
+  }),
+]
