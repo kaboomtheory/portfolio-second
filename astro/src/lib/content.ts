@@ -9,7 +9,7 @@ import { resolveRegistryIcon } from '~/data/iconRegistry'
 import { buildImageUrl } from '~/utils/sanity'
 import { sanityQuery } from './sanity'
 import { aboutPageQuery, homePageQuery, projectsIndexQuery, statusItemsQuery } from './queries'
-import { projectItemsFromSanityRaw } from './projects'
+import { projectItemsFromSanityRaw, withPreviewProjects } from './projects'
 import { homePageDataFromSanityRaw, type SanityHomePageRaw } from './home'
 
 interface SanityAboutPage {
@@ -92,7 +92,7 @@ export async function getHomeContent() {
     sanityQuery<SanityStatusItem[] | null>(statusItemsQuery),
   ])
 
-  const orderedProjects = projectItemsFromSanityRaw(projects).sort(
+  const orderedProjects = projectItemsFromSanityRaw(withPreviewProjects(projects)).sort(
     (a, b) => (a.order ?? 999) - (b.order ?? 999),
   )
 
@@ -107,7 +107,7 @@ export async function getHomeContent() {
 /** Public project list, ordered as on the home page. Protected projects have no sections. */
 export async function getProjects() {
   const raw = await sanityQuery<SanityProjectItem[] | null>(projectsIndexQuery)
-  return projectItemsFromSanityRaw(raw).sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+  return projectItemsFromSanityRaw(withPreviewProjects(raw)).sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
 }
 
 /** About page content (also used by the home page story and background sections). */

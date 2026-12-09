@@ -1,6 +1,7 @@
 import type { SanityProjectItem, ProjectItem, ContentBlock, ProjectStorySection } from '~/types/project'
 import { buildImageUrl } from '~/utils/sanity'
 import { caseStudyCopyPreview, showCaseStudyCopyPreview } from '~/data/caseStudyCopyPreview'
+import { caseStudyPreviewImages, caseStudyPreviewProjects, caseStudyPreviewThumbs } from '~/data/caseStudyPreviewProjects'
 
 function isPresent<T>(value: T | null | undefined): value is T {
   return value != null
@@ -94,6 +95,19 @@ function mapSection(section: ContentBlock): ProjectStorySection {
   }
 }
 
+/**
+ * Adds draft case studies that are not in Sanity yet, on previews only.
+ * A Sanity project with the same slug always wins over its draft.
+ */
+export function withPreviewProjects(
+  rawProjects: SanityProjectItem[] | null | undefined,
+): SanityProjectItem[] {
+  const list = rawProjects ?? []
+  if (!showCaseStudyCopyPreview()) return list
+  const taken = new Set(list.map((p) => p.slug?.current))
+  return [...list, ...caseStudyPreviewProjects.filter((p) => !taken.has(p.slug.current))]
+}
+
 export function projectItemsFromSanityRaw(
   rawProjects: SanityProjectItem[] | null | undefined,
 ): ProjectItem[] {
@@ -109,17 +123,24 @@ export function projectItemsFromSanityRaw(
     /* Skip the draft once Sanity has its own text, so real content always wins. */
     const hasSanityText = sections.some((s) => s.type === 'textSection' && (s.heading || s.body))
     const overlay = draft && !hasSanityText ? draft : undefined
+    /* Screenshots for draft projects that are not in Sanity yet. */
+    const previewShots = project._id?.startsWith('preview-') ? caseStudyPreviewImages[slug] ?? [] : []
+    const shotSections: ProjectStorySection[] = previewShots.map((shot) => ({
+      type: 'singleImage',
+      image: shot.src,
+      layout: 'large',
+    }))
 
     return {
       slug,
       name: project.name || '',
       summary: overlay?.summary || project.summary || '',
-      thumbnail,
+      thumbnail: thumbnail || (previewShots.length ? caseStudyPreviewThumbs[slug] : '') || previewShots[0]?.src || '',
       thumbnailSource: project.thumbnail?.asset ? project.thumbnail : undefined,
       protected: project.protected || false,
       underConstruction: project.underConstruction || false,
       tags: project.tags || [],
-      sections: overlay ? [...sections, ...overlay.sections] : sections,
+      sections: [...sections, ...(overlay?.sections ?? []), ...shotSections],
       order: project.order,
       client: project.client,
       role: project.role,
