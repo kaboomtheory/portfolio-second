@@ -18,7 +18,9 @@ const items = [
 
 <header class="bx-nav">
   <nav aria-label="Main" class="bx-nav__pill">
-    {items.some((i) => i.active) && <span class="bx-nav__ind" aria-hidden="true" />}
+    <span class="bx-nav__ind" aria-hidden="true">
+      {items.map((item) => <span class="bx-nav__inv">{item.label}</span>)}
+    </span>
     {
       items.map((item) => (
         <a
@@ -83,12 +85,6 @@ const items = [
     z-index: 1;
   }
 
-  /* Labels are their own transition layers, painted above the sliding pill. */
-  .bx-nav__link:nth-of-type(1) .bx-nav__txt { view-transition-name: bx-nav-t1; }
-  .bx-nav__link:nth-of-type(2) .bx-nav__txt { view-transition-name: bx-nav-t2; }
-  .bx-nav__link:nth-of-type(3) .bx-nav__txt { view-transition-name: bx-nav-t3; }
-
-
   .bx-nav__link:hover {
     background: rgba(var(--bx-ink-rgb), 0.07);
   }
@@ -98,45 +94,167 @@ const items = [
   }
 
   /*
-   * The ink pill is its own layer, painted before the labels, so it can slide
-   * between items on page change. It sits on the active link by anchor positioning;
-   * browsers without it fill the active link instead.
+   * Without JS the active link is simply filled with ink. With JS the fill is
+   * a separate pill (.bx-nav__ind) that the script places over the active
+   * link and slides to the clicked one while the page fades out.
    */
   .bx-nav__pill {
     position: relative;
   }
 
+  .bx-nav__link.is-active {
+    background: var(--bx-ink);
+    color: var(--bx-bg);
+  }
+
+  /*
+   * The ink pill is a copy of the labels in light ink on an ink fill, clipped
+   * to the active link. Sliding the clip moves the pill and flips the label
+   * colours exactly where it passes, with no ink-on-ink moment.
+   */
   .bx-nav__ind {
     display: none;
   }
 
-  .bx-nav__link.is-active {
+  .bx-nav__pill.is-js .bx-nav__ind {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border-radius: var(--bx-pill);
     background: var(--bx-ink);
+    clip-path: inset(0 100% 0 0 round var(--bx-pill));
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .bx-nav__inv {
+    padding: 10px 18px;
     color: var(--bx-bg);
-    font-weight: 600;
+    font-family: var(--bx-sans);
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1.2;
+    letter-spacing: var(--bx-track-small);
+    white-space: nowrap;
   }
 
-  @supports (anchor-name: --a) {
-    .bx-nav__link.is-active {
-      anchor-name: --bx-nav-active;
-      background: transparent;
-    }
-
-    .bx-nav__ind {
-      display: block;
-      position: absolute;
-      position-anchor: --bx-nav-active;
-      top: anchor(top);
-      bottom: anchor(bottom);
-      left: anchor(left);
-      right: anchor(right);
-      border-radius: var(--bx-pill);
-      background: var(--bx-ink);
-      view-transition-name: bx-nav-ind;
-    }
-  }
-
-  .bx-nav__link.is-active:hover {
+  .bx-nav__pill.is-js .bx-nav__link.is-active {
     background: transparent;
+    color: var(--bx-ink);
+  }
+
+  .bx-nav__pill.is-js .bx-nav__ind.is-sliding {
+    transition: clip-path 0.3s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bx-nav__pill.is-js .bx-nav__ind.is-sliding {
+      transition: none;
+    }
   }
 </style>
+
+<script>
+  /*
+   * Sliding ink pill. Placed under the active link on load (no animation),
+   * slid to a clicked link (as the page fades out, see pageFx.ts), and on the
+   * home page slid between Home and Work as you scroll.
+   * Same in every browser; no view transitions involved.
+   */
+  const pill = document.querySelector<HTMLElement>('.bx-nav__pill')
+  const ind = pill?.querySelector<HTMLElement>('.bx-nav__ind')
+  if (pill && ind) {
+    const links = Array.from(pill.querySelectorAll<HTMLAnchorElement>('.bx-nav__link'))
+
+    const place = (link: HTMLElement | undefined) => {
+      if (!link) {
+        ind.style.clipPath = ''
+        return
+      }
+      const top = link.offsetTop
+      const left = link.offsetLeft
+      const right = pill.clientWidth - left - link.offsetWidth
+      const bottom = pill.clientHeight - top - link.offsetHeight
+      ind.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px round 999px)`
+    }
+
+    const active = () => links.find((l) => l.classList.contains('is-active'))
+
+    pill.classList.add('is-js')
+    place(active())
+    // Fonts can change link widths after first paint.
+    document.fonts?.ready.then(() => place(active()))
+    window.addEventListener('resize', () => place(active()))
+
+    const setActive = (link: HTMLAnchorElement | undefined, slide = true) => {
+      if (!link || link === active()) return
+      links.forEach((l) => {
+        l.classList.toggle('is-active', l === link)
+        // aria-current="page" stays on Home while on the home page.
+        if (l === link && new URL(l.href, location.href).pathname !== location.pathname) l.setAttribute('aria-current', 'page')
+      })
+      ind.classList.toggle('is-sliding', slide)
+      place(link)
+    }
+
+    // While a clicked link's smooth scroll runs, the scroll spy below waits.
+    let spyLockUntil = 0
+    let spyAfterLock = () => {}
+
+    links.forEach((link) =>
+      link.addEventListener('click', (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        setActive(link)
+        spyLockUntil = performance.now() + 1400
+        window.setTimeout(() => spyAfterLock(), 1450)
+      }),
+    )
+
+    // On the home page the pill follows the scroll: Home at the top, Work once
+    // the project grid is in view.
+    const work = document.getElementById('work')
+    const homeLink = links.find((l) => l.getAttribute('href') === '/')
+    const workLink = links.find((l) => l.getAttribute('href') === '/#work')
+    if (work && homeLink && workLink && location.pathname === '/') {
+      let ticking = false
+      const spy = () => {
+        ticking = false
+        if (performance.now() < spyLockUntil) return
+        const inWork = work.getBoundingClientRect().top < window.innerHeight * 0.45
+        setActive(inWork ? workLink : homeLink)
+      }
+      spyAfterLock = spy
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            ticking = true
+            requestAnimationFrame(spy)
+          }
+        },
+        { passive: true },
+      )
+      // Arriving at /#work: start on Work without a slide.
+      if (work.getBoundingClientRect().top < window.innerHeight * 0.45 || location.hash === '#work') setActive(workLink, false)
+    }
+
+    // Back/forward cache: put the pill back under this page's link.
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return
+      ind.classList.remove('is-sliding')
+      const path = location.pathname.replace(/\/+$/, '') || '/'
+      links.forEach((l) => {
+        const href = l.getAttribute('href') || ''
+        const on =
+          href === '/' ? path === '/' : href === '/#work' ? /^\/(projects|password)/.test(path) : path.startsWith(href)
+        l.classList.toggle('is-active', on)
+        if (on) l.setAttribute('aria-current', 'page')
+        else l.removeAttribute('aria-current')
+      })
+      place(active())
+    })
+  }
+</script>

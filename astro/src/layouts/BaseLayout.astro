@@ -1,8 +1,8 @@
 ---
 /**
  * Site shell: ports nuxt.config `app.head`, app.vue and layouts/default.vue.
- * Page transitions from default.vue are not ported yet (Astro view transitions
- * are the likely replacement once more pages exist).
+ * Page transitions: styles/transitions.css and scripts/pageFx.ts. Every page is
+ * a full load, so page scripts init as usual.
  */
 import '~/styles/fonts.css'
 import '~/styles/tailwind.css'
@@ -73,8 +73,6 @@ const {
 
     <!-- Clears the old dark mode setting before first paint. -->
     <script is:inline src="/theme-init.js"></script>
-    <!-- Names the shared project image before first paint, for page transitions. -->
-    <script is:inline src="/vt.js"></script>
 
     <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
 
@@ -108,9 +106,11 @@ const {
     <script>
       import { initLenis } from '~/scripts/lenis'
       import { initHashLinks, printConsoleSignature } from '~/scripts/hashLinks'
+      import { initPageFx } from '~/scripts/pageFx'
 
       initLenis()
       initHashLinks()
+      initPageFx()
       printConsoleSignature()
     </script>
   </body>
