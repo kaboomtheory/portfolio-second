@@ -8,6 +8,7 @@ import type { StatusItem } from '~/data/home'
 import BxContact from '~/components/bx/BxContact.vue'
 import BxNowTag from '~/components/bx/BxNowTag.astro'
 import BxHeroField from '~/components/bx/BxHeroField.astro'
+import ProjectMotion from '~/components/bx/ProjectMotion.astro'
 import WebPreview from '~/components/bx/WebPreview.astro'
 import BxIsoWall from '~/components/bx/BxIsoWall.astro'
 import { pad, shortLabel, sized, srcset, wallImages } from '~/lib/bx'
@@ -154,12 +155,14 @@ const sparkle = (n: number) => {
                   {desktop && mobile && detail ? (
                     <WebPreview slug={project.slug} desktop={desktop} detail={detail} phone={mobile} eager={i < 2} />
                   ) : (
-                    <img
+                    <ProjectMotion project={project}>
+                      <img
                       src={wide?.src ?? sized(project.thumbnail, 1280)}
                       srcset={(wide?.srcset ?? srcset(project.thumbnail, 1600)) || undefined}
                       sizes="(max-width: 760px) 90vw, (max-width: 1440px) 51vw, 720px"
                       width="1600" height="1000" alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async"
-                    />
+                      />
+                    </ProjectMotion>
                   )}
                 </div>
                 <div class="feature__copy">
@@ -187,6 +190,7 @@ const sparkle = (n: number) => {
             return (
               <a href={`/projects/${p.slug}`} class="tile bx-focus bx-reveal">
                 <div data-vt-slug={p.slug} class:list={['tile__media', `card__media--${tones[i % tones.length]}`, { 'tile__media--contain': contain, [`tile__media--${p.slug}`]: contain, 'tile__media--knockout': knockoutSlugs.has(p.slug) }]}>
+                  <ProjectMotion project={p}>
                   {p.thumbnail && (() => {
                     /* Cropped on the CDN to the tile's own ratio (16:10, 4:3 on phones), so the
                        file the browser picks is the size it paints. Contain art stays uncropped. */
@@ -211,6 +215,7 @@ const sparkle = (n: number) => {
                       </picture>
                     ) : img
                   })()}
+                  </ProjectMotion>
                 </div>
                 <div class="tile__cap">
                   <p class="tile__label">
@@ -262,6 +267,54 @@ const sparkle = (n: number) => {
 <script>
   import { initReveal } from '~/scripts/bxReveal'
   initReveal()
+
+  // Touch devices play a preview once per visit to the card. A tap still
+  // opens the project immediately. Failed assets leave a static desktop.
+  const touch = matchMedia('(hover: none)')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const cards = document.querySelectorAll<HTMLElement>('[data-motion-card]')
+  const resets = new WeakMap<HTMLElement, number>()
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const card = entry.target as HTMLElement
+      if (entry.intersectionRatio >= 0.7 && !resets.has(card)) {
+        card.dataset.inView = ''
+        if (card.hasAttribute('data-project-motion')) {
+          resets.set(card, window.setTimeout(() => delete card.dataset.inView, 4000))
+        }
+      } else if (entry.intersectionRatio < 0.3) {
+        delete card.dataset.inView
+        window.clearTimeout(resets.get(card))
+        resets.delete(card)
+      }
+    }
+  }, { threshold: [0, 0.3, 0.7] }) : null
+
+  for (const card of cards) {
+    const images = Array.from(card.querySelectorAll('img'))
+    const ready = () => {
+      if (images.every((image) => image.complete && image.naturalWidth > 0)) {
+        card.dataset.ready = ''
+      }
+    }
+    for (const image of images) {
+      if (!image.complete) image.addEventListener('load', ready, { once: true })
+    }
+    ready()
+  }
+
+  function updateObservation() {
+    observer?.disconnect()
+    for (const card of cards) {
+      delete card.dataset.inView
+      window.clearTimeout(resets.get(card))
+      resets.delete(card)
+      if (touch.matches && !reduced.matches) observer?.observe(card)
+    }
+  }
+  updateObservation()
+  touch.addEventListener('change', updateObservation)
+  reduced.addEventListener('change', updateObservation)
 </script>
 
 <style>
@@ -872,7 +925,7 @@ const sparkle = (n: number) => {
     background: var(--bx-peach);
   }
 
-  .feature__art > img {
+  .feature__art img {
     width: 100%;
     height: 100%;
     display: block;

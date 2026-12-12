@@ -1,0 +1,149 @@
+---
+import type { ProjectItem } from '~/types/project'
+import { sized } from '~/lib/bx'
+
+interface Props { project: ProjectItem }
+const { project } = Astro.props
+
+// One-based plate numbers mirror the case study galleries. Only public,
+// finished projects have a motion sequence. New projects default to stills.
+const sequences: Record<string, { kind: string; plates: number[] }> = {
+  'victor-retro-audio-kit': { kind: 'turn', plates: [1] },
+  'cassette-bluetooth-speaker': { kind: 'turn', plates: [2] },
+  Emerson: { kind: 'retail', plates: [3, 4, 5, 6] },
+  Victor: { kind: 'retail', plates: [3, 4, 5, 6] },
+  cubby: { kind: 'brand', plates: [3, 8] },
+  'kale-of-the-wild': { kind: 'brand', plates: [3, 8] },
+  'radiant-valley': { kind: 'brand', plates: [2, 6] },
+  puchicafe: { kind: 'swipe', plates: [5, 6] },
+  linkup: { kind: 'swipe', plates: [6, 7] },
+}
+const sequence = sequences[project.slug]
+const gallery = project.sections.flatMap((s) =>
+  s.images?.length ? s.images.map((i) => i.image) : s.image ? [s.image] : [],
+)
+const frames = sequence?.plates.map((n) => gallery[n - 1]) ?? []
+const animate = !project.protected && !project.underConstruction && sequence
+  && frames.length > 0 && frames.every((src) => src && src !== project.thumbnail)
+---
+
+{animate ? (
+  <div class="motion" data-project-motion={sequence.kind} data-motion-card aria-hidden="true">
+    <div class="stage">
+      <div class="cover"><slot /></div>
+      <div class="art">
+        {frames.map((src) => (
+          <img src={sized(src, 800)} alt="" loading="lazy" decoding="async" />
+        ))}
+      </div>
+    </div>
+  </div>
+) : <slot />}
+
+<style>
+  .motion, .stage, .cover, .art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .motion {
+    container-type: inline-size;
+    --curve: cubic-bezier(.22, .75, .16, 1);
+  }
+  .cover :global(img), .art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .art {
+    visibility: hidden;
+    background: var(--bx-bg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.feature:focus-visible) .motion[data-ready],
+    :global(.tile:focus-visible) .motion[data-ready],
+    .motion[data-ready][data-in-view] {
+      --active: 1;
+      --delay: 1.05s;
+    }
+    .motion[data-ready] .art { visibility: visible; }
+    .motion { --active: 0; --delay: 0s; }
+
+    /* Adjacent faces turn around the center of a box one card-width deep. */
+    [data-project-motion="turn"] {
+      perspective: 220cqw;
+      perspective-origin: 50% 40%;
+    }
+    [data-project-motion="turn"] .stage {
+      transform-style: preserve-3d;
+      transform-origin: center center -50cqw;
+      transform: rotateY(calc(-90deg * var(--active)));
+      transition: transform 1.15s cubic-bezier(.65, 0, .2, 1);
+    }
+    [data-project-motion="turn"] .cover,
+    [data-project-motion="turn"] .art {
+      backface-visibility: hidden;
+    }
+    [data-project-motion="turn"] .art {
+      transform-origin: left center;
+      transform: translateX(100%) rotateY(90deg);
+    }
+    [data-project-motion="turn"] .art::after,
+    [data-project-motion="turn"] .cover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #07092555, #07092508);
+      opacity: var(--active);
+      transition: opacity 1s ease;
+    }
+    [data-project-motion="turn"] .art::after { opacity: calc(1 - var(--active)); }
+
+    /* A circular reveal followed by a diagonal change of application. */
+    [data-project-motion="brand"] .art {
+      clip-path: circle(calc(74% * var(--active)) at 50% 50%);
+      transition: clip-path .78s var(--curve);
+    }
+    [data-project-motion="brand"] img:last-child {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, calc(120% * var(--active)) 0,
+        calc(-20% + 120% * var(--active)) 100%, 0 100%);
+      transition: clip-path .85s var(--curve) var(--delay);
+    }
+
+    /* The actual retail banners form a continuous product listing. */
+    [data-project-motion="retail"] .art {
+      inset: 0 0 auto;
+      transform: translateY(calc(100% - 100% * var(--active)));
+      transition: transform .7s var(--curve);
+    }
+    [data-project-motion="retail"] .art img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2400 / 626;
+      transform: translateY(calc(-108% * var(--active)));
+      transition: transform 1.65s ease-in-out var(--delay);
+    }
+
+    /* Keep each horizontal screen intact during the swipe. */
+    [data-project-motion="swipe"] .art {
+      display: flex;
+      transform: translateX(calc(100% - 100% * var(--active)));
+      transition: transform .72s var(--curve);
+    }
+    [data-project-motion="swipe"] .art img {
+      flex: 0 0 100%;
+      min-width: 0;
+      object-fit: contain;
+      transform: translateX(calc(-100% * var(--active)));
+      transition: transform .74s var(--curve) var(--delay);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(.feature:hover) .motion[data-ready],
+    :global(.tile:hover) .motion[data-ready] { --active: 1; --delay: 1.05s; }
+  }
+</style>
