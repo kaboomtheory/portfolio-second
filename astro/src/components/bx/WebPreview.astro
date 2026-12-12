@@ -14,7 +14,7 @@ interface Props {
 const { slug, desktop, detail, phone, eager } = Astro.props
 ---
 
-<div class="web" data-project={slug} data-web-preview aria-hidden="true">
+<div class="web" data-project={slug} data-motion-card aria-hidden="true">
   <div class="screen">
     <div class="pages">
       <img src={desktop} width="1486" height="812" loading={eager ? 'eager' : 'lazy'} decoding="async" alt="" />
@@ -33,45 +33,6 @@ const { slug, desktop, detail, phone, eager } = Astro.props
     </div>
   </div>
 </div>
-
-<script>
-  // Touch devices play a preview once per visit to the card. A tap still
-  // opens the project immediately. Failed assets leave a static desktop.
-  const touch = matchMedia('(hover: none)')
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const cards = document.querySelectorAll<HTMLElement>('[data-web-preview]')
-  const observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      const card = entry.target as HTMLElement
-      if (entry.intersectionRatio >= 0.7) card.dataset.inView = ''
-      else if (entry.intersectionRatio < 0.3) delete card.dataset.inView
-    }
-  }, { threshold: [0, 0.3, 0.7] }) : null
-
-  for (const card of cards) {
-    const images = Array.from(card.querySelectorAll('img'))
-    const ready = () => {
-      if (images.every((image) => image.complete && image.naturalWidth > 0)) {
-        card.dataset.ready = ''
-      }
-    }
-    for (const image of images) {
-      if (!image.complete) image.addEventListener('load', ready, { once: true })
-    }
-    ready()
-  }
-
-  function updateObservation() {
-    observer?.disconnect()
-    for (const card of cards) {
-      delete card.dataset.inView
-      if (touch.matches && !reduced.matches) observer?.observe(card)
-    }
-  }
-  updateObservation()
-  touch.addEventListener('change', updateObservation)
-  reduced.addEventListener('change', updateObservation)
-</script>
 
 <style>
   .web {
