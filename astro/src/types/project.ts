@@ -179,6 +179,8 @@ export interface ProjectStorySection {
   heading?: string
   body?: string
   image?: string
+  alt?: string
+  device?: 'mobile'
   caption?: string
   layout?: 'full' | 'large' | 'medium' | 'two-col' | 'three-col' | 'four-col' | 'masonry' | 'left' | 'right'
   images?: Array<{

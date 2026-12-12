@@ -21,6 +21,7 @@ interface Props {
 const { project, index, total, nextProject, prevProject } = Astro.props
 
 interface Fig {
+  device?: 'mobile'
   src: string
   alt: string
   caption?: string
@@ -32,7 +33,7 @@ for (const s of project.sections) {
   if (s.images?.length) {
     for (const img of s.images) allFigs.push({ src: img.image, alt: img.alt || '', caption: img.caption })
   } else if (s.image) {
-    allFigs.push({ src: s.image, alt: '', caption: s.caption })
+    allFigs.push({ src: s.image, alt: s.alt || '', device: s.device, caption: s.caption })
   }
 }
 const stageFigs = allFigs.length >= 2 ? allFigs.slice(0, 4) : []
@@ -90,7 +91,7 @@ const byHeading = (h: string) => textSecs.find((s) => s.heading?.trim().toLowerC
 const brief = byHeading('the brief')
 const did = byHeading('what i did')
 const decisionsSec = byHeading('key decisions')
-const takeaway = byHeading('what i took from it')
+const takeaway = byHeading('what shipped') ?? byHeading('what i took from it')
 const extraSecs = textSecs.filter((s) => ![brief, did, decisionsSec, takeaway].includes(s))
 const storyQuotes = project.sections.filter((s) => s.type === 'quote' && s.body)
 const statRows = project.sections.filter((s) => s.type === 'statsRow' && s.stats?.length).flatMap((s) => s.stats ?? [])
@@ -106,7 +107,9 @@ type NumFig = Fig & { n: string }
 const numbered: NumFig[] = allFigs.map((f, i) => ({ ...f, n: pad(i + 1) }))
 const storyHero = numbered[0] ?? (project.thumbnail ? { src: project.thumbnail, alt: '', n: '01' } : null)
 const decisionFigs = numbered.slice(1, 1 + decisions.length)
-const moreFigs = numbered.slice(1 + decisionFigs.length)
+const gallery = numbered.slice(1 + decisionFigs.length)
+const phone = gallery.find((f) => f.device === 'mobile')
+const moreFigs = gallery.filter((f) => f !== phone)
 let secNo = 0
 const nextSec = () => `${pad(index + 1)}.${++secNo}`
 
@@ -375,7 +378,14 @@ function isTall(src: string) {
         {storyHero && (
           <div id="work" class="bx-page cs-hero">
             <div class="bx-wrap">
-              <figure class="cs-fig">
+              {phone && (
+                <fieldset class="device-view">
+                  <legend class="bx-sr">Choose a website view</legend>
+                  <label><input type="radio" name="device" value="desktop" checked />Desktop</label>
+                  <label><input type="radio" name="device" value="mobile" />Mobile</label>
+                </fieldset>
+              )}
+              <figure class="cs-fig device-desktop">
                 <button type="button" class="cs-plate bx-focus" data-vt-hero="" data-lightbox={sized(storyHero.src, 2200)} data-alt={storyHero.alt}>
                   <img src={sized(storyHero.src, 1600)} srcset={srcset(storyHero.src) || undefined} sizes="90vw" alt={storyHero.alt || project.name} decoding="async" />
                 </button>
@@ -386,6 +396,13 @@ function isTall(src: string) {
                   </figcaption>
                 )}
               </figure>
+              {phone && (
+                <figure class="cs-fig device-mobile">
+                  <button type="button" class="cs-plate bx-focus" data-lightbox={phone.src} data-alt={phone.alt}>
+                    <img src={phone.src} alt={phone.alt} decoding="async" loading="lazy" />
+                  </button>
+                </figure>
+              )}
             </div>
           </div>
         )}
@@ -547,6 +564,7 @@ function isTall(src: string) {
           <a href={`/projects/${prevProject.slug}`} class="bx-pill bx-pill--line bx-pill--sm">← {prevProject.name}</a>
         )}
         <a href="/#work" class="bx-pill bx-pill--line bx-pill--sm">All projects</a>
+        <a href="/#contact" class="bx-pill bx-pill--ink bx-pill--sm">Get in touch</a>
       </div>
     </div>
   </nav>
@@ -565,6 +583,43 @@ function isTall(src: string) {
 </script>
 
 <style>
+  .device-view {
+    display: none;
+    margin: 0 auto 20px;
+    padding: 4px;
+    width: fit-content;
+    border: 1px solid var(--bx-signal-line);
+    border-radius: var(--bx-pill);
+  }
+
+  /* Older browsers display both views in sequence. */
+  @supports selector(:has(input:checked)) {
+    .device-view { display: flex; }
+    .device-view label {
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-radius: var(--bx-pill);
+      width: 108px;
+      height: 44px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .device-view input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .device-view label:has(:checked) { background: var(--bx-ink); color: white; }
+    .device-view label:has(:focus-visible) { outline: 3px solid var(--bx-signal); outline-offset: 3px; }
+    .device-view:has([value="desktop"]:checked) ~ .device-mobile,
+    .device-view:has([value="mobile"]:checked) ~ .device-desktop { display: none; }
+  }
+
   /* ---------- header ---------- */
 
   .cs {

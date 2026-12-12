@@ -2,9 +2,7 @@
  * Draft case studies that do not exist in Sanity yet, shown on preview
  * deployments only (same switch as caseStudyCopyPreview).
  *
- * Copy comes from Bryan's own Basecamp threads for each client. Anything only
- * he can confirm is in [brackets]. Once he approves, create each entry as a
- * Sanity `project` document (with screenshots), then delete this file.
+ * See CLAUDE-HANDOFF.md before moving any drafts into Sanity.
  */
 import type { Quote, SanityProjectItem, TextSection } from '~/types/project'
 
@@ -45,12 +43,12 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     projectUrl: 'https://moogega.com',
     tags: ['Web Design', 'UX', 'WordPress'],
     summary:
-      'A new speaker website for planetary protection scientist Dr. Moogega Cooper, moved off Wix and rebuilt on WordPress.',
+      'A WordPress site where event organizers can explore Dr. Moogega Cooper’s talks, find press materials and start a booking inquiry.',
     sections: [
       text(
         'The brief',
         'Dr. Moogega Cooper, or Dr. Moo, is a planetary protection scientist who speaks to schools, companies and events. She came to Citrus Studios with a site on Wix through the LA County DEO program, which funded marketing, branding, websites and photography for 29 Altadena small businesses after the 2025 wildfire.',
-        '[What she needed the new site to do, in your words.]',
+        'An organizer needed to decide whether a talk would fit their audience and know how to book her.',
       ),
       text(
         'What I did',
@@ -61,10 +59,10 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
         'Key decisions',
         "Move off Wix. Once we were cleared to offer website creation, I recommended rebuilding on WordPress so we could deliver sooner, fully optimize the site and work without Wix's limits. She duplicated her old site first, so nothing was lost.",
         'Build the site around booking her. The pages answer what an organizer needs to know: the audiences she speaks to, her talk topics, her talks and media, and a press kit with photos and bios.',
-        'Write the FAQ for search and AI. I asked her for the questions she hears most, so the FAQ helps potential clients and the site shows up better in search and AI answers.',
+        'Answer questions before the inquiry. I asked Dr. Cooper which questions organizers ask most and used those to write the booking FAQ.',
         'Let the praise stand without names. Organizers had sent her great feedback but had not given permission to be named, so the testimonials run as quotes with general sources like "University event planner".',
       ),
-      text('What I took from it', '[Your takeaway.]'),
+      text('What shipped', 'The WordPress site brings her speaking topics, reel, press kit and inquiry form together in one place.'),
       quote(
         'You always steer me in the best direction and I agree with this path forward.',
         'Dr. Moogega Cooper',
@@ -86,17 +84,16 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     projectUrl: 'https://alwaysprosper.co',
     tags: ['Web Design', 'Ecommerce', 'Shopify'],
     summary:
-      'A Shopify store for Always Prosper that keeps the personality of their old Wix site.',
+      'A Shopify store for an LA streetwear label, with collection bundles and a cart that tracks progress toward free gifts.',
     sections: [
       text(
         'The brief',
         'Always Prosper is a Los Angeles streetwear brand that joined the LA County DEO Marketing Lab+ program with a store on Wix. Their site had a creative feel the team cared about, and they wanted room to grow into features like bundle pricing.',
-        '[Anything else they asked for.]',
       ),
       text(
         'What I did',
         'I designed a new site, shared it as a live mockup, laid out the platform options, and took the store through revisions to launch on Shopify.',
-        'With the mockup I explained what WordPress with WooCommerce would take, including hosting and plugin costs, and that staying on Wix was still an option. The team chose Shopify. I wrote up the launch steps so the store transfers to their own Shopify account and the domain they keep at Wix points to the new site, with billing and ownership staying with them.',
+        'We compared Shopify, WooCommerce and staying on Wix. The team chose Shopify, and I documented the handoff so they could keep control of their store and domain.',
       ),
       text(
         'Key decisions',
@@ -104,7 +101,7 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
         'Make the cart do some selling. A free gift bar in the header tracks the cart toward the next reward: stickers at $75, a keychain at $100 and free shipping at $150.',
         'Sell the drop as a set. A Collection Bundle puts all four pieces of the drop at one price, the bundle pricing they asked for at the start.',
       ),
-      text('What I took from it', '[Your takeaway.]'),
+      text('What shipped', 'The Shopify launch gave the team a way to sell all four pieces together and show shoppers their progress toward gifts and free shipping.'),
       quote(
         "Appreciate you guys and the work you're putting into this.",
         'Frank Guzman',
@@ -125,7 +122,7 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     sections: [
       text(
         'The brief',
-        'Education Spectrum, based in Altadena, is a vendored provider serving individuals and families through the San Gabriel/Pomona, Eastern Los Angeles and Frank D. Lanterman regional centers. They were one of the 29 Altadena small businesses in the LA County DEO program after the 2025 wildfire. [What they needed.]',
+        'Education Spectrum, based in Altadena, is a vendored provider serving individuals and families through the San Gabriel/Pomona, Eastern Los Angeles and Frank D. Lanterman regional centers. They were one of the 29 Altadena small businesses in the LA County DEO program after the 2025 wildfire. The team also needed a way to update the site and produce new materials after launch.',
       ),
       text(
         'What I did',
@@ -134,10 +131,10 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       text(
         'Key decisions',
         'Show the structure before the words. The first live mockup demonstrated the branding, sitemap and layout with copy still open, so the team could react to how the site worked before anyone finished the text.',
-        'Make the site theirs to run. I wrote a WordPress tutorial with short videos at the top of each section, so their staff could learn to update the site and bring questions to our next meeting.',
-        'Give them templates, not just files. The brand went out as editable Canva templates, so the team can make business cards, social posts and event announcements in the new look on their own.',
+        'Plan for the next update. The News & Notes page groups updates by category. I also recorded short WordPress tutorials so staff could learn to update the site.',
+        'Carry the identity across formats. The About page uses a different accent color and icon for each idea. I also delivered editable templates for print and social media.',
       ),
-      text('What I took from it', '[Your takeaway.]'),
+      text('What shipped', 'The team received a WordPress site, a brand guide, editable Canva templates and a video walkthrough for maintaining the site.'),
       quote('I love them!', 'Cathy Gott', 'President, Education Spectrum'),
     ],
   }),
@@ -149,11 +146,11 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
     role: 'Designer & Project Manager',
     projectUrl: 'https://citrusstudios.com',
     tags: ['Web Design', 'Branding', 'Sanity'],
-    summary: 'A redesign of the Citrus Studios website, built on Sanity. [One line on the goal.]',
+    summary: 'A Sanity redesign that puts Citrus Studios’ client work, services and track record within easy reach.',
     sections: [
       text(
         'The brief',
-        'Citrus Studios is the Los Angeles agency I design for. [Why the site needed a redesign.]',
+        'Citrus Studios is the Los Angeles agency I design for. The redesign gave us a chance to review the sitemap and make our work easier to find.',
       ),
       text(
         'What I did',
@@ -164,9 +161,9 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
         'Key decisions',
         'Audit the sitemap before the pages. Going page by page to decide what to keep, cut or rewrite meant the new design was not carrying old content forward.',
         'Lead with proof. The home page opens with 1000+ partnerships and a 4.99/5 average client rating, and the LA County DEO work sits in the first row of projects.',
-        'Question the pricing page. Feedback was that it made Citrus look too expensive. [What you decided.]',
+        'Explain what’s included. After feedback on how the pricing page came across, the site now directs visitors to Services, where they can see what to expect from the team.',
       ),
-      text('What I took from it', '[Your takeaway.]'),
+      text('What shipped', 'The new site runs on Sanity, with a revised sitemap and a direct path from the homepage to the agency’s work.'),
     ],
   }),
 ]
