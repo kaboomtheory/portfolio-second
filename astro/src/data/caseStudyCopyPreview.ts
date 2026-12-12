@@ -81,14 +81,14 @@ export const caseStudyCopyPreview: Record<string, CopyOverlay> = {
       ),
       text(
         'What I did',
-        'I designed desktop and mobile A+ modules for each product, shot and edited product photography, and worked the spec sheets down into short feature callouts.',
+        'I designed desktop and mobile A+ modules for each product, shot and edited product photography, and set the marketing team’s feature copy as short callouts.',
         "Each product had a full checklist behind it: sell sheet, gift box, product photos, 360 video, premium assets for desktop and mobile, Shopify listing and manual. The A+ modules were the piece shoppers saw most, so they set the look for the rest.",
       ),
       text(
         'Key decisions',
         'Batch the work so nothing stalls. I broke the catalog into weekly batches of about five products and ran every one through the same steps: rough, rough approved, cutouts, finals, finals approved, mobile, mobile approved, submitted. Approvals happened alongside design instead of piling up at the end.',
         'Design mobile as its own layout. Most shoppers see these on a phone, so every module got a mobile version, not a shrunk desktop one.',
-        'Lead with what the product does, not the spec. Each feature gets a short headline and one line of support, so a shopper can skim the page and still know it plays 33, 45 and 78, streams Bluetooth, and plays CDs and cassettes.',
+        'Lead with what the product does, not the spec. The marketing team chose the features, and I gave each one a short headline and one line of support, so a shopper can skim the page and still know it plays 33, 45 and 78, streams Bluetooth, and plays CDs and cassettes.',
         "Keep the batch moving. Some product shots came in from a phone and some files arrived corrupted, so I tracked what was missing per product and kept finishing the rest instead of holding a whole batch back.",
       ),
       text(

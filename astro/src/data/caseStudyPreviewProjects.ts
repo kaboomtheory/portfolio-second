@@ -53,7 +53,6 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       text(
         'What I did',
         'I designed the site concept and walked her through it, turned it into a clickable mockup so she could review every page, gathered her content, and worked with our developer to build and launch it on WordPress.',
-        'She asked to drop NASA JPL from the opening line, so it never looks like she uses her position to find personal business. The draft blog posts were turned off for launch and kept ready for when she writes her own.',
       ),
       text(
         'Key decisions',
@@ -154,16 +153,16 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       ),
       text(
         'What I did',
-        'I designed the new site. After the direction was chosen, I went through the sitemap to decide which pages stay and which go, and what content needs to be updated, removed or reworded. The new site runs on Sanity.',
+        'I designed the new site. After the direction was chosen, I went through the sitemap to decide which pages stay and which go, and what content needs to be updated, removed or reworded. Our developer built the site on Astro with Sanity as the CMS.',
         'Every page got the same link casing, clear Home and Contact links, and a "See More" link into the projects.',
       ),
       text(
         'Key decisions',
         'Audit the sitemap before the pages. Going page by page to decide what to keep, cut or rewrite meant the new design was not carrying old content forward.',
-        'Lead with proof. The home page opens with 1000+ partnerships and a 4.99/5 average client rating, and the LA County DEO work sits in the first row of projects.',
-        'Explain what’s included. After feedback on how the pricing page came across, the site now directs visitors to Services, where they can see what to expect from the team.',
+        'Lead with the agency’s track record. The home page opens with Citrus Studios’ long-standing figures, 1000+ partnerships and a 4.99/5 average client rating, and the LA County DEO work sits in the first row of projects.',
+        'Explain what’s included. The old pricing page now points visitors to Services, where they can see what to expect from the team.',
       ),
-      text('What shipped', 'The new site runs on Sanity, with a revised sitemap and a direct path from the homepage to the agency’s work.'),
+      text('What shipped', 'The new site runs on Astro and Sanity, with a revised sitemap and a direct path from the homepage to the agency’s work.'),
     ],
   }),
 ]
@@ -195,7 +194,7 @@ export const caseStudyPreviewImages: Record<string, PreviewImage[]> = {
     img('moo-about', 'About page on the new WordPress site', 'About page, rebuilt on WordPress'),
     // Build the site around booking her
     img('moo-speaking', 'Speaking page with a Start an inquiry button', 'Speaking page'),
-    // Write the FAQ for search and AI
+    // Answer questions before the inquiry
     img('moo-faq', 'Booking FAQ on the Speaking page', 'Booking FAQ'),
     // Let the praise stand without names
     img('moo-praise', 'What organizers say, a quote carousel on the home page', 'What organizers say'),
@@ -224,9 +223,9 @@ export const caseStudyPreviewImages: Record<string, PreviewImage[]> = {
     img('es-desktop-1', 'Education Spectrum home page on desktop'),
     // Show the structure before the words
     img('es-services', 'Services page with youth and adult program cards', 'Services'),
-    // Make the site theirs to run
+    // Plan for the next update
     img('es-news', 'News and notes page with category filters', 'News & notes'),
-    // Give them templates
+    // Carry the identity across formats
     img('es-about', 'About page', 'About'),
     img('es-services-2', 'Adult Social Support Groups details', 'Program details'),
     img('es-faq', 'Frequently asked questions', 'FAQ'),
@@ -239,9 +238,9 @@ export const caseStudyPreviewImages: Record<string, PreviewImage[]> = {
     img('citrus-desktop-1', 'Citrus Studios home page on desktop'),
     // Audit the sitemap before the pages
     img('citrus-sitemap', 'Sitemap page listing every page on the site', 'Sitemap'),
-    // Lead with proof
+    // Lead with the agency's track record
     img('citrus-proof', 'Partner logos with 1000+ partnerships and a 4.99/5 average client rating', 'Proof strip on the home page'),
-    // Question the pricing page
+    // Explain what's included
     img('citrus-partnership', 'What you can count on, on the Services page', 'Services page, where /pricing now redirects'),
     img('citrus-desktop-2', 'What we built, the project grid on the home page'),
     img('citrus-services', 'Services page', 'Services'),
