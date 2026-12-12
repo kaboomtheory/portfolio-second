@@ -181,18 +181,77 @@ interface PreviewImage {
   caption?: string
 }
 
-const shots = (prefix: string, name: string, phone = true): PreviewImage[] => [
-  { src: `/case-study-previews/${prefix}-desktop-1.webp`, alt: `${name} home page on desktop` },
-  { src: `/case-study-previews/${prefix}-desktop-2.webp`, alt: `${name} website section on desktop` },
-  { src: `/case-study-previews/${prefix}-desktop-3.webp`, alt: `${name} website section on desktop` },
-  ...(phone ? [{ src: `/case-study-previews/${prefix}-phone.webp`, alt: `${name} website on a phone, three screens` }] : []),
-]
+const img = (file: string, alt: string, caption?: string): PreviewImage => ({
+  src: `/case-study-previews/${file}.webp`,
+  alt,
+  ...(caption ? { caption } : {}),
+})
 
+/**
+ * Order matters: the first image is the hero, the next ones pair with the
+ * Key decisions paragraphs in order, and the rest go to "More of the work".
+ */
 export const caseStudyPreviewImages: Record<string, PreviewImage[]> = {
-  'moogega-cooper-website': shots('moo', 'Dr. Moogega Cooper'),
-  'always-prosper-website': shots('ap', 'Always Prosper'),
-  'education-spectrum-website': shots('es', 'Education Spectrum'),
-  'citrus-studios-website': shots('citrus', 'Citrus Studios'),
+  'moogega-cooper-website': [
+    img('moo-desktop-1', 'Dr. Moogega Cooper home page on desktop'),
+    // Move off Wix
+    img('moo-about', 'About page on the new WordPress site', 'About page, rebuilt on WordPress'),
+    // Build the site around booking her
+    img('moo-speaking', 'Speaking page with a Start an inquiry button', 'Speaking page'),
+    // Write the FAQ for search and AI
+    img('moo-faq', 'Booking FAQ on the Speaking page', 'Booking FAQ'),
+    // Let the praise stand without names
+    img('moo-praise', 'What organizers say, a quote carousel on the home page', 'What organizers say'),
+    img('moo-audiences', 'Talk formats and the audiences she speaks to', 'Formats and audiences'),
+    img('moo-inquiry', 'Speaking inquiry form', 'Speaking inquiry'),
+    img('moo-timeline', 'Career timeline on the About page', 'Career timeline'),
+    img('moo-desktop-2', 'Dr. Moogega Cooper website section on desktop'),
+    img('moo-desktop-3', 'Watch the reel section on the home page'),
+    img('moo-phone', 'Dr. Moogega Cooper website on a phone, three screens'),
+  ],
+  'always-prosper-website': [
+    img('ap-desktop-1', 'Always Prosper home page on desktop'),
+    // Keep the personality of the old site
+    img('ap-about', 'About page with the scrolling motto bar and the sticky logo header', 'About page'),
+    // Make the cart do some selling
+    img('ap-drawer', 'Cart drawer with a progress bar toward a free keychain', 'Cart drawer, $20 from a free keychain'),
+    // Sell the drop as a set
+    img('ap-bundle-page', 'Collection Bundle product page', 'Collection Bundle, $240'),
+    img('ap-desktop-2', 'Through the Flames collection on the home page'),
+    img('ap-desktop-3', 'Collection Bundle feature on the home page'),
+    img('ap-shop', 'Shop all page', 'Shop all'),
+    img('ap-lookbook', 'Lookbook page', 'The Lookbook'),
+    img('ap-phone', 'Always Prosper website on a phone, three screens'),
+  ],
+  'education-spectrum-website': [
+    img('es-desktop-1', 'Education Spectrum home page on desktop'),
+    // Show the structure before the words
+    img('es-services', 'Services page with youth and adult program cards', 'Services'),
+    // Make the site theirs to run
+    img('es-news', 'News and notes page with category filters', 'News & notes'),
+    // Give them templates
+    img('es-about', 'About page', 'About'),
+    img('es-services-2', 'Adult Social Support Groups details', 'Program details'),
+    img('es-faq', 'Frequently asked questions', 'FAQ'),
+    img('es-getstarted', 'Schedule a consultation form', 'Get started'),
+    img('es-desktop-2', 'Education Spectrum website section on desktop'),
+    img('es-desktop-3', 'Education Spectrum website section on desktop'),
+    img('es-phone', 'Education Spectrum website on a phone, three screens'),
+  ],
+  'citrus-studios-website': [
+    img('citrus-desktop-1', 'Citrus Studios home page on desktop'),
+    // Audit the sitemap before the pages
+    img('citrus-sitemap', 'Sitemap page listing every page on the site', 'Sitemap'),
+    // Lead with proof
+    img('citrus-proof', 'Partner logos with 1000+ partnerships and a 4.99/5 average client rating', 'Proof strip on the home page'),
+    // Question the pricing page
+    img('citrus-partnership', 'What you can count on, on the Services page', 'Services page, where /pricing now redirects'),
+    img('citrus-desktop-2', 'What we built, the project grid on the home page'),
+    img('citrus-services', 'Services page', 'Services'),
+    img('citrus-deo', 'LA County DEO project page', 'LA County DEO'),
+    img('citrus-testimonials', 'Clients and testimonials page', 'What clients say'),
+    img('citrus-phone', 'Citrus Studios website on a phone, three screens'),
+  ],
 }
 
 /** Card thumbnails (16:10): the live site in a browser window and on a phone. */
