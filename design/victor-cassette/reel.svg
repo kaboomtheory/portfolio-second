@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="164" viewBox="0 0 164 164">
+<g transform="translate(82 82)">
+<circle r="82" fill="#0c0b10"/><circle r="80.5" fill="#474143"/><circle r="77.5" fill="#0c0b10"/><circle r="70" fill="#211f20"/><circle r="54" fill="#f2e3c5"/><circle r="35" fill="#241e23"/><circle r="19" fill="#06070a"/>
+<g transform="rotate(0)"><rect x="-6" y="-39" width="12" height="14" fill="#ffefcf"/><circle cy="-46" r="4" fill="#504444"/></g>
+<g transform="rotate(60)"><rect x="-6" y="-39" width="12" height="14" fill="#ffefcf"/><circle cy="-46" r="4" fill="#504444"/></g>
+<g transform="rotate(120)"><rect x="-6" y="-39" width="12" height="14" fill="#ffefcf"/><circle cy="-46" r="4" fill="#504444"/></g>
+<g transform="rotate(180)"><rect x="-6" y="-39" width="12" height="14" fill="#ffefcf"/><circle cy="-46" r="4" fill="#504444"/></g>
+<g transform="rotate(240)"><rect x="-6" y="-39" width="12" height="14" fill="#ffefcf"/><circle cy="-46" r="4" fill="#504444"/></g>
+<g transform="rotate(300)"><rect x="-6" y="-39" width="12" height="14" fill="#ffefcf"/><circle cy="-46" r="4" fill="#504444"/></g></g>
+</svg>
