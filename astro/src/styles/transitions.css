@@ -1,64 +1,113 @@
 /*
- * Page transitions between documents, standing in for the JS transition in
- * the Nuxt layout (app/layouts/default.vue). Same feel: the old page scales
- * down slightly, blurs and fades; the new one settles in from a touch larger.
- * Browsers without cross-document view transitions just navigate normally.
+ * Page transitions: a staggered load-in that works in every browser.
+ *
+ * Leaving: scripts/pageFx.ts catches same-site link clicks, adds .bx-leave to
+ * <html>, the page content fades up and out, then the browser navigates.
+ * Arriving: every page is a full load, and its headline, then its images, then
+ * its text come in one after another (the order is set below per page).
+ *
+ * The nav never fades; its ink pill slides to the clicked item (BxNav.astro).
+ * No view transitions, so it behaves the same in Firefox, Chrome and Safari.
  */
-@view-transition {
-  navigation: auto;
+
+:root {
+  --bx-in-dur: 0.8s;
+  --bx-in-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --bx-out-dur: 0.3s;
 }
 
-/* The navbar and scroll bar stay put; only the page frame animates. */
-.navbar {
-  view-transition-name: site-navbar;
-}
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- leaving ---------- */
 
-.layout-page-frame {
-  view-transition-name: page-frame;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-
-::view-transition-old(page-frame) {
-  animation:
-    page-leave-transform 550ms cubic-bezier(0.16, 1, 0.3, 1) both,
-    page-leave-fade 248ms cubic-bezier(0.55, 0, 1, 0.45) 220ms both;
-}
-
-::view-transition-new(page-frame) {
-  animation: page-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
-}
-
-::view-transition-group(page-frame) {
-  animation-duration: 0s;
-}
-
-@keyframes page-leave-transform {
-  to {
-    transform: scale(0.97);
-    filter: blur(0.6rem);
+  .bx-main,
+  .bx-legacy,
+  .bx-foot {
+    transition:
+      opacity var(--bx-out-dur) cubic-bezier(0.55, 0, 1, 0.45),
+      transform var(--bx-out-dur) cubic-bezier(0.55, 0, 1, 0.45);
   }
-}
 
-@keyframes page-leave-fade {
-  to {
+  html.bx-leave .bx-main,
+  html.bx-leave .bx-legacy,
+  html.bx-leave .bx-foot {
     opacity: 0;
+    transform: translateY(-12px);
+    pointer-events: none;
   }
+
+  /* ---------- arriving ---------- */
+
+  /* Headline, then images, then text. --d is each step's delay. */
+  .intro .bx-sec,                      /* home */
+  .intro__hi,
+  .intro__name,
+  .me__avatar,
+  .me__now,
+  .intro__tag,
+  .intro__ctas,
+  .intro .mg-ruler,
+  .work__head,
+  .ab-head .bx-sec,                    /* about */
+  .ab-head__h,
+  .ab-card-wrap,
+  .ab-text,
+  .cs-head .bx-sec,                    /* case study */
+  .cs-head__h,
+  .cs-head .tag,
+  .cs .story,
+  .cs-head__sum,
+  .cs-head__cta,
+  .privacy-page .bx-sec,               /* privacy, 404, 500 */
+  .privacy-page__title,
+  .privacy-page__body,
+  .err .bx-sec,
+  .err__h,
+  .err__detail,
+  .err__actions,
+  .bx-legacy main > * {
+    animation: bx-in var(--bx-in-dur) var(--bx-in-ease) var(--d, 0s) backwards;
+  }
+
+  /* 1. headline */
+  .intro .bx-sec, .ab-head .bx-sec, .cs-head .bx-sec, .privacy-page .bx-sec, .err .bx-sec { --d: 0.05s; }
+  .intro__hi { --d: 0.1s; }
+  .intro__name, .ab-head__h, .cs-head__h, .privacy-page__title, .err__h { --d: 0.15s; }
+
+  /* 2. images */
+  .me__avatar, .ab-card-wrap, .cs-head .tag { --d: 0.35s; }
+  .cs .story { --d: 0.45s; }
+
+  /* 3. text */
+  .intro__tag, .ab-text, .cs-head__sum, .privacy-page__body, .err__detail { --d: 0.55s; }
+  .intro__ctas, .cs-head__cta, .err__actions { --d: 0.65s; }
+  .intro .mg-ruler, .me__now { --d: 0.75s; }
+  .work__head { --d: 0.85s; }
+
+  /* On phones the spec card sits under the text, so it follows the text. */
+  @media (max-width: 900px) {
+    .cs-head .tag { --d: 0.75s; }
+  }
+
+  /* Tags on the avatar land after it. */
+  .me__tag {
+    animation: bx-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+  .me__tag--1 { animation-delay: 0.6s; }
+  .me__tag--2 { animation-delay: 0.7s; }
+  .me__tag--3 { animation-delay: 0.8s; }
+
+  /* The first row of project tiles follows the text, one after another. */
+  .work__grid > :nth-child(-n + 3) {
+    animation: bx-in var(--bx-in-dur) var(--bx-in-ease) var(--d) backwards;
+  }
+  .work__grid > :nth-child(1) { --d: 0.9s; }
+  .work__grid > :nth-child(2) { --d: 1s; }
+  .work__grid > :nth-child(3) { --d: 1.1s; }
 }
 
-@keyframes page-enter {
+@keyframes bx-in {
   from {
     opacity: 0;
-    transform: scale(1.015);
-    filter: blur(0.4rem);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
+    transform: translateY(22px);
   }
 }

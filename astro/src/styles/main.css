@@ -462,12 +462,6 @@ body {
   }
 }
 
-/* Do not animate root view transitions (theme plugin no longer uses them). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none !important;
-}
-
 #__nuxt {
   position: relative;
   z-index: 1;
