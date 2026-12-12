@@ -128,6 +128,7 @@ export function projectItemsFromSanityRaw(
     const shotSections: ProjectStorySection[] = previewShots.map((shot) => ({
       type: 'singleImage',
       image: shot.src,
+      caption: shot.caption,
       layout: 'large',
     }))
 

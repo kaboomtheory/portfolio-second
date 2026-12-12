@@ -55,15 +55,14 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       text(
         'What I did',
         'I designed the site concept and walked her through it, turned it into a clickable mockup so she could review every page, gathered her content, and worked with our developer to build and launch it on WordPress.',
+        'She asked to drop NASA JPL from the opening line, so it never looks like she uses her position to find personal business. The draft blog posts were turned off for launch and kept ready for when she writes her own.',
       ),
       text(
         'Key decisions',
         "Move off Wix. Once we were cleared to offer website creation, I recommended rebuilding on WordPress so we could deliver sooner, fully optimize the site and work without Wix's limits. She duplicated her old site first, so nothing was lost.",
         'Build the site around booking her. The pages answer what an organizer needs to know: the audiences she speaks to, her talk topics, her talks and media, and a press kit with photos and bios.',
         'Write the FAQ for search and AI. I asked her for the questions she hears most, so the FAQ helps potential clients and the site shows up better in search and AI answers.',
-        'Keep her employer out of the pitch. She asked to drop NASA JPL from the opening line, so it never looks like she uses her position to find personal business.',
         'Let the praise stand without names. Organizers had sent her great feedback but had not given permission to be named, so the testimonials run as quotes with general sources like "University event planner".',
-        'Launch first, add the blog later. The draft blog posts were turned off for launch and kept ready for when she writes her own.',
       ),
       text('What I took from it', '[Your takeaway.]'),
       quote(
@@ -97,15 +96,13 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       text(
         'What I did',
         'I designed a new site, shared it as a live mockup, laid out the platform options, and took the store through revisions to launch on Shopify.',
+        'With the mockup I explained what WordPress with WooCommerce would take, including hosting and plugin costs, and that staying on Wix was still an option. The team chose Shopify. I wrote up the launch steps so the store transfers to their own Shopify account and the domain they keep at Wix points to the new site, with billing and ownership staying with them.',
       ),
       text(
         'Key decisions',
-        'Lay out the platform options. With the mockup I explained what WordPress with WooCommerce would take, including hosting and plugin costs, and that staying on Wix was still an option. The team chose Shopify.',
         'Keep the personality of the old site. They liked the new direction but wanted more of their current site in it, so the progress bar, the sticky header with the logo and other details came back, and "Take Risk, Always Prosper" moved to the LED font.',
         'Make the cart do some selling. A free gift bar in the header tracks the cart toward the next reward: stickers at $75, a keychain at $100 and free shipping at $150.',
         'Sell the drop as a set. A Collection Bundle puts all four pieces of the drop at one price, the bundle pricing they asked for at the start.',
-        'Skip what the header already does. Their notes asked for a branded shop button, but the header already had a shop dropdown, so I checked with them before adding another path to the same place.',
-        'Hand over a store they own. I wrote up the launch steps so the store transfers to their own Shopify account and the domain they keep at Wix points to the new site, with billing and ownership staying with them.',
       ),
       text('What I took from it', '[Your takeaway.]'),
       quote(
@@ -161,13 +158,13 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
       text(
         'What I did',
         'I designed the new site. After the direction was chosen, I went through the sitemap to decide which pages stay and which go, and what content needs to be updated, removed or reworded. The new site runs on Sanity.',
+        'Every page got the same link casing, clear Home and Contact links, and a "See More" link into the projects.',
       ),
       text(
         'Key decisions',
         'Audit the sitemap before the pages. Going page by page to decide what to keep, cut or rewrite meant the new design was not carrying old content forward.',
         'Lead with proof. The home page opens with 1000+ partnerships and a 4.99/5 average client rating, and the LA County DEO work sits in the first row of projects.',
         'Question the pricing page. Feedback was that it made Citrus look too expensive. [What you decided.]',
-        'Make the small things consistent. Every page got the same link casing, clear Home and Contact links, and a "See More" link into the projects.',
       ),
       text('What I took from it', '[Your takeaway.]'),
     ],
@@ -181,6 +178,7 @@ export const caseStudyPreviewProjects: SanityProjectItem[] = [
 interface PreviewImage {
   src: string
   alt: string
+  caption?: string
 }
 
 const shots = (prefix: string, name: string, phone = true): PreviewImage[] => [
