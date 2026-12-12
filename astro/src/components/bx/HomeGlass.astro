@@ -8,6 +8,7 @@ import type { StatusItem } from '~/data/home'
 import BxContact from '~/components/bx/BxContact.vue'
 import BxNowTag from '~/components/bx/BxNowTag.astro'
 import BxHeroField from '~/components/bx/BxHeroField.astro'
+import WebPreview from '~/components/bx/WebPreview.astro'
 import BxIsoWall from '~/components/bx/BxIsoWall.astro'
 import { pad, shortLabel, sized, srcset, wallImages } from '~/lib/bx'
 import { featureFor } from '~/lib/selection'
@@ -144,16 +145,22 @@ const sparkle = (n: number) => {
           {featured.map(({ project, feature }, i) => {
             const wide = croppedImage(project.thumbnailSource, 1.6, [480, 720, 960, 1280, 1600])
             const mobile = project.sections.find((sec) => sec.device === 'mobile')?.image
+            const desktop = project.sections.find((sec) => sec.image?.endsWith('-desktop-1.webp'))?.image
+            const detailName = project.slug === 'moogega-cooper-website' ? '-desktop-3.webp' : '-desktop-2.webp'
+            const detail = project.sections.find((sec) => sec.image?.endsWith(detailName))?.image
             return (
               <a class="feature bx-focus bx-reveal" href={`/projects/${project.slug}`}>
                 <div class="feature__art" data-vt-slug={project.slug}>
-                  <img
-                    src={wide?.src ?? sized(project.thumbnail, 1280)}
-                    srcset={(wide?.srcset ?? srcset(project.thumbnail, 1600)) || undefined}
-                    sizes="(max-width: 760px) 90vw, (max-width: 1440px) 51vw, 720px"
-                    width="1600" height="1000" alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async"
-                  />
-                  {mobile && <img class="feature__alt" src={mobile} loading="lazy" decoding="async" alt="" />}
+                  {desktop && mobile && detail ? (
+                    <WebPreview slug={project.slug} desktop={desktop} detail={detail} phone={mobile} eager={i < 2} />
+                  ) : (
+                    <img
+                      src={wide?.src ?? sized(project.thumbnail, 1280)}
+                      srcset={(wide?.srcset ?? srcset(project.thumbnail, 1600)) || undefined}
+                      sizes="(max-width: 760px) 90vw, (max-width: 1440px) 51vw, 720px"
+                      width="1600" height="1000" alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async"
+                    />
+                  )}
                 </div>
                 <div class="feature__copy">
                   <p class="feature__field"><span class="bx-mono" aria-hidden="true">{pad(i + 1)}</span>{feature.field}</p>
@@ -865,19 +872,11 @@ const sparkle = (n: number) => {
     background: var(--bx-peach);
   }
 
-  .feature__art img {
+  .feature__art > img {
     width: 100%;
     height: 100%;
     display: block;
     object-fit: cover;
-  }
-
-  .feature__art .feature__alt {
-    position: absolute;
-    inset: 0;
-    object-fit: contain;
-    background: var(--bx-white);
-    opacity: 0;
   }
 
   .feature__copy {
@@ -940,12 +939,8 @@ const sparkle = (n: number) => {
     background: var(--bx-signal);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .feature:hover .feature__alt { opacity: 1; }
-  }
-
   @media (prefers-reduced-motion: no-preference) {
-    .feature__art img { transition: opacity .38s, transform .65s var(--bx-ease-out); }
+    .feature__art > img { transition: opacity .38s, transform .65s var(--bx-ease-out); }
     .feature__go { transition: color .2s, background .2s; }
     .feature:hover .feature__art > img:first-child { transform: scale(1.035); }
   }
