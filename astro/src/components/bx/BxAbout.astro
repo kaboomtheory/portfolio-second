@@ -87,13 +87,18 @@ const capCount = groups.reduce((n, g) => n + g.items.length, 0)
             </dl>
           </figcaption>
         </figure>
-        <a href={resumeHref} class="bx-pill bx-pill--ink" target="_blank" rel="noopener noreferrer">
+        <a href={resumeHref} data-resume="" class="bx-pill bx-pill--ink" target="_blank" rel="noopener noreferrer">
           Resume<span class="bx-sr"> (opens in new tab)</span>
         </a>
       </aside>
 
       <div class="ab-text">
         <p class="bx-label ab-text__label"><span class="bx-q">Story</span></p>
+        <p>
+          I like working where design meets production. At NAXA, I built Shopify product pages
+          with custom Liquid blocks and used InDesign and EasyCatalog to keep product details
+          consistent across print and digital. This portfolio runs on Astro and Sanity.
+        </p>
         {rich ? <StoryPortableText value={story as any} /> : (story as string[]).map((p) => <p>{p}</p>)}
       </div>
     </section>

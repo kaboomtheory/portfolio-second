@@ -22,6 +22,7 @@ function mapSection(section: ContentBlock): ProjectStorySection {
           type: 'singleImage',
           image: image || undefined,
           layout: section.layout,
+          alt: section.image?.alt,
           caption: section.caption,
         }
       }
@@ -128,6 +129,8 @@ export function projectItemsFromSanityRaw(
     const shotSections: ProjectStorySection[] = previewShots.map((shot) => ({
       type: 'singleImage',
       image: shot.src,
+    alt: shot.alt,
+    device: shot.src.endsWith('-phone.webp') ? 'mobile' : undefined,
       caption: shot.caption,
       layout: 'large',
     }))

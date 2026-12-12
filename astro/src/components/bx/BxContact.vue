@@ -6,6 +6,7 @@
 import { useRuntimeConfig } from '~/shims/nuxt'
 import { computed, nextTick, ref } from 'vue'
 import TurnstileWidget from '~/components/TurnstileWidget.vue'
+import { recordAction } from '~/scripts/portfolioEvents'
 import { socialLinks } from '~/data/site'
 
 const props = defineProps<{
@@ -37,6 +38,7 @@ const nameInputRef = ref<HTMLInputElement | null>(null)
 const open = ref(false)
 
 async function openForm() {
+  recordAction('contact_open')
   open.value = true
   await nextTick()
   nameInputRef.value?.focus()
@@ -94,6 +96,7 @@ async function onSubmit() {
     }
     sentName.value = name.value.trim()
     success.value = true
+    recordAction('contact_sent')
     name.value = ''
     email.value = ''
     subject.value = ''

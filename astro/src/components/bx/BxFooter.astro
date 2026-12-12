@@ -3,17 +3,14 @@
  * Site footer: links to every page, every project and the contact routes.
  * The quoted line changes with the visitor's time of day.
  */
-import { getProjects } from '~/lib/content'
+import { getAboutPage, getProjects } from '~/lib/content'
 import { socialLinks } from '~/data/site'
 
-let projects: { name: string; slug: string }[] = []
-try {
-  projects = (await getProjects())
-    .filter((p) => !p.underConstruction || p.thumbnail)
-    .map((p) => ({ name: p.name, slug: p.slug }))
-} catch {
-  projects = []
-}
+const [about, allProjects] = await Promise.all([
+  getAboutPage().catch(() => null),
+  getProjects().catch(() => []),
+])
+const projects = allProjects.filter((p) => !p.underConstruction || p.thumbnail)
 
 const linkedinHref = socialLinks.find((l) => /linkedin/i.test(l.label))?.href ?? 'https://www.linkedin.com/in/bryan-mendez/'
 const year = new Date().getFullYear()
@@ -22,7 +19,7 @@ const site = [
   { label: 'Home', href: '/' },
   { label: 'Work', href: '/#work' },
   { label: 'About', href: '/about' },
-  { label: 'Resume', href: '/Bryan_Mendez_resume_2026-1.pdf', external: true },
+  { label: 'Resume', href: about?.resumeUrl || '/Bryan_Mendez_resume_2026-1.pdf', external: true },
 ]
 const contact = [
   { label: 'Send a message', href: '/#contact' },
@@ -39,7 +36,7 @@ const contact = [
           {
             site.map((l) => (
               <li>
-                <a href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                <a href={l.href} data-resume={l.label === 'Resume' ? '' : undefined} {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
                   {l.label}
                 </a>
               </li>

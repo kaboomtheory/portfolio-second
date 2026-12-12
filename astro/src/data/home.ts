@@ -19,11 +19,9 @@ export const homeHero = {
   taglines: [
     {
       segments: [
-        { text: 'Multidisciplinary designer' },
-        { text: ' crafting ' },
-        { text: 'sharp brand visuals' },
-        { text: ' across ' },
-        { text: 'digital, web, print, and packaging.', em: true },
+        { text: 'I’m a multidisciplinary designer in Los Angeles. I build ' },
+        { text: 'brand identities, websites and packaging', em: true },
+        { text: ' from concept to launch.' },
       ],
     },
   ] satisfies HomeHeroTaglineLine[],
