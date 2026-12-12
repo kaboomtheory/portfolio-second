@@ -10,10 +10,10 @@
  *
  * Timeline (seconds on the clock):
  *   -2.4 .. -0.6  intro: tape pays out of the cassette, the staff draws on,
- *                 notes and sparks pop in (only when the card scrolls into view)
+ *                 the notes pop in (only when the card scrolls into view)
  *   -0.6 ..  0    rest
  *    0   ..  5.6  play: press-play click, reels catch, tape runs, notes ride
- *                 the staff out of the cassette, rings ripple, meter dances
+ *                 the staff out of the cassette, rings ripple
  *    5.6 ..  7.2  rest, then the cycle repeats
  */
 
@@ -40,19 +40,19 @@ export function advanceClock(clock: number, dt: number, speed: number, hurry: bo
 }
 
 const TAU = Math.PI * 2
-const INK = '#241e23'
-const CREAM = '#ffefcf'
-const STRIPE_COLORS = ['#ffc54d', '#f44932', '#2a242a', '#53c1c5', '#9e422e']
-/** Lit segments per meter column in the resting frame (from equalizer.svg). */
-const METER_REST = [4, 6, 5, 4, 3, 5, 7, 6, 4, 5, 6, 7, 9, 8, 7, 5, 6, 4, 3]
-const METER_MAX = 9
+/** Light lines and rings, from the warm light in the Victor product photography. */
+const LIGHT = '#fff3df'
+/** Tape colours, sampled from the stripes on the speaker's own label. */
+const STRIPE_COLORS = ['#f4bf5f', '#ec5544', '#322e32', '#70b4b8', '#9a4537']
+/** The glowing note colours from the Victor key art. */
+const NOTE_COLORS = { gold: '#ffd36b', coral: '#ff7d66', sky: '#7fd6f5' }
 const SIDES = [1, -1] as const
 const RING_COUNT = 12
 /** Notes that ride each staff, with their place on it (in staff steps). */
 const RIDERS = [
-  { pitch: -1, pair: false, offset: 0 },
-  { pitch: 1.5, pair: false, offset: 1 / 3 },
-  { pitch: 0, pair: true, offset: 2 / 3 },
+  { pitch: -1, pair: false, offset: 0, color: NOTE_COLORS.coral },
+  { pitch: 1.5, pair: false, offset: 1 / 3, color: NOTE_COLORS.sky },
+  { pitch: 0, pair: true, offset: 2 / 3, color: NOTE_COLORS.gold },
 ]
 
 export interface SceneState {
@@ -65,13 +65,11 @@ export interface SceneState {
   tapeOpacity: number
   staff: { side: number, j: number, d: string, reveal: number }[]
   rings: { side: number, j: number, r: number, opacity: number }[]
-  notes: { key: string, x: number, y: number, angle: number, scale: number }[]
-  riders: { key: string, pair: boolean, x: number, y: number, angle: number, scale: number, opacity: number }[]
-  sparks: { key: string, x: number, y: number, angle: number, scale: number }[]
+  notes: { key: string, pair: boolean, color: string, x: number, y: number, angle: number, scale: number }[]
+  riders: { key: string, pair: boolean, color: string, x: number, y: number, angle: number, scale: number, opacity: number }[]
   shadow: { scaleX: number, opacity: number }
   product: { x: number, y: number, angle: number, scale: number }
   reels: [number, number]
-  meter: number[]
 }
 
 // ---------------------------------------------------------------- easing
@@ -238,19 +236,20 @@ export function sceneAt(clock: number): SceneState {
       const base = (j * 10 + ripple) % (RING_COUNT * 10)
       const radius = 129 + base + 5 * b - (1 - open) * 14
       const edge = Math.min(1, base / 14, (RING_COUNT * 10 - base) / 14)
-      rings.push({ side, j, r: radius, opacity: 0.48 * open * lerp(1, edge, smooth(p * 3)) })
+      rings.push({ side, j, r: radius, opacity: 0.3 * open * lerp(1, edge, smooth(p * 3)) })
     }
   }
 
-  // Resting notes and sparks bob to the beat.
-  const pop = (i: number) => backOut((intro - 0.55 - i * 0.06) / 0.3)
+  // Resting notes bob to the beat.
+  const pop = (i: number) => backOut((intro - 0.55 - i * 0.08) / 0.3)
   const notes: SceneState['notes'] = []
-  const sparks: SceneState['sparks'] = []
   SIDES.forEach((side, i) => {
     const v = sway * p * side
     const right = side === 1
     notes.push({
       key: `pair-${i}`,
+      pair: true,
+      color: right ? NOTE_COLORS.sky : NOTE_COLORS.gold,
       x: right ? 1084 : 155,
       y: (right ? 560 : 245) + v * 22,
       angle: (right ? 16 : -16.6) + v * 8,
@@ -258,24 +257,12 @@ export function sceneAt(clock: number): SceneState {
     })
     notes.push({
       key: `single-${i}`,
+      pair: false,
+      color: right ? NOTE_COLORS.gold : NOTE_COLORS.coral,
       x: right ? 1175 : 235,
       y: (right ? 482 : 154) - v * 15,
       angle: (right ? 23.5 : 12.6) - v * 6,
       scale: (0.8 + 0.21 * b) * pop(i * 2 + 1),
-    })
-    sparks.push({
-      key: `big-${i}`,
-      x: right ? 1025 : 289,
-      y: (right ? 675 : 90) + 18 * v,
-      angle: v * 15 + p * 45 * r * side,
-      scale: (0.6 + 0.16 * b) * pop(i + 1.5),
-    })
-    sparks.push({
-      key: `small-${i}`,
-      x: right ? 1170 : 73,
-      y: (right ? 650 : 326) - 12 * v,
-      angle: 9 - v * 17,
-      scale: (0.3 + 0.15 * b) * pop(i + 2.5),
     })
   })
 
@@ -295,6 +282,7 @@ export function sceneAt(clock: number): SceneState {
       riders.push({
         key: `${side === 1 ? 'r' : 'l'}${i}`,
         pair: rider.pair,
+        color: rider.color,
         x: scene.x,
         y: scene.y,
         angle: tilt * 0.6,
@@ -320,32 +308,18 @@ export function sceneAt(clock: number): SceneState {
     unwind * 0.8 + r * spoke * 18 - 6 * press,
   ]
 
-  // Meter: lights up on the intro, then dances with the music.
-  const wake = smooth((intro - 0.35) / 0.4)
-  const meter = METER_REST.map((rest, j) => {
-    if (!playing) return Math.round(rest * wake)
-    const v = 0.45
-      + 0.25 * Math.cos(j * 0.47 + tp * TAU * 2)
-      + 0.15 * Math.sin(j * 0.75 - tp * TAU * 3)
-      + 0.13 * Math.sin(j * 1.64 + tp * TAU * 4)
-    const live = 1 + Math.round(8 * clamp01(v + b * 0.45))
-    return Math.round(lerp(rest, live, smooth(p * 1.5)))
-  })
-
   return {
     intro,
     power: p,
     stripes,
-    tapeOpacity: 0.2 * smooth(p * 2),
+    tapeOpacity: 0.16 * smooth(p * 2),
     staff,
     rings,
     notes,
     riders,
-    sparks,
     shadow: { scaleX: 1 - 0.1 * p + 0.05 * press, opacity: 1 - 0.25 * p + 0.15 * press },
     product,
     reels,
-    meter,
   }
 }
 
@@ -382,7 +356,6 @@ export function dynamicAttributes(s: SceneState): Record<string, Attrs> {
     out[`ring-${ring.side}-${ring.j}`] = { r: fmt(ring.r), 'stroke-opacity': fmt(ring.opacity) }
   }
   for (const n of s.notes) out[`note-${n.key}`] = { transform: transform(n.x, n.y, n.angle, n.scale), ...hidden(n.scale > 0.01) }
-  for (const n of s.sparks) out[`spark-${n.key}`] = { transform: transform(n.x, n.y, n.angle, n.scale), ...hidden(n.scale > 0.01) }
   for (const n of s.riders) {
     out[`rider-${n.key}`] = {
       transform: transform(n.x, n.y, n.angle, n.scale),
@@ -398,9 +371,6 @@ export function dynamicAttributes(s: SceneState): Record<string, Attrs> {
   out.product = { transform: `${transform(pr.x, pr.y, pr.angle, pr.scale)} translate(-790 -498)` }
   out['reel-0'] = { transform: `translate(481 452) rotate(${fmt(s.reels[0])})` }
   out['reel-1'] = { transform: `translate(1096 452) rotate(${fmt(s.reels[1])})` }
-  s.meter.forEach((lit, j) => {
-    for (let k = 0; k < METER_MAX; k++) out[`bar-${j}-${k}`] = hidden(k < lit)
-  })
   return out
 }
 
@@ -410,10 +380,10 @@ const el = (tag: string, key: string, dyn: Record<string, Attrs>, rest: string, 
 
 const SINGLE_NOTE = '<ellipse rx="14" ry="10.08" transform="rotate(-18.33)"/><rect x="6" y="-49" width="7" height="49"/><path d="M12 -49C14 -37 40 -37 23 -15C28 -30 14 -27 12 -31Z"/>'
 const PAIR_NOTE = '<ellipse rx="14" ry="10.08" transform="rotate(-18.33)"/><rect x="6" y="-49" width="7" height="49"/><g transform="translate(34 -6)"><ellipse rx="14" ry="10.08" transform="rotate(-18.33)"/><rect x="6" y="-49" width="7" height="49"/></g><path d="M6 -49L47 -56V-42L6 -35Z"/>'
-const SPARK = '<path transform="translate(-50 -50)" d="M50 0 Q54 46 100 50 Q54 54 50 100 Q46 54 0 50 Q46 46 50 0Z"/>'
-const REEL_BODY = '<circle r="82" fill="#0c0b10"/><circle r="80.5" fill="#474143"/><circle r="77.5" fill="#0c0b10"/><circle r="70" fill="#211f20"/><circle r="54" fill="#f2e3c5"/><circle r="35" fill="#241e23"/>'
-  + [0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a})"><rect x="-6" y="-39" width="12" height="14" fill="${CREAM}"/><circle cy="-46" r="4" fill="#504444"/></g>`).join('')
-  + '<circle r="19" fill="#06070a"/>'
+/** The molded black hub behind each window of the speaker, with its six drive teeth. */
+const REEL_BODY = '<circle r="74" fill="#1e1c1d"/><circle r="74" fill="none" stroke="#2f2b2d" stroke-width="3"/><circle r="44" fill="none" stroke="#2c292a" stroke-width="4"/>'
+  + [0, 60, 120, 180, 240, 300].map((a) => `<rect transform="rotate(${a})" x="-5" y="-33" width="10" height="13" rx="2" fill="#48424a"/>`).join('')
+  + '<circle r="17" fill="#0b0a0b"/><circle r="17" fill="none" stroke="#3a3639" stroke-width="2"/>'
 
 /**
  * The inner markup of a `<svg viewBox="0 0 1280 800">` for one state.
@@ -425,15 +395,19 @@ export function buildMarkup(s: SceneState, options: { speakerHref: string, id: s
   const parts: string[] = []
   parts.push(
     '<defs>',
-    `<radialGradient id="${id}-amber" gradientUnits="userSpaceOnUse" cx="580" cy="358" r="833"><stop offset=".114" stop-color="#ffde87"/><stop offset="1" stop-color="#ff8a24"/></radialGradient>`,
+    // Warm amber into sea green, with a pool of light behind the speaker, as in the Victor key art.
+    `<linearGradient id="${id}-ground" x2="1" y2="1"><stop stop-color="#c4680f"/><stop offset=".42" stop-color="#dc902e"/><stop offset=".74" stop-color="#cdb072"/><stop offset="1" stop-color="#8bc6ae"/></linearGradient>`,
+    `<radialGradient id="${id}-light" gradientUnits="userSpaceOnUse" cx="600" cy="300" r="640"><stop stop-color="#ffe6b0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/></radialGradient>`,
+    `<filter id="${id}-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="soft"/><feMerge><feMergeNode in="soft"/><feMergeNode in="soft"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
     `<radialGradient id="${id}-shade"><stop stop-color="#401206" stop-opacity=".32"/><stop offset="1" stop-color="#401206" stop-opacity="0"/></radialGradient>`,
     '</defs>',
-    `<rect width="1280" height="800" fill="url(#${id}-amber)"/>`,
+    `<rect width="1280" height="800" fill="url(#${id}-ground)"/>`,
+    `<rect width="1280" height="800" fill="url(#${id}-light)"/>`,
   )
 
   for (const side of SIDES) {
     const rings = Array.from({ length: RING_COUNT }, (_, j) =>
-      el('circle', `ring-${side}-${j}`, dyn, ` cx="660" cy="410" stroke="${CREAM}" stroke-width="3"`)).join('')
+      el('circle', `ring-${side}-${j}`, dyn, ` cx="660" cy="410" stroke="${LIGHT}" stroke-width="3"`)).join('')
     parts.push(`<g transform="translate(640 400) rotate(${side === 1 ? 0 : 180})" fill="none">${rings}</g>`)
   }
   for (const side of SIDES) {
@@ -441,9 +415,9 @@ export function buildMarkup(s: SceneState, options: { speakerHref: string, id: s
     const stripes = order.map((color, k) =>
       el('path', `stripe-${side}-${k}`, dyn, ` stroke="${color}" stroke-width="44"`)).join('')
     const tape = order.map((_, k) =>
-      el('path', `tape-${side}-${k}`, dyn, ` stroke="${CREAM}" stroke-width="44"`)).join('')
+      el('path', `tape-${side}-${k}`, dyn, ` stroke="${LIGHT}" stroke-width="44"`)).join('')
     const staff = [-2, -1, 0, 1, 2].map((j) =>
-      el('path', `staff-${side}-${j}`, dyn, ` stroke="${INK}" stroke-opacity=".89" stroke-width="2.5"`)).join('')
+      el('path', `staff-${side}-${j}`, dyn, ` stroke="${LIGHT}" stroke-opacity=".75" stroke-width="2.5"`)).join('')
     parts.push(
       `<g transform="translate(640 400) rotate(${side === 1 ? 0 : 180})" fill="none">`,
       stripes,
@@ -453,28 +427,17 @@ export function buildMarkup(s: SceneState, options: { speakerHref: string, id: s
     )
   }
 
-  parts.push(`<g fill="${INK}">`)
-  for (const r of s.riders) parts.push(el('g', `rider-${r.key}`, dyn, '', r.pair ? PAIR_NOTE : SINGLE_NOTE))
-  for (const n of s.notes) parts.push(el('g', `note-${n.key}`, dyn, '', n.key.startsWith('pair') ? PAIR_NOTE : SINGLE_NOTE))
-  parts.push('</g>', `<g fill="${CREAM}">`)
-  for (const n of s.sparks) parts.push(el('g', `spark-${n.key}`, dyn, '', SPARK))
-  parts.push('</g>')
+  const glyph = (n: { pair: boolean, color: string }) =>
+    `<g fill="${n.color}" filter="url(#${id}-glow)">${n.pair ? PAIR_NOTE : SINGLE_NOTE}</g>`
+  for (const r of s.riders) parts.push(el('g', `rider-${r.key}`, dyn, '', glyph(r)))
+  for (const n of s.notes) parts.push(el('g', `note-${n.key}`, dyn, '', glyph(n)))
 
   parts.push(el('ellipse', 'shadow', dyn, ` cx="645" cy="722" rx="365" ry="40" fill="url(#${id}-shade)"`))
 
-  const meter = METER_REST.map((_, j) => {
-    const bars = Array.from({ length: METER_MAX }, (_, k) => {
-      const color = k >= 7 ? '#ff5742' : k >= 4 ? '#ffc554' : '#6bd7d1'
-      return el('rect', `bar-${j}-${k}`, dyn, ` x="${667 + j * 13}" y="${487 - k * 9}" width="9" height="6" fill="${color}"`)
-    }).join('')
-    return bars
-  }).join('')
   parts.push(el('g', 'product', dyn, '', [
     `<image href="${options.speakerHref}" width="1580" height="995"/>`,
     el('g', 'reel-0', dyn, '', REEL_BODY),
     el('g', 'reel-1', dyn, '', REEL_BODY),
-    '<rect x="657" y="410" width="261" height="91" fill="#0f1010"/>',
-    meter,
   ].join('')))
 
   return parts.join('')

@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #ffb35c;
+  background: #dc902e;
   pointer-events: none;
 }
 
