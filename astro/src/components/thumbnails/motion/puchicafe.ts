@@ -13,9 +13,9 @@ import type { Frame, MotionScene } from './kit.ts'
 const CYCLE = 13.2
 const HORIZON = 672
 /** Bag size on the card, from the 340 x 761 cut-outs. */
-const BAG_W = 252
-const BAG_H = 564
-const BAG_BASE = 712
+const BAG_W = 294
+const BAG_H = 658
+const BAG_BASE = 733
 
 /** Roasts in order, with the hold window (start of its slide in, start of its slide out). */
 const ROASTS = [
@@ -32,13 +32,13 @@ const MOON = '#e8ebf2'
 /** Sun path as keyframes: [time, x, y, radius, colour]. */
 const SUN: [number, number, number, number, string][] = [
   [-1.2, 330, 1000, 120, SUN_MORNING],
-  [0, 340, 470, 120, SUN_MORNING],
-  [3.6, 380, 400, 120, SUN_MORNING],
+  [0, 264, 390, 155, SUN_MORNING],
+  [3.6, 306, 310, 155, SUN_MORNING],
   [4.8, 840, 196, 104, SUN_NOON],
   [7.8, 900, 186, 104, SUN_NOON],
   [9.0, 1110, 1000, 104, SUN_NOON],
   [12.0, 330, 1000, 120, SUN_MORNING],
-  [13.2, 340, 470, 120, SUN_MORNING],
+  [13.2, 264, 390, 155, SUN_MORNING],
 ]
 const MOON_PATH: [number, number, number][] = [
   [8.2, 930, 1000],
@@ -90,6 +90,9 @@ function frame(t: number): Frame {
   const ly = lerp(sy, my, night)
   const up = 1 - Math.min(1, Math.max(0, (ly - 160) / (HORIZON - 160)))
 
+  // Echo the ridges printed on each roast, in two depths of light.
+  f.ridges = { transform: tf((lx - 640) * -0.075, 0), opacity: 0.46 + night * 0.24 }
+  f.stars = { opacity: night }
   // Bags slide along the shelf: in from the right, out to the left.
   for (const roast of ROASTS) {
     const enter = ease.inOut(seg(t, roast.in, roast.in + SLIDE))
@@ -150,6 +153,10 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
 <image ${k.n('wall-medium')} href="${k.src('wall-medium')}" width="1280" height="800" preserveAspectRatio="none"/>
 <image ${k.n('wall-dark')} href="${k.src('wall-dark')}" width="1280" height="800" preserveAspectRatio="none"/>
 <g clip-path="url(#${k.ref('sky')})">
+  <g ${k.n('stars')} fill="#fff9dc">
+    <path d="M210 141l5 21 21 5-21 5-5 21-5-21-21-5 21-5Z M387 286l4 15 15 4-15 4-4 15-4-15-15-4 15-4Z"/>
+    <circle cx="325" cy="90" r="4"/><circle cx="123" cy="334" r="3"/><circle cx="1093" cy="123" r="5"/>
+  </g>
   <g ${k.n('sun')}>
     <circle r="290" fill="url(#${k.ref('sunglow')})"/>
     <circle ${k.n('sun-core')} r="84" filter="url(#${k.ref('soft')})" opacity="0.9"/>
@@ -162,6 +169,11 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
     <circle cx="-22" cy="-16" r="13" fill="#c3c8d6" opacity="0.45"/>
     <circle cx="19" cy="17" r="9" fill="#c3c8d6" opacity="0.4"/>
   </g>
+  <g ${k.n('ridges')}>
+    <path fill="#ffdb9d" opacity=".43" d="M-90 522Q70 382 190 446T440 402T740 424Q822 454 945 356T1370 463V680H-90Z"/>
+    <path fill="#391c2b" opacity=".52" d="M-90 384Q62 418 203 518T534 507T830 539Q964 583 1100 477T1370 372V680H-90Z"/>
+    <path fill="#291323" opacity=".7" d="M-90 635Q100 541 325 595T717 596T1090 606T1370 497V680H-90Z"/>
+  </g>
 </g>
 ${bag('dark')}
 ${bag('medium')}
@@ -171,8 +183,8 @@ ${bag('light')}
 
 export const puchicafeScene: MotionScene = {
   cycle: CYCLE,
-  rest: 1.6,
-  fastForward: 2.2,
+  rest: 3.0,
+  fastForward: 1.28,
   grain: 0.2,
   assets: {
     'wall-light': `${ASSET_ROOT}/puchicafe/wall-light.webp`,

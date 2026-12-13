@@ -18,7 +18,7 @@ const WINES = [
 const STEP = 4.2
 const CYCLE = STEP * WINES.length
 /** Label plates are 420 x 788; on the card they print at this size. */
-const PLATE_H = 712
+const PLATE_H = 736
 const PLATE_W = Math.round((420 / 788) * PLATE_H)
 const PANEL_W = 600
 const PLATE_X = Math.round((PANEL_W - PLATE_W) / 2)
@@ -64,11 +64,12 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   <g ${k.n(`${slot}-${w.key}`)} class="mt-isolate">
     <rect width="${PANEL_W}" height="800" fill="${w.paper}"/>
     <rect width="${PANEL_W}" height="800" fill="url(#${k.ref('fibre')})" opacity="0.5"/>
+    <path d="M48 82V48H82 M518 48H552V82 M48 718V752H82 M518 752H552V718" fill="none" stroke="#39251a" stroke-width="2" opacity=".4"/>
     <g ${slot === 'over' ? k.n(`line-${w.key}`) : ''}><image class="mt-multiply" href="${k.src(`${w.key}-line`)}" x="${PLATE_X}" y="${PLATE_Y}" width="${PLATE_W}" height="${PLATE_H}"/></g>
     <g ${slot === 'over' ? k.n(`type-${w.key}`) : ''}><image class="mt-multiply" href="${k.src(`${w.key}-type`)}" x="${PLATE_X}" y="${PLATE_Y}" width="${PLATE_W}" height="${PLATE_H}"/></g>
   </g>`).join('')
   const bottles = (slot: 'under' | 'over') => WINES.map((w) => `
-    <image ${k.n(`bottle-${slot}-${w.key}`)} href="${k.src(`bottle-${w.key}`)}" x="${PANEL_W - 40}" y="0" width="760" height="800" preserveAspectRatio="xMidYMid slice"/>`).join('')
+    <image ${k.n(`bottle-${slot}-${w.key}`)} href="${k.src(`bottle-${w.key}`)}" x="${PANEL_W}" y="0" width="760" height="800" preserveAspectRatio="xMidYMid slice"/>`).join('')
   return `
 <defs>
   <linearGradient id="${k.ref('fibre')}" x1="0" y1="0" x2="1" y2="1">
@@ -92,8 +93,8 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
 
 export const radiantValleyScene: MotionScene = {
   cycle: CYCLE,
-  rest: 3.4,
-  fastForward: 2.2,
+  rest: 3.8,
+  fastForward: 1.28,
   grain: 0.2,
   assets: Object.fromEntries(WINES.flatMap((w) => [
     [`${w.key}-line`, `${ASSET_ROOT}/radiant/${w.key}-line.webp`],

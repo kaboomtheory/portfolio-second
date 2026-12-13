@@ -9,24 +9,24 @@
 import { ASSET_ROOT, ease, envelope, lerp, seg, tf } from './kit.ts'
 import type { Frame, MotionScene } from './kit.ts'
 
-const SLATE = '#40404f'
+const SLATE = '#323249'
 const GREEN = '#33d36f'
 const LIGHT = '#e9e9f0'
 
 const CYCLE = 8.4
-const EYE_Y = 452
-const EYE_X = [290, 620]
+const EYE_Y = 322
+const EYE_X = [260, 590]
 /** One eye from poster 14, as a crescent 230 wide (the poster's proportions). */
-const EYE_W = 115
-const EYE_H = 53
+const EYE_W = 136
+const EYE_H = 68
 const EYE_PATH = `M ${-EYE_W} ${EYE_H * 0.93} C ${-EYE_W * 0.86} ${-EYE_H * 0.3} ${EYE_W * 0.86} ${-EYE_H * 0.3} ${EYE_W} ${EYE_H * 0.93}`
   + ` Q 0 ${EYE_H * 0.67} ${-EYE_W} ${EYE_H * 0.93} Z`
 
 /** Where the signal lands, and where its beam starts. */
-const SIGNAL = { x: 1064, y: 196, r: 88 }
+const SIGNAL = { x: 978, y: 235, r: 106 }
 const BEAM_FROM = { x: 1250, y: 640 }
 /** The arched window from the campaign poster: x, top of the arch, width, sill. */
-const WIN = { x: 920, top: 44, w: 290, sill: 520 }
+const WIN = { x: 798, top: 52, w: 360, sill: 566 }
 const WIN_R = WIN.w / 2
 const WIN_PATH = `M ${WIN.x} ${WIN.sill} V ${WIN.top + WIN_R} A ${WIN_R} ${WIN_R} 0 0 1 ${WIN.x + WIN.w} ${WIN.top + WIN_R} V ${WIN.sill} Z`
 
@@ -70,9 +70,9 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   return `
 <defs>
   <radialGradient id="${k.ref('sky')}" cx="0.5" cy="0.42" r="0.75">
-    <stop offset="0" stop-color="#4d4d60"/>
+    <stop offset="0" stop-color="#42425a"/>
     <stop offset="0.6" stop-color="${SLATE}"/>
-    <stop offset="1" stop-color="#2e2e3a"/>
+    <stop offset="1" stop-color="#17182a"/>
   </radialGradient>
   <linearGradient id="${k.ref('beam')}" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="${LIGHT}" stop-opacity="0.02"/>
@@ -89,8 +89,8 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
     <stop offset="1" stop-color="${LIGHT}" stop-opacity="0"/>
   </radialGradient>
   <linearGradient id="${k.ref('night')}" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#22222c"/>
-    <stop offset="1" stop-color="#383846"/>
+    <stop offset="0" stop-color="#161b38"/>
+    <stop offset="1" stop-color="#79739c"/>
   </linearGradient>
   <linearGradient id="${k.ref('floor')}" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#000" stop-opacity="0"/>
@@ -104,6 +104,15 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
 <path d="${WIN_PATH}" fill="#2f2f3b" stroke="#5a5a72" stroke-width="16"/>
 <g clip-path="url(#${k.ref('glass')})">
   <rect x="${WIN.x}" y="${WIN.top}" width="${WIN.w}" height="${WIN.sill - WIN.top}" fill="url(#${k.ref('night')})"/>
+  <g transform="translate(-42 0)">
+  <g fill="#e9e9ff" opacity=".78">
+    <circle cx="893" cy="186" r="3"/><circle cx="1152" cy="290" r="4"/>
+    <circle cx="1069" cy="99" r="3"/><circle cx="916" cy="314" r="3"/>
+    <path d="M946 110l4 14 14 4-14 4-4 14-4-14-14-4 14-4Z"/>
+  </g>
+  <path fill="#191a2a" d="M840 405h32v-70h60v99h59v-50h66v46h36v-72h54v38h53v170H840Z"/>
+  <path stroke="#f8dc9c" opacity=".76" stroke-width="9" stroke-dasharray="12 15" d="M889 355v78 M910 382v34 M1010 402v60 M1130 379v61 M1110 406v36"/>
+  </g>
   <g ${k.n('beam')}>
     <polygon points="0,0 ${len},-${SIGNAL.r * 1.05} ${len},${SIGNAL.r * 1.05}" fill="url(#${k.ref('beam')})" transform="rotate(${angle})" filter="url(#${k.ref('soft')})"/>
   </g>
@@ -118,9 +127,8 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   </g>
 </g>
 <g stroke="#5a5a72" stroke-width="7" fill="none">
-  <line x1="${WIN.x + WIN.w / 2}" y1="${WIN.top}" x2="${WIN.x + WIN.w / 2}" y2="${WIN.sill}"/>
-  <line x1="${WIN.x}" y1="${WIN.top + WIN_R + 6}" x2="${WIN.x + WIN.w}" y2="${WIN.top + WIN_R + 6}"/>
-  <line x1="${WIN.x}" y1="${WIN.sill - 150}" x2="${WIN.x + WIN.w}" y2="${WIN.sill - 150}"/>
+  <line x1="${WIN.x + WIN.w / 2}" y1="${WIN.sill - 106}" x2="${WIN.x + WIN.w / 2}" y2="${WIN.sill}"/>
+  <line x1="${WIN.x}" y1="${WIN.sill - 106}" x2="${WIN.x + WIN.w}" y2="${WIN.sill - 106}"/>
 </g>
 <rect x="${WIN.x - 36}" y="${WIN.sill + 2}" width="${WIN.w + 72}" height="26" rx="13" fill="#56566c"/>
 <polygon ${k.n('spill')} points="${WIN.x},${WIN.sill + 30} ${WIN.x + WIN.w},${WIN.sill + 30} ${WIN.x + WIN.w - 260},800 ${WIN.x - 420},800" fill="${LIGHT}"/>
@@ -129,14 +137,14 @@ ${EYE_X.map((_, i) => `<g ${k.n(`eye${i}`)} fill="${GREEN}">
   <ellipse data-n="glow${i}" cx="0" cy="${EYE_H * 0.45}" rx="${EYE_W * 0.95}" ry="${EYE_H * 0.7}" filter="url(#${k.ref('blur')})" opacity="0.32"/>
   <path d="${EYE_PATH}"/>
 </g>`).join('\n')}
-<image href="${k.src('wordmark')}" x="${(EYE_X[0] + EYE_X[1]) / 2 - 92}" y="672" width="184" height="72" preserveAspectRatio="xMidYMid meet"/>
+<image href="${k.src('wordmark')}" x="${(EYE_X[0] + EYE_X[1]) / 2 - 175}" y="523" width="350" height="137" preserveAspectRatio="xMidYMid meet"/>
 `
 }
 
 export const cubbyScene: MotionScene = {
   cycle: CYCLE,
-  rest: 0.6,
-  fastForward: 2.2,
+  rest: 3.68,
+  fastForward: 1.22,
   grain: 0.12,
   assets: { wordmark: `${ASSET_ROOT}/cubby/wordmark.webp` },
   frame,

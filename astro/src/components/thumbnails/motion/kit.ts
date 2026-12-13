@@ -33,6 +33,8 @@ export interface MarkupKit {
 export interface MotionScene {
   /** Loop length in seconds. */
   cycle: number
+  /** Keep left-aligned campaign copy visible in the narrower card crop. */
+  alignLeft?: boolean
   /** Clock of the resting frame. */
   rest: number
   /** Clock speed while the card is hovered or focused. */
@@ -125,7 +127,7 @@ export function buildMarkup(scene: MotionScene, opts: { id: string, assetBase?: 
     url: (local) => `url(#${opts.id}-${local})`,
     src: (key) => {
       const value = opts.assets?.[key] ?? scene.assets[key]
-      return /^(https?:|data:)/.test(value) ? value : `${base}${value}`
+      return esc(/^(https?:|data:)/.test(value) ? value : `${base}${value}`)
     },
   }
   return scene.markup(kit)

@@ -28,15 +28,14 @@ const diamond = (s: number, c: string) => `<rect x="${-s / 2}" y="${-s / 2}" wid
 interface Part { x: number, y: number, rot?: number, scale?: number, art: string }
 const PARTS: Part[] = [
   { x: 40, y: 40, art: disc(150, LAVENDER) },
-  { x: 250, y: 345, art: ring(86, 44, WHITE) },
+  { x: 201, y: 365, art: ring(68, 34, WHITE) },
   { x: 520, y: 92, scale: 0.8, art: bracket(WHITE) },
-  { x: 140, y: 610, scale: 0.72, art: bracket(LAVENDER) },
+  { x: 108, y: 615, scale: 0.72, art: bracket(LAVENDER) },
   { x: 360, y: 652, art: disc(48, INK) },
   { x: 398, y: 728, art: disc(26, LAVENDER) },
-  { x: 930, y: 205, art: arch(112, 62, LAVENDER) },
-  { x: 930, y: 248, art: disc(50, SKY) },
-  { x: 1120, y: 300, rot: 180, scale: 1.05, art: bracket(LAVENDER) },
-  { x: 1196, y: 436, art: diamond(104, WHITE) },
+  { x: 967, y: 185, art: arch(112, 62, LAVENDER) },
+  { x: 967, y: 228, art: disc(50, SKY) },
+  { x: 1083, y: 436, art: diamond(104, WHITE) },
   { x: 770, y: 660, art: quarter(92, 46, WHITE) },
   { x: 862, y: 660, art: quarter(92, 46, LAVENDER) },
   { x: 862, y: 752, rot: -90, art: quarter(92, 46, SKY) },
@@ -46,7 +45,7 @@ const PARTS: Part[] = [
 ]
 /** The connector (line, end ring and arrow) and the pendant's thread draw on rather than fly. */
 const CONNECTOR = { x0: 150, y0: 112, x1: 300, ring: 18, drop: 62 }
-const PENDANT = { x: 1196, top: -10, bottom: 364 }
+const PENDANT = { x: 1083, top: -10, bottom: 364 }
 
 const rand = seeded(42)
 const SCATTER = PARTS.map((p) => {
@@ -55,7 +54,7 @@ const SCATTER = PARTS.map((p) => {
   return { dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist, spin: (rand() - 0.5) * 220, phase: rand() * 6.28 }
 })
 
-const PHOTO = { x: 640, y: 400, r: 286 }
+const PHOTO = { x: 640, y: 400, r: 311 }
 
 function frame(t: number): Frame {
   const f: Frame = {}
@@ -63,12 +62,13 @@ function frame(t: number): Frame {
   PARTS.forEach((p, i) => {
     const s = SCATTER[i]
     const arrive = ease.outBack(seg(t, 0.06 * i, 0.06 * i + 0.95), 1.3)
-    const leave = ease.in(seg(t, 8.7 + 0.03 * i, 9.35 + 0.03 * i))
+    const leave = ease.in(seg(t, 8.5 + 0.025 * i, 9.2 + 0.025 * i))
     const away = 1 - arrive + leave
     // Make room for the photo: push out from the middle.
-    const pushX = (p.x - 640) * 0.16 * open
-    const pushY = (p.y - 400) * 0.2 * open
-    const bob = Math.sin(t * 1.4 + s.phase) * 4
+    const pendant = p.x === PENDANT.x
+    const pushX = pendant ? 0 : (p.x - 640) * 0.21 * open
+    const pushY = pendant ? 0 : (p.y - 400) * 0.52 * open
+    const bob = pendant ? 0 : Math.sin(t * 1.4 + s.phase) * 4
     f[`p${i}`] = {
       transform: tf(p.x + s.dx * away + pushX, p.y + s.dy * away + pushY + bob, (p.scale ?? 1) * (1 - 0.25 * away), (p.rot ?? 0) + s.spin * away),
       opacity: Math.min(1, (1 - away) * 3),
@@ -84,7 +84,7 @@ function frame(t: number): Frame {
   const thread = ease.out(seg(t, 0.4, 1.1)) * (1 - ease.in(seg(t, 8.8, 9.3)))
   f.thread = { 'stroke-dashoffset': (PENDANT.bottom - PENDANT.top) * (1 - thread) }
 
-  f.logo = { transform: tf(640, 400, lerp(1, 0.6, open)), opacity: 1 - open }
+  f.logo = { transform: tf(640, 400, lerp(1.46, 0.68, open)), opacity: 1 - open }
   f.window = { r: PHOTO.r * open }
   f.rim = { r: PHOTO.r * open + 7, opacity: open > 0.01 ? 1 : 0 }
   f.photo = { transform: tf(PHOTO.x, PHOTO.y, lerp(1.25, 1.06, open) + 0.02 * seg(t, 3.9, 6.1), 0, 320, 320) }
@@ -122,8 +122,8 @@ ${PARTS.map((p, i) => `<g ${k.n(`p${i}`)}>${p.art}</g>`).join('\n')}
 
 export const linkupScene: MotionScene = {
   cycle: CYCLE,
-  rest: 2.4,
-  fastForward: 2.2,
+  rest: 2.75,
+  fastForward: 1.16,
   grain: 0.1,
   assets: {
     logo: `${ASSET_ROOT}/linkup/logo.webp`,

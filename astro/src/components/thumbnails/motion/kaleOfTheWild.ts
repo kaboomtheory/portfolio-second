@@ -12,7 +12,7 @@ import type { Frame, MotionScene } from './kit.ts'
 const SHOTS = ['key', 'wasabi', 'lemon', 'mango', 'key'] as const
 /** Each tear starts here and takes TEAR seconds. */
 const TEARS = [2.6, 5.6, 8.6, 11.6]
-const TEAR = 1.05
+const TEAR = 0.92
 const CYCLE = 12.6
 const SLANT = 0.2
 const PAPER = '#f3ecd9'
@@ -91,7 +91,7 @@ function frame(t: number): Frame {
       const lift = Math.sin(p * Math.PI) * 30
       const lx = x + (r.y - 400) * SLANT + r.behind - lift * 0.6
       f[`leaf-${r.leaf}`] = {
-        transform: tf(lx, r.y - lift, 1, r.spin * (p - 0.5) * 2, w / 2, h / 2),
+        transform: tf(lx, r.y - lift, 1.36, r.spin * (p - 0.5) * 2, w / 2, h / 2),
         opacity: Math.min(1, Math.sin(p * Math.PI) * 2.2),
       }
     }
@@ -106,8 +106,8 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
     return `
 <clipPath id="${k.ref(`clip${i}`)}"><path ${k.n(`tear${i}`)} d="${tornShape(seed, 16)}"/></clipPath>
 <g ${k.n(`lip${i}`)}>
-  <path d="${tornShape(seed, 16, 9)}" fill="#1b1a12" opacity="0.32" filter="url(#${k.ref('shade')})"/>
-  <path d="${tornShape(seed + 3, 22, 7)}" fill="${PAPER}"/>
+  <path d="${tornShape(seed, 16, 16)}" fill="#1b1a12" opacity="0.32" filter="url(#${k.ref('shade')})"/>
+  <path d="${tornShape(seed + 3, 22, 14)}" fill="${PAPER}"/>
 </g>
 <g clip-path="url(#${k.ref(`clip${i}`)})">${shot(i + 1)}</g>`
   }).join('\n')
@@ -128,8 +128,9 @@ ${leaves}
 
 export const kaleOfTheWildScene: MotionScene = {
   cycle: CYCLE,
-  rest: 0.9,
-  fastForward: 2.2,
+  alignLeft: true,
+  rest: 6.95,
+  fastForward: 1.22,
   grain: 0.16,
   assets: {
     key: `${ASSET_ROOT}/kale/key.webp`,

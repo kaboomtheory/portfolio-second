@@ -17,10 +17,10 @@ const PAD = 22
 const STEP = MOD_H + GAP
 const LOOP = STEP * MODULES
 /** Page scroll speed, in page pixels per second. */
-const SPEED = 230
+const SPEED = 165
 const CYCLE = LOOP / SPEED
 /** The listing page lies on this plane. */
-const PLANE = 'translate(820 -130) rotate(24) skewX(-14) scale(0.66)'
+const PLANE = 'translate(808 -160) rotate(14) skewX(-6) scale(0.79)'
 const PAGE_H = 2200
 
 function frame(t: number): Frame {
@@ -52,14 +52,14 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   </g>
 </g>
 <rect width="1280" height="800" fill="url(#${k.ref('fade')})"/>
-<image href="${k.src('logo')}" x="70" y="372" width="440" height="56"/>
+<image href="${k.src('logo')}" x="144" y="374" width="396" height="52"/>
 `
 }
 
 export const emersonScene: MotionScene = {
   cycle: CYCLE,
-  rest: 0.6,
-  fastForward: 2.6,
+  rest: 0.18,
+  fastForward: 1.55,
   grain: 0.12,
   assets: {
     field: `${ASSET_ROOT}/emerson/field.webp`,
