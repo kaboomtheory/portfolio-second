@@ -36,6 +36,16 @@ python3 -I design/card-motion/prep_assets.py SRC_DIR astro/public/projects/motio
 The Retro Audio Kit photos are not in the repo, so that study loads them from
 the Sanity CDN at card size.
 
+## Texture and depth
+
+`tex/` holds three seamless tiles (plaster, paper, card stock) made by
+`textures.py`. `kit.ts` lays them over a study with `texture()` in an overlay
+or soft-light blend, and `vignette()` adds lens falloff. Each study also has its
+own depth: cast shadows on the LinkUp shapes and Retro Kit tiles, a second
+listing page behind Emerson's, haze between the Púchicafé ridges, a lifting
+paper edge on the Kale tears, a recessed window and glass reflections for
+Cubby, bevelled tiles and a shelf for the Victor crate.
+
 ## Preview renders
 
 ```sh

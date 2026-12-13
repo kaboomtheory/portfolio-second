@@ -8,7 +8,7 @@
  * shapes make room while a circle opens on the app in someone's hand, and
  * close back around the logo before they scatter and meet again.
  */
-import { ASSET_ROOT, ease, lerp, seeded, seg, tf } from './kit.ts'
+import { ASSET_ROOT, TEXTURES, ease, lerp, seeded, seg, texture, tf, vignette } from './kit.ts'
 import type { Frame, MotionScene } from './kit.ts'
 
 const CYCLE = 9.6
@@ -86,6 +86,7 @@ function frame(t: number): Frame {
 
   f.logo = { transform: tf(640, 400, lerp(1.46, 0.68, open)), opacity: 1 - open }
   f.window = { r: PHOTO.r * open }
+  f.far = { transform: tf(Math.sin(t * 0.5) * 10 - open * 20, Math.cos(t * 0.4) * 8) }
   f.rim = { r: PHOTO.r * open + 7, opacity: open > 0.01 ? 1 : 0 }
   f.photo = { transform: tf(PHOTO.x, PHOTO.y, lerp(1.25, 1.06, open) + 0.02 * seg(t, 3.9, 6.1), 0, 320, 320) }
   return f
@@ -101,22 +102,39 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
     <stop offset="1" stop-color="#4c3ff0"/>
   </radialGradient>
   <clipPath id="${k.ref('window')}"><circle ${k.n('window')} cx="${PHOTO.x}" cy="${PHOTO.y}"/></clipPath>
+  <linearGradient id="${k.ref('key')}" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.12"/>
+    <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+    <stop offset="1" stop-color="#140c6e" stop-opacity="0.2"/>
+  </linearGradient>
+  <filter id="${k.ref('cast')}" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#160e78" flood-opacity="0.42"/></filter>
   <filter id="${k.ref('lift')}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#1c1470" flood-opacity="0.35"/></filter>
 </defs>
 <rect width="1280" height="800" fill="url(#${k.ref('field')})"/>
+<rect width="1280" height="800" fill="url(#${k.ref('key')})"/>
+<g ${k.n('far')} fill="none" stroke="#8f86ff" opacity="0.5">
+  <circle cx="1010" cy="560" r="250" stroke-width="56"/>
+  <circle cx="300" cy="160" r="190" stroke-width="2"/>
+  <circle cx="300" cy="160" r="150" stroke-width="2"/>
+  <path d="M 520 820 A 240 240 0 0 1 1000 820" stroke-width="40"/>
+</g>
+${texture(k, 'tex-stock', { opacity: 0.4, tile: 200 })}
 <line ${k.n('thread')} x1="${PENDANT.x}" y1="${PENDANT.top}" x2="${PENDANT.x}" y2="${PENDANT.bottom}" stroke="${WHITE}" stroke-width="12" stroke-dasharray="${thread}"/>
 <circle ${k.n('rim')} cx="${PHOTO.x}" cy="${PHOTO.y}" fill="${WHITE}" filter="url(#${k.ref('lift')})"/>
 <g clip-path="url(#${k.ref('window')})">
   <g ${k.n('photo')}><image href="${k.src('photo')}" width="640" height="640"/></g>
 </g>
+<g filter="url(#${k.ref('cast')})">
 ${PARTS.map((p, i) => `<g ${k.n(`p${i}`)}>${p.art}</g>`).join('\n')}
+</g>
 <g stroke="${INK}" stroke-width="9" stroke-linecap="round" fill="none">
   <line ${k.n('link')} x1="${CONNECTOR.x0}" y1="${CONNECTOR.y0}" x2="${CONNECTOR.x1}" y2="${CONNECTOR.y0}" stroke-dasharray="${len}"/>
   <line ${k.n('drop')} x1="${CONNECTOR.x0}" y1="${CONNECTOR.y0}" x2="${CONNECTOR.x0}" y2="${CONNECTOR.y0 + CONNECTOR.drop}" stroke-dasharray="${CONNECTOR.drop}"/>
   <path ${k.n('arrow')} d="M ${CONNECTOR.x0 - 16} ${CONNECTOR.y0 + CONNECTOR.drop - 16} L ${CONNECTOR.x0} ${CONNECTOR.y0 + CONNECTOR.drop} L ${CONNECTOR.x0 + 16} ${CONNECTOR.y0 + CONNECTOR.drop - 16}" stroke-linejoin="round"/>
   <g ${k.n('knot')}><circle r="${CONNECTOR.ring}"/></g>
 </g>
-<g ${k.n('logo')}><image href="${k.src('logo')}" x="-210" y="-52" width="420" height="104"/></g>
+<g ${k.n('logo')}><image href="${k.src('logo')}" x="-210" y="-52" width="420" height="104" filter="url(#${k.ref('cast')})"/></g>
+${vignette(k, 0.35, '#1d1580')}
 `
 }
 
@@ -126,6 +144,7 @@ export const linkupScene: MotionScene = {
   fastForward: 1.16,
   grain: 0.1,
   assets: {
+    ...TEXTURES,
     logo: `${ASSET_ROOT}/linkup/logo.webp`,
     photo: `${ASSET_ROOT}/linkup/phone.webp`,
   },

@@ -7,7 +7,7 @@
  * engraving, then drops the type plate into register over it, while the
  * bottle it belongs to settles in beside the label.
  */
-import { ASSET_ROOT, ease, lerp, seg, tf } from './kit.ts'
+import { ASSET_ROOT, TEXTURES, ease, lerp, seg, texture, tf, vignette } from './kit.ts'
 import type { Frame, MotionScene } from './kit.ts'
 
 const WINES = [
@@ -64,6 +64,7 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   <g ${k.n(`${slot}-${w.key}`)} class="mt-isolate">
     <rect width="${PANEL_W}" height="800" fill="${w.paper}"/>
     <rect width="${PANEL_W}" height="800" fill="url(#${k.ref('fibre')})" opacity="0.5"/>
+    <rect width="${PANEL_W}" height="800" fill="url(#${k.ref('tooth')})" class="mt-overlay" opacity="0.55"/>
     <path d="M48 82V48H82 M518 48H552V82 M48 718V752H82 M518 752H552V718" fill="none" stroke="#39251a" stroke-width="2" opacity=".4"/>
     <g ${slot === 'over' ? k.n(`line-${w.key}`) : ''}><image class="mt-multiply" href="${k.src(`${w.key}-line`)}" x="${PLATE_X}" y="${PLATE_Y}" width="${PLATE_W}" height="${PLATE_H}"/></g>
     <g ${slot === 'over' ? k.n(`type-${w.key}`) : ''}><image class="mt-multiply" href="${k.src(`${w.key}-type`)}" x="${PLATE_X}" y="${PLATE_Y}" width="${PLATE_W}" height="${PLATE_H}"/></g>
@@ -72,6 +73,13 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
     <image ${k.n(`bottle-${slot}-${w.key}`)} href="${k.src(`bottle-${w.key}`)}" x="${PANEL_W}" y="0" width="760" height="800" preserveAspectRatio="xMidYMid slice"/>`).join('')
   return `
 <defs>
+  <pattern id="${k.ref('tooth')}" patternUnits="userSpaceOnUse" width="200" height="200"><image href="${k.src('tex-paper')}" width="200" height="200"/></pattern>
+  <linearGradient id="${k.ref('lift')}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a1d10" stop-opacity="0"/><stop offset="1" stop-color="#2a1d10" stop-opacity="0.35"/>
+  </linearGradient>
+  <linearGradient id="${k.ref('light')}" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a2410" stop-opacity="0.12"/>
+  </linearGradient>
   <linearGradient id="${k.ref('fibre')}" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
     <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
@@ -87,7 +95,10 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
 <g ${k.n('bottle')}>${bottles('over')}</g>
 <rect x="${PANEL_W}" width="46" height="800" fill="url(#${k.ref('edge')})"/>
 <g>${panel('under')}</g>
-<g ${k.n('sheet')}>${panel('over')}</g>
+<g ${k.n('sheet')}><rect y="-26" width="${PANEL_W}" height="30" fill="url(#${k.ref('lift')})"/>${panel('over')}</g>
+<rect width="${PANEL_W}" height="800" fill="url(#${k.ref('light')})"/>
+${texture(k, 'tex-paper', { opacity: 0.18, tile: 260, blend: 'soft-light' })}
+${vignette(k, 0.28, '#1a1410', 0.5, 0.5)}
 `
 }
 
@@ -96,11 +107,11 @@ export const radiantValleyScene: MotionScene = {
   rest: 3.8,
   fastForward: 1.28,
   grain: 0.2,
-  assets: Object.fromEntries(WINES.flatMap((w) => [
+  assets: { ...TEXTURES, ...Object.fromEntries(WINES.flatMap((w) => [
     [`${w.key}-line`, `${ASSET_ROOT}/radiant/${w.key}-line.webp`],
     [`${w.key}-type`, `${ASSET_ROOT}/radiant/${w.key}-type.webp`],
     [`bottle-${w.key}`, `${ASSET_ROOT}/radiant/bottle-${w.key}.webp`],
-  ])),
+  ])) },
   frame,
   markup,
 }

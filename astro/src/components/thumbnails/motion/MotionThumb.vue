@@ -189,6 +189,14 @@ onBeforeUnmount(() => {
   mix-blend-mode: screen;
 }
 
+.motion-thumb :deep(.mt-overlay) {
+  mix-blend-mode: overlay;
+}
+
+.motion-thumb :deep(.mt-soft-light) {
+  mix-blend-mode: soft-light;
+}
+
 .motion-thumb :deep(.mt-isolate) {
   isolation: isolate;
 }

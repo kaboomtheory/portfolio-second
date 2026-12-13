@@ -7,7 +7,7 @@
  * the moon) crosses the sky behind it, the bag's shadow swings with the
  * light, and the next roast slides along the shelf as the light changes.
  */
-import { ASSET_ROOT, ease, lerp, mix, seg, tf } from './kit.ts'
+import { ASSET_ROOT, TEXTURES, ease, lerp, mix, seeded, seg, texture, tf, vignette } from './kit.ts'
 import type { Frame, MotionScene } from './kit.ts'
 
 const CYCLE = 13.2
@@ -93,6 +93,12 @@ function frame(t: number): Frame {
   // Echo the ridges printed on each roast, in two depths of light.
   f.ridges = { transform: tf((lx - 640) * -0.075, 0), opacity: 0.46 + night * 0.24 }
   f.stars = { opacity: night }
+  MOTES.forEach((m, i) => {
+    const y = 80 + ((m.y - 80 - t * m.speed) % 560 + 560) % 560
+    const x = m.x + Math.sin(t * 0.6 + m.sway) * 14
+    const near = Math.max(0, 1 - Math.hypot(x - sx, y - sy) / 620)
+    f[`mote${i}`] = { cx: x, cy: y, opacity: (0.15 + 0.55 * near) * (1 - night * 0.7) }
+  })
   // Bags slide along the shelf: in from the right, out to the left.
   for (const roast of ROASTS) {
     const enter = ease.inOut(seg(t, roast.in, roast.in + SLIDE))
@@ -117,12 +123,24 @@ function frame(t: number): Frame {
   return f
 }
 
+/** Dust in the light: slow drifting specks, brighter by day. */
+const MOTE_RAND = seeded(77)
+const MOTES = Array.from({ length: 18 }, () => ({
+  x: 120 + MOTE_RAND() * 1040,
+  y: 80 + MOTE_RAND() * 560,
+  r: 1.6 + MOTE_RAND() * 2.6,
+  speed: 10 + MOTE_RAND() * 18,
+  sway: MOTE_RAND() * 6.28,
+}))
+
 function markup(k: Parameters<MotionScene['markup']>[0]) {
   const bag = (key: string) => `
 <g ${k.n(`shadow-${key}`)}><ellipse cx="0" cy="0" rx="${BAG_W * 0.62}" ry="18" fill="#2a160c" filter="url(#${k.ref('shadow')})"/></g>
 <g ${k.n(`bag-${key}`)}>
   <image href="${k.src(`bag-${key}`)}" width="${BAG_W}" height="${BAG_H}"/>
   <rect width="${BAG_W}" height="${BAG_H}" rx="10" fill="url(#${k.ref('bagshade')})"/>
+  <rect x="${BAG_W * 0.16}" width="${BAG_W * 0.14}" height="${BAG_H}" fill="url(#${k.ref('baggloss')})"/>
+  <rect width="${BAG_W}" height="${BAG_H * 0.07}" rx="10" fill="url(#${k.ref('crimp')})"/>
 </g>`
   return `
 <defs>
@@ -139,6 +157,24 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
     <stop offset="0.7" stop-color="#fff" stop-opacity="0"/>
     <stop offset="1" stop-color="#7a3d12" stop-opacity="0.16"/>
   </radialGradient>
+  <linearGradient id="${k.ref('ridgeA')}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe7b8"/><stop offset="1" stop-color="#e9a974"/>
+  </linearGradient>
+  <linearGradient id="${k.ref('ridgeB')}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6a3446"/><stop offset="1" stop-color="#2c1420"/>
+  </linearGradient>
+  <linearGradient id="${k.ref('ridgeC')}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3c1b2c"/><stop offset="1" stop-color="#1a0b14"/>
+  </linearGradient>
+  <linearGradient id="${k.ref('haze')}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe9c8" stop-opacity="0"/><stop offset="1" stop-color="#ffe9c8" stop-opacity="0.5"/>
+  </linearGradient>
+  <linearGradient id="${k.ref('baggloss')}" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="${k.ref('crimp')}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity="0.18"/><stop offset="0.6" stop-color="#fff" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </linearGradient>
   <linearGradient id="${k.ref('bagshade')}" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="#000" stop-opacity="0.12"/>
     <stop offset="0.18" stop-color="#000" stop-opacity="0"/>
@@ -170,14 +206,20 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
     <circle cx="19" cy="17" r="9" fill="#c3c8d6" opacity="0.4"/>
   </g>
   <g ${k.n('ridges')}>
-    <path fill="#ffdb9d" opacity=".43" d="M-90 522Q70 382 190 446T440 402T740 424Q822 454 945 356T1370 463V680H-90Z"/>
-    <path fill="#391c2b" opacity=".52" d="M-90 384Q62 418 203 518T534 507T830 539Q964 583 1100 477T1370 372V680H-90Z"/>
-    <path fill="#291323" opacity=".7" d="M-90 635Q100 541 325 595T717 596T1090 606T1370 497V680H-90Z"/>
+    <path fill="url(#${k.ref('ridgeA')})" opacity=".5" d="M-90 522Q70 382 190 446T440 402T740 424Q822 454 945 356T1370 463V680H-90Z"/>
+    <rect y="330" width="1280" height="350" fill="url(#${k.ref('haze')})" opacity="0.55"/>
+    <path fill="url(#${k.ref('ridgeB')})" opacity=".58" d="M-90 384Q62 418 203 518T534 507T830 539Q964 583 1100 477T1370 372V680H-90Z"/>
+    <rect y="480" width="1280" height="200" fill="url(#${k.ref('haze')})" opacity="0.4"/>
+    <path fill="url(#${k.ref('ridgeC')})" opacity=".86" d="M-90 635Q100 541 325 595T717 596T1090 606T1370 497V680H-90Z"/>
   </g>
 </g>
 ${bag('dark')}
 ${bag('medium')}
 ${bag('light')}
+<g ${k.n('motes')} fill="#fff6dc">${MOTES.map((m, i) => `<circle data-n="mote${i}" r="${m.r}"/>`).join('')}</g>
+${texture(k, 'tex-paper', { opacity: 0.45, tile: 240 })}
+${texture(k, 'tex-plaster', { opacity: 0.25, tile: 520, blend: 'soft-light' })}
+${vignette(k, 0.4, '#1a0d08', 0.5, 0.45)}
 `
 }
 
@@ -187,6 +229,7 @@ export const puchicafeScene: MotionScene = {
   fastForward: 1.28,
   grain: 0.2,
   assets: {
+    ...TEXTURES,
     'wall-light': `${ASSET_ROOT}/puchicafe/wall-light.webp`,
     'wall-medium': `${ASSET_ROOT}/puchicafe/wall-medium.webp`,
     'wall-dark': `${ASSET_ROOT}/puchicafe/wall-dark.webp`,

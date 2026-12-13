@@ -6,7 +6,7 @@
  * night sky, the way the poster calls its hero. The eyes look up at it, hop
  * with excitement, and settle again as the signal fades.
  */
-import { ASSET_ROOT, ease, envelope, lerp, seg, tf } from './kit.ts'
+import { ASSET_ROOT, TEXTURES, ease, envelope, lerp, seg, texture, tf, vignette } from './kit.ts'
 import type { Frame, MotionScene } from './kit.ts'
 
 const SLATE = '#323249'
@@ -59,6 +59,8 @@ function frame(t: number): Frame {
   f.disc = { transform: tf(SIGNAL.x, SIGNAL.y, lerp(0.7, 1, ease.outBack(signal, 1.2)), lerp(-14, 0, signal)), opacity: signal }
   f.halo = { opacity: signal * 0.55 }
   f.spill = { opacity: signal * 0.07 }
+  f.rim = { opacity: signal * 0.35 }
+  f.pool = { opacity: 0.05 + look * 0.05 }
   return f
 }
 
@@ -96,10 +98,17 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
     <stop offset="0" stop-color="#000" stop-opacity="0"/>
     <stop offset="1" stop-color="#000" stop-opacity="0.28"/>
   </linearGradient>
+  <linearGradient id="${k.ref('inset')}" x1="0" y1="0" x2="0.6" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity="0.45"/>
+    <stop offset="0.35" stop-color="#000" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="${k.ref('bloom')}" x="-80%" y="-200%" width="260%" height="500%"><feGaussianBlur stdDeviation="40"/></filter>
   <filter id="${k.ref('blur')}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
   <filter id="${k.ref('soft')}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
 </defs>
 <rect width="1280" height="800" fill="url(#${k.ref('sky')})"/>
+${texture(k, 'tex-plaster', { opacity: 0.3, tile: 300 })}
+<path d="${WIN_PATH}" transform="translate(14 22)" fill="#05060d" opacity="0.55" filter="url(#${k.ref('blur')})"/>
 <clipPath id="${k.ref('glass')}"><path d="${WIN_PATH}"/></clipPath>
 <path d="${WIN_PATH}" fill="#2f2f3b" stroke="#5a5a72" stroke-width="16"/>
 <g clip-path="url(#${k.ref('glass')})">
@@ -125,18 +134,28 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
       <path d="M 8 3 Q 19 -15 30 3"/>
     </g>
   </g>
+  <rect x="${WIN.x}" y="${WIN.top}" width="${WIN.w}" height="${WIN.sill - WIN.top}" fill="url(#${k.ref('inset')})"/>
+  <polygon points="${WIN.x + 40},${WIN.sill} ${WIN.x + 130},${WIN.sill} ${WIN.x + WIN.w},${WIN.top + 150} ${WIN.x + WIN.w},${WIN.top + 60}" fill="#fff" opacity="0.06"/>
+  <polygon points="${WIN.x + 150},${WIN.sill} ${WIN.x + 175},${WIN.sill} ${WIN.x + WIN.w},${WIN.top + 250} ${WIN.x + WIN.w},${WIN.top + 222}" fill="#fff" opacity="0.05"/>
 </g>
+<path ${k.n('rim')} d="${WIN_PATH}" fill="none" stroke="${LIGHT}" stroke-width="3"/>
 <g stroke="#5a5a72" stroke-width="7" fill="none">
   <line x1="${WIN.x + WIN.w / 2}" y1="${WIN.sill - 106}" x2="${WIN.x + WIN.w / 2}" y2="${WIN.sill}"/>
   <line x1="${WIN.x}" y1="${WIN.sill - 106}" x2="${WIN.x + WIN.w}" y2="${WIN.sill - 106}"/>
 </g>
+<rect x="${WIN.x - 30}" y="${WIN.sill + 26}" width="${WIN.w + 60}" height="18" rx="9" fill="#05060d" opacity="0.5" filter="url(#${k.ref('soft')})"/>
 <rect x="${WIN.x - 36}" y="${WIN.sill + 2}" width="${WIN.w + 72}" height="26" rx="13" fill="#56566c"/>
+<rect x="${WIN.x - 30}" y="${WIN.sill + 3}" width="${WIN.w + 60}" height="5" rx="2.5" fill="#8a8aa6" opacity="0.6"/>
 <polygon ${k.n('spill')} points="${WIN.x},${WIN.sill + 30} ${WIN.x + WIN.w},${WIN.sill + 30} ${WIN.x + WIN.w - 260},800 ${WIN.x - 420},800" fill="${LIGHT}"/>
 <rect x="0" y="640" width="1280" height="160" fill="url(#${k.ref('floor')})"/>
+${vignette(k, 0.55, '#06070f', 0.4, 0.45)}
+<ellipse ${k.n('pool')} cx="${(EYE_X[0] + EYE_X[1]) / 2}" cy="${EYE_Y + 40}" rx="420" ry="150" fill="${GREEN}" filter="url(#${k.ref('blur')})"/>
 ${EYE_X.map((_, i) => `<g ${k.n(`eye${i}`)} fill="${GREEN}">
   <ellipse data-n="glow${i}" cx="0" cy="${EYE_H * 0.45}" rx="${EYE_W * 0.95}" ry="${EYE_H * 0.7}" filter="url(#${k.ref('blur')})" opacity="0.32"/>
+  <ellipse cx="0" cy="${EYE_H * 0.4}" rx="${EYE_W * 1.6}" ry="${EYE_H * 1.5}" filter="url(#${k.ref('bloom')})" opacity="0.14"/>
   <path d="${EYE_PATH}"/>
 </g>`).join('\n')}
+<image href="${k.src('wordmark')}" x="${(EYE_X[0] + EYE_X[1]) / 2 - 175}" y="531" width="350" height="137" preserveAspectRatio="xMidYMid meet" opacity="0.35" filter="url(#${k.ref('soft')})"/>
 <image href="${k.src('wordmark')}" x="${(EYE_X[0] + EYE_X[1]) / 2 - 175}" y="523" width="350" height="137" preserveAspectRatio="xMidYMid meet"/>
 `
 }
@@ -146,7 +165,7 @@ export const cubbyScene: MotionScene = {
   rest: 3.68,
   fastForward: 1.22,
   grain: 0.12,
-  assets: { wordmark: `${ASSET_ROOT}/cubby/wordmark.webp` },
+  assets: { wordmark: `${ASSET_ROOT}/cubby/wordmark.webp`, ...TEXTURES },
   frame,
   markup,
 }
