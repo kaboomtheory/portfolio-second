@@ -16,7 +16,7 @@ import {
  * Renders the resting frame on the server, so the grid shows a finished image
  * before any script runs. On the client it plays only while the card is on
  * screen: the tape pays out the first time the card scrolls in, then the
- * cassette plays on a loop with a rest between plays. Hovering or focusing
+ * speaker plays on a loop with a rest between plays. Hovering or focusing
  * the card's link fast-forwards it. With reduced motion it stays on the
  * resting frame.
  */
@@ -26,9 +26,10 @@ const props = defineProps<{
 
 const REST = -0.3
 const SPEAKER_SRC = '/projects/victor-cassette/speaker.webp'
+const BACKDROP_SRC = '/projects/victor-cassette/backdrop.webp'
 
 const id = `vc-${useId().replace(/[^\w-]/g, '')}`
-const markup = buildMarkup(sceneAt(REST), { speakerHref: SPEAKER_SRC, id })
+const markup = buildMarkup(sceneAt(REST), { speakerHref: SPEAKER_SRC, backdropHref: BACKDROP_SRC, id })
 const svgRef = ref<SVGSVGElement | null>(null)
 
 let teardown: (() => void) | null = null
@@ -155,7 +156,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #dc902e;
+  background: #d99a45;
   pointer-events: none;
 }
 

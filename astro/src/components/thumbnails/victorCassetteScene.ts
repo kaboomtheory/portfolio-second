@@ -12,7 +12,7 @@
  *   -2.4 .. -0.6  intro: tape pays out of the cassette, the staff draws on,
  *                 the notes pop in (only when the card scrolls into view)
  *   -0.6 ..  0    rest
- *    0   ..  5.6  play: press-play click, reels catch, tape runs, notes ride
+ *    0   ..  5.6  play: press-play click, tape runs, notes ride
  *                 the staff out of the cassette, rings ripple
  *    5.6 ..  7.2  rest, then the cycle repeats
  */
@@ -49,6 +49,18 @@ const NOTE_COLORS = { gold: '#ffd36b', coral: '#ff7d66', sky: '#7fd6f5' }
 const SIDES = [1, -1] as const
 const RING_COUNT = 12
 /** Notes that ride each staff, with their place on it (in staff steps). */
+/** Motes of light at rest, in scene units. */
+const MOTES = [
+  { near: false, x: 420, y: 120, r: 7, opacity: 0.5 },
+  { near: false, x: 930, y: 90, r: 5, opacity: 0.45 },
+  { near: false, x: 1040, y: 300, r: 9, opacity: 0.35 },
+  { near: false, x: 300, y: 560, r: 6, opacity: 0.4 },
+  { near: false, x: 860, y: 640, r: 4, opacity: 0.45 },
+  { near: false, x: 560, y: 70, r: 4, opacity: 0.5 },
+  { near: true, x: 70, y: 110, r: 30, opacity: 0.32 },
+  { near: true, x: 1215, y: 690, r: 38, opacity: 0.26 },
+  { near: true, x: 1190, y: 120, r: 18, opacity: 0.3 },
+]
 const RIDERS = [
   { pitch: -1, pair: false, offset: 0, color: NOTE_COLORS.coral },
   { pitch: 1.5, pair: false, offset: 1 / 3, color: NOTE_COLORS.sky },
@@ -69,7 +81,9 @@ export interface SceneState {
   riders: { key: string, pair: boolean, color: string, x: number, y: number, angle: number, scale: number, opacity: number }[]
   shadow: { scaleX: number, opacity: number }
   product: { x: number, y: number, angle: number, scale: number }
-  reels: [number, number]
+  /** Light motes at two depths; `near` ones sit in front of the speaker. */
+  motes: { key: string, near: boolean, x: number, y: number, r: number, opacity: number }[]
+  backdrop: { x: number, y: number }
 }
 
 // ---------------------------------------------------------------- easing
@@ -236,7 +250,7 @@ export function sceneAt(clock: number): SceneState {
       const base = (j * 10 + ripple) % (RING_COUNT * 10)
       const radius = 129 + base + 5 * b - (1 - open) * 14
       const edge = Math.min(1, base / 14, (RING_COUNT * 10 - base) / 14)
-      rings.push({ side, j, r: radius, opacity: 0.3 * open * lerp(1, edge, smooth(p * 3)) })
+      rings.push({ side, j, r: radius, opacity: 0.24 * open * lerp(1, edge, smooth(p * 3)) })
     }
   }
 
@@ -300,13 +314,19 @@ export function sceneAt(clock: number): SceneState {
     scale: 0.525 * (1 + 0.03 * p + 0.015 * b - 0.012 * press),
   }
 
-  // Reels: catch with a small back tick, then wind through whole spoke steps.
-  const spoke = 60
-  const unwind = intro < 1 ? (easeOut(intro / 0.7) - 1) * spoke * 6 : 0
-  const reels: [number, number] = [
-    unwind + r * spoke * 24 - 6 * press,
-    unwind * 0.8 + r * spoke * 18 - 6 * press,
-  ]
+  // Motes of light drift in the warm air; the near ones move further, for depth.
+  const motes = MOTES.map((m, i) => {
+    const drift = p * Math.sin((TAU * tp) / 2.8 + i * 1.7)
+    const lift = p * Math.sin((TAU * tp) / 5.6 + i)
+    return {
+      key: `${i}`,
+      near: m.near,
+      x: m.x + drift * (m.near ? 16 : 7),
+      y: m.y - lift * (m.near ? 24 : 10),
+      r: m.r * (1 + 0.08 * b),
+      opacity: m.opacity * smooth((intro - 0.4 - i * 0.03) / 0.4) * (1 + 0.25 * p * Math.sin((TAU * tp) / 1.4 + i)),
+    }
+  })
 
   return {
     intro,
@@ -319,7 +339,9 @@ export function sceneAt(clock: number): SceneState {
     riders,
     shadow: { scaleX: 1 - 0.1 * p + 0.05 * press, opacity: 1 - 0.25 * p + 0.15 * press },
     product,
-    reels,
+    motes,
+    // The wall drifts a touch against the speaker while it plays.
+    backdrop: { x: -6 * sway * p, y: 4 * p * swayCos },
   }
 }
 
@@ -369,8 +391,10 @@ export function dynamicAttributes(s: SceneState): Record<string, Attrs> {
   }
   const pr = s.product
   out.product = { transform: `${transform(pr.x, pr.y, pr.angle, pr.scale)} translate(-790 -498)` }
-  out['reel-0'] = { transform: `translate(481 452) rotate(${fmt(s.reels[0])})` }
-  out['reel-1'] = { transform: `translate(1096 452) rotate(${fmt(s.reels[1])})` }
+  out.backdrop = { transform: `translate(${fmt(s.backdrop.x)} ${fmt(s.backdrop.y)}) translate(640 400) scale(1.03) translate(-640 -400)` }
+  for (const m of s.motes) {
+    out[`mote-${m.key}`] = { cx: fmt(m.x), cy: fmt(m.y), r: fmt(m.r), opacity: fmt(m.opacity), ...hidden(m.opacity > 0.01) }
+  }
   return out
 }
 
@@ -380,30 +404,27 @@ const el = (tag: string, key: string, dyn: Record<string, Attrs>, rest: string, 
 
 const SINGLE_NOTE = '<ellipse rx="14" ry="10.08" transform="rotate(-18.33)"/><rect x="6" y="-49" width="7" height="49"/><path d="M12 -49C14 -37 40 -37 23 -15C28 -30 14 -27 12 -31Z"/>'
 const PAIR_NOTE = '<ellipse rx="14" ry="10.08" transform="rotate(-18.33)"/><rect x="6" y="-49" width="7" height="49"/><g transform="translate(34 -6)"><ellipse rx="14" ry="10.08" transform="rotate(-18.33)"/><rect x="6" y="-49" width="7" height="49"/></g><path d="M6 -49L47 -56V-42L6 -35Z"/>'
-/** The molded black hub behind each window of the speaker, with its six drive teeth. */
-const REEL_BODY = '<circle r="74" fill="#1e1c1d"/><circle r="74" fill="none" stroke="#2f2b2d" stroke-width="3"/><circle r="44" fill="none" stroke="#2c292a" stroke-width="4"/>'
-  + [0, 60, 120, 180, 240, 300].map((a) => `<rect transform="rotate(${a})" x="-5" y="-33" width="10" height="13" rx="2" fill="#48424a"/>`).join('')
-  + '<circle r="17" fill="#0b0a0b"/><circle r="17" fill="none" stroke="#3a3639" stroke-width="2"/>'
-
 /**
  * The inner markup of a `<svg viewBox="0 0 1280 800">` for one state.
  * `id` keeps gradient ids unique when the scene appears more than once.
  */
-export function buildMarkup(s: SceneState, options: { speakerHref: string, id: string }) {
+export function buildMarkup(s: SceneState, options: { speakerHref: string, backdropHref: string, id: string }) {
   const dyn = dynamicAttributes(s)
   const { id } = options
   const parts: string[] = []
   parts.push(
     '<defs>',
-    // Warm amber into sea green, with a pool of light behind the speaker, as in the Victor key art.
-    `<linearGradient id="${id}-ground" x2="1" y2="1"><stop stop-color="#c4680f"/><stop offset=".42" stop-color="#dc902e"/><stop offset=".74" stop-color="#cdb072"/><stop offset="1" stop-color="#8bc6ae"/></linearGradient>`,
-    `<radialGradient id="${id}-light" gradientUnits="userSpaceOnUse" cx="600" cy="300" r="640"><stop stop-color="#ffe6b0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/></radialGradient>`,
+    `<radialGradient id="${id}-mote"><stop stop-color="#fff4dc" stop-opacity=".95"/><stop offset=".45" stop-color="#fff4dc" stop-opacity=".45"/><stop offset="1" stop-color="#fff4dc" stop-opacity="0"/></radialGradient>`,
     `<filter id="${id}-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="soft"/><feMerge><feMergeNode in="soft"/><feMergeNode in="soft"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
-    `<radialGradient id="${id}-shade"><stop stop-color="#401206" stop-opacity=".32"/><stop offset="1" stop-color="#401206" stop-opacity="0"/></radialGradient>`,
+    `<radialGradient id="${id}-shade"><stop stop-color="#3a1f0c" stop-opacity=".42"/><stop offset="1" stop-color="#401206" stop-opacity="0"/></radialGradient>`,
     '</defs>',
-    `<rect width="1280" height="800" fill="url(#${id}-ground)"/>`,
-    `<rect width="1280" height="800" fill="url(#${id}-light)"/>`,
+    // Plastered wall in amber light over a sea-green table (design/victor-cassette/preview/backdrop.py).
+    el('image', 'backdrop', dyn, ` href="${options.backdropHref}" width="1280" height="800" preserveAspectRatio="none"`),
   )
+
+  const motes = (near: boolean) => s.motes.filter((m) => m.near === near)
+    .map((m) => el('circle', `mote-${m.key}`, dyn, ` fill="url(#${id}-mote)"`)).join('')
+  parts.push(`<g>${motes(false)}</g>`)
 
   for (const side of SIDES) {
     const rings = Array.from({ length: RING_COUNT }, (_, j) =>
@@ -436,9 +457,9 @@ export function buildMarkup(s: SceneState, options: { speakerHref: string, id: s
 
   parts.push(el('g', 'product', dyn, '', [
     `<image href="${options.speakerHref}" width="1580" height="995"/>`,
-    el('g', 'reel-0', dyn, '', REEL_BODY),
-    el('g', 'reel-1', dyn, '', REEL_BODY),
   ].join('')))
+
+  parts.push(`<g>${motes(true)}</g>`)
 
   return parts.join('')
 }

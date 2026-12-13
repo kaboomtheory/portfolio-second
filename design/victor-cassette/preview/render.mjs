@@ -18,12 +18,16 @@ const scene = await import(resolve('astro/src/components/thumbnails/victorCasset
 const out = resolve(process.argv[2] ?? 'victor-preview')
 mkdirSync(out, { recursive: true })
 // The speaker goes in as a data URI so each frame file stands alone.
-const speakerPath = process.env.SPEAKER_PNG ?? resolve('design/victor-cassette/speaker.png')
+const speakerPath = process.env.SPEAKER_PNG ?? resolve('design/victor-cassette/speaker-victor-logo.png')
 const speaker = `data:image/png;base64,${readFileSync(speakerPath).toString('base64')}`
+// librsvg reads PNG, so the WebP backdrop is converted once.
+const backdropPng = join(out, 'backdrop.png')
+execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', resolve('astro/public/projects/victor-cassette/backdrop.webp'), backdropPng])
+const backdrop = `data:image/png;base64,${readFileSync(backdropPng).toString('base64')}`
 
 const svg = (clock) =>
   '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">'
-  + scene.buildMarkup(scene.sceneAt(clock), { speakerHref: speaker, id: 'vc' })
+  + scene.buildMarkup(scene.sceneAt(clock), { speakerHref: speaker, backdropHref: backdrop, id: 'vc' })
   + '</svg>'
 
 // Same clock rules as the card: the second play runs at fast-forward speed
