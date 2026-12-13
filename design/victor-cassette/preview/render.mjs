@@ -25,9 +25,10 @@ const backdropPng = join(out, 'backdrop.png')
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', resolve('astro/public/projects/victor-cassette/backdrop.webp'), backdropPng])
 const backdrop = `data:image/png;base64,${readFileSync(backdropPng).toString('base64')}`
 
+const STYLE = '<style>.vc-screen{mix-blend-mode:screen}</style>'
 const svg = (clock) =>
   '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">'
-  + scene.buildMarkup(scene.sceneAt(clock), { speakerHref: speaker, backdropHref: backdrop, id: 'vc' })
+  + STYLE + scene.buildMarkup(scene.sceneAt(clock), { speakerHref: speaker, backdropHref: backdrop, id: 'vc' })
   + '</svg>'
 
 // Same clock rules as the card: the second play runs at fast-forward speed

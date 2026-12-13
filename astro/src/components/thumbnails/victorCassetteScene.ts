@@ -417,6 +417,11 @@ export function buildMarkup(s: SceneState, options: { speakerHref: string, backd
     `<radialGradient id="${id}-mote"><stop stop-color="#fff4dc" stop-opacity=".95"/><stop offset=".45" stop-color="#fff4dc" stop-opacity=".45"/><stop offset="1" stop-color="#fff4dc" stop-opacity="0"/></radialGradient>`,
     `<filter id="${id}-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="soft"/><feMerge><feMergeNode in="soft"/><feMergeNode in="soft"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
     `<radialGradient id="${id}-shade"><stop stop-color="#3a1f0c" stop-opacity=".42"/><stop offset="1" stop-color="#401206" stop-opacity="0"/></radialGradient>`,
+    // Depth: the tape ribbons cast a soft shadow on the wall, the far rings sit slightly out of focus.
+    `<filter id="${id}-cast" filterUnits="userSpaceOnUse" x="-40" y="-40" width="1360" height="880"><feColorMatrix type="matrix" values="0 0 0 0 .16  0 0 0 0 .07  0 0 0 0 .02  0 0 0 .6 0"/><feGaussianBlur stdDeviation="9"/></filter>`,
+    `<filter id="${id}-far" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.4"/></filter>`,
+    `<radialGradient id="${id}-key" cx=".22" cy=".12" r=".7"><stop stop-color="#fff1cf" stop-opacity=".38"/><stop offset="1" stop-color="#fff1cf" stop-opacity="0"/></radialGradient>`,
+    `<radialGradient id="${id}-vig" cx=".5" cy=".48" r=".78"><stop offset=".5" stop-color="#2a1205" stop-opacity="0"/><stop offset="1" stop-color="#2a1205" stop-opacity=".5"/></radialGradient>`,
     '</defs>',
     // Plastered wall in amber light over a sea-green table (design/victor-cassette/preview/backdrop.py).
     el('image', 'backdrop', dyn, ` href="${options.backdropHref}" width="1280" height="800" preserveAspectRatio="none"`),
@@ -429,7 +434,11 @@ export function buildMarkup(s: SceneState, options: { speakerHref: string, backd
   for (const side of SIDES) {
     const rings = Array.from({ length: RING_COUNT }, (_, j) =>
       el('circle', `ring-${side}-${j}`, dyn, ` cx="660" cy="410" stroke="${LIGHT}" stroke-width="3"`)).join('')
-    parts.push(`<g transform="translate(640 400) rotate(${side === 1 ? 0 : 180})" fill="none">${rings}</g>`)
+    parts.push(`<g transform="translate(640 400) rotate(${side === 1 ? 0 : 180})" fill="none" filter="url(#${id}-far)">${rings}</g>`)
+  }
+  // The ribbons' shadows, drawn from the ribbons themselves so they follow every frame.
+  for (const side of SIDES) {
+    parts.push(`<g filter="url(#${id}-cast)"><g transform="translate(652 422) rotate(${side === 1 ? 0 : 180})"><use href="#${id}-ribbon-${side === 1 ? 'r' : 'l'}"/></g></g>`)
   }
   for (const side of SIDES) {
     const order = side === 1 ? [...STRIPE_COLORS].reverse() : STRIPE_COLORS
@@ -441,7 +450,7 @@ export function buildMarkup(s: SceneState, options: { speakerHref: string, backd
       el('path', `staff-${side}-${j}`, dyn, ` stroke="${LIGHT}" stroke-opacity=".75" stroke-width="2.5"`)).join('')
     parts.push(
       `<g transform="translate(640 400) rotate(${side === 1 ? 0 : 180})" fill="none">`,
-      stripes,
+      `<g id="${id}-ribbon-${side === 1 ? 'r' : 'l'}">${stripes}</g>`,
       el('g', `tape-${side}`, dyn, '', tape),
       staff,
       '</g>',
@@ -460,6 +469,7 @@ export function buildMarkup(s: SceneState, options: { speakerHref: string, backd
   ].join('')))
 
   parts.push(`<g>${motes(true)}</g>`)
+  parts.push(`<rect width="1280" height="800" fill="url(#${id}-key)" class="vc-screen"/>`, `<rect width="1280" height="800" fill="url(#${id}-vig)"/>`)
 
   return parts.join('')
 }

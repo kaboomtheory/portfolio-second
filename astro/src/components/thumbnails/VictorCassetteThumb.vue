@@ -166,6 +166,11 @@ onBeforeUnmount(() => {
   height: 100%;
 }
 
+/* Warm key light over the scene (the SVG is injected, so this is not scoped). */
+.victor-thumb :deep(.vc-screen) {
+  mix-blend-mode: screen;
+}
+
 /* Fine grain over the flat vector layers, like the reference render. */
 .victor-thumb__grain {
   position: absolute;
