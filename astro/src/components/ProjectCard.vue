@@ -5,6 +5,7 @@ import { useCardTilt } from '~/composables/useCardTilt'
 import AppIcon from '~/components/AppIcon.vue'
 import NuxtLink from '~/components/NuxtLink.vue'
 import SanityImage from '~/components/SanityImage.vue'
+import { animatedThumbnailFor } from '~/components/thumbnails'
 import type { ProjectItem } from '~/types/project'
 
 const props = defineProps<{
@@ -15,6 +16,9 @@ const props = defineProps<{
 const projectHref = computed(() => `/projects/${props.project.slug}`)
 
 const hasThumbnail = computed(() => Boolean(props.project.thumbnail))
+const animatedThumbnail = computed(() => animatedThumbnailFor(props.project.slug))
+/** The animated thumbnail draws its own resting frame, so it needs no loading skeleton. */
+const waitsForImage = computed(() => hasThumbnail.value && !animatedThumbnail.value)
 const visibleTags = computed(() => (props.project.tags ?? []).slice(0, 4))
 const summaryText = computed(() => props.project.summary?.trim())
 const clientLine = computed(() => props.project.client?.trim() ?? '')
@@ -42,7 +46,7 @@ const imageLoaded = ref(false)
 useCardTilt(mediaHostRef, mediaTiltRef)
 
 watch(
-  hasThumbnail,
+  waitsForImage,
   (value) => {
     imageLoaded.value = !value
   },
@@ -69,13 +73,19 @@ function handleImageLoad() {
         class="project-card__media work-media-frame"
         :class="{ 'project-card__media--loaded': imageLoaded }"
       >
-        <div v-if="hasThumbnail" class="project-card__media-skeleton" aria-hidden="true" />
+        <div v-if="waitsForImage" class="project-card__media-skeleton" aria-hidden="true" />
         <div
           ref="mediaTiltRef"
           class="project-card__media-tilt"
         >
+          <component
+            :is="animatedThumbnail"
+            v-if="animatedThumbnail"
+            :label="project.name"
+            class="project-card__image project-card__image--loaded"
+          />
           <SanityImage
-            v-if="hasThumbnail"
+            v-else-if="hasThumbnail"
             :src="project.thumbnail"
             :alt="project.name"
             sizes="(max-width: 719px) calc(100vw - 2rem), (max-width: 1120px) calc((100vw - 4rem) / 3), 21rem"
