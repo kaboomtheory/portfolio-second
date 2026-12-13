@@ -8,7 +8,7 @@
  * tiles. The front sleeve tips forward, the stack steps up, and the next
  * one is on top, starting and ending on the Victor logo sleeve.
  */
-import { ASSET_ROOT, ease, lerp, seg } from './kit.ts'
+import { ASSET_ROOT, TEXTURES, ease, lerp, seg, texture, vignette } from './kit.ts'
 import type { Frame, MotionScene } from './kit.ts'
 
 const BROWN = '#2b1b10'
@@ -84,7 +84,9 @@ function frame(t: number): Frame {
 
 function markup(k: Parameters<MotionScene['markup']>[0]) {
   const tiles = (grid: string[][], x0: number) => grid.map((row, y) => row.map((c, x) =>
-    `<rect x="${x0 + x * TILE}" y="${70 + y * TILE}" width="${TILE + 1}" height="${TILE + 1}" fill="${c}"/>`).join('')).join('')
+    `<rect x="${x0 + x * TILE}" y="${70 + y * TILE}" width="${TILE + 1}" height="${TILE + 1}" fill="${c}"/>`
+    + `<path d="M${x0 + x * TILE + 2} ${70 + (y + 1) * TILE - 2} V${70 + y * TILE + 2} H${x0 + (x + 1) * TILE - 2}" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="3"/>`
+    + `<path d="M${x0 + x * TILE + 2} ${70 + (y + 1) * TILE - 1.5} H${x0 + (x + 1) * TILE - 1.5} V${70 + y * TILE + 2}" fill="none" stroke="#000" stroke-opacity="0.3" stroke-width="3"/>`).join('')).join('')
   const sleeveArt = (s: string) => s === 'logo'
     ? `<rect width="${SIZE}" height="${SIZE}" fill="${BROWN}"/>
        <image href="${k.src('logo')}" x="${SIZE * 0.17}" y="${SIZE * 0.24}" width="${SIZE * 0.66}" height="${SIZE * 0.45}"/>`
@@ -96,6 +98,8 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   <rect x="-3" y="-3" width="${SIZE + 6}" height="${SIZE + 6}" fill="#000" opacity="0.35" filter="url(#${k.ref('edge')})"/>
   ${SLEEVES.map((s) => `<g ${k.n(`s${r}-${s}`)}>${sleeveArt(s)}</g>`).join('')}
   <rect width="${SIZE}" height="${SIZE}" fill="url(#${k.ref('sheen')})"/>
+  <rect width="${SIZE}" height="3" fill="#fff" opacity="0.22"/>
+  <rect x="${SIZE - 3}" width="3" height="${SIZE}" fill="#000" opacity="0.25"/>
   <rect ${k.n(`shade${r}`)} width="${SIZE}" height="${SIZE}" fill="#120a05"/>
 </g>`
   const slots = Array.from({ length: N }, (_, r) => slot(N - 1 - r)).join('')
@@ -116,6 +120,10 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
     <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
     <stop offset="1" stop-color="#000" stop-opacity="0.45"/>
   </linearGradient>
+  <linearGradient id="${k.ref('shelf')}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4a2f1b"/>
+    <stop offset="1" stop-color="#160c06"/>
+  </linearGradient>
   <radialGradient id="${k.ref('pool')}" cx="0.5" cy="0.4" r="0.55">
     <stop offset="0" stop-color="#5a3a22" stop-opacity="0.75"/>
     <stop offset="1" stop-color="#5a3a22" stop-opacity="0"/>
@@ -128,11 +136,16 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
 <g ${k.n('tilesR')} opacity="0.72">${tiles(TILES_RIGHT, 1280 - 3 * TILE + 40)}</g>
 <rect x="${1280 / 2 - 330}" width="660" height="800" fill="${BROWN}"/>
 <rect x="${1280 / 2 - 330}" width="660" height="800" fill="url(#${k.ref('pool')})"/>
+<rect y="${BASE - 6}" width="1280" height="${800 - BASE + 6}" fill="url(#${k.ref('shelf')})"/>
+<rect y="${BASE - 6}" width="1280" height="2" fill="#c08a5a" opacity="0.25"/>
 <rect width="1280" height="800" fill="url(#${k.ref('vign')})"/>
 <ellipse ${k.n('floor')} cx="600" cy="${BASE + 10}" rx="495" ry="22" fill="#000" filter="url(#${k.ref('floorblur')})"/>
 <g ${k.n('record')}>
+  <circle cx="18" cy="26" r="288" fill="#000" opacity="0.45" filter="url(#${k.ref('edge')})"/>
   <circle r="285" fill="${k.url('vinyl')}" stroke="#0a090b" stroke-width="6"/>
   ${grooves}
+  <path d="M -200 -190 A 276 276 0 0 1 150 -232" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 200 190 A 276 276 0 0 1 -150 232" fill="none" stroke="#fff" stroke-opacity="0.08" stroke-width="8" stroke-linecap="round"/>
   <g ${k.n('label')}>
     <circle r="101" fill="#f05c51"/>
     <circle r="90" fill="none" stroke="#ffdfa9" stroke-width="3"/>
@@ -141,6 +154,9 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   </g>
 </g>
 ${slots}
+${texture(k, 'tex-stock', { opacity: 0.38, tile: 220 })}
+${texture(k, 'tex-plaster', { opacity: 0.22, tile: 420, blend: 'soft-light' })}
+${vignette(k, 0.5, '#0b0604', 0.45, 0.5)}
 `
 }
 
@@ -151,6 +167,7 @@ export const victorEcommerceScene: MotionScene = {
   grain: 0.16,
   assets: {
     logo: `${ASSET_ROOT}/victor/logo.webp`,
+    ...TEXTURES,
     ...Object.fromEntries(SLEEVES.filter((s) => s !== 'logo').map((s) => [s, `${ASSET_ROOT}/victor/sleeve-${s}.webp`])),
   },
   frame,

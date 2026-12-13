@@ -6,7 +6,7 @@
  * flavour's flat lay (wasabi ginger, lemon pepper, mango habanero) and back,
  * and a few of the brand's line-drawn leaves ride along on the tear.
  */
-import { ASSET_ROOT, ease, lerp, seeded, seg, tf } from './kit.ts'
+import { ASSET_ROOT, TEXTURES, ease, lerp, seeded, seg, texture, tf, vignette } from './kit.ts'
 import type { Frame, MotionScene } from './kit.ts'
 
 const SHOTS = ['key', 'wasabi', 'lemon', 'mango', 'key'] as const
@@ -67,6 +67,7 @@ function frame(t: number): Frame {
     const shown = t >= TEARS[i]
     f[`tear${i}`] = { transform: `translate(${shown ? x.toFixed(1) : 1460} 0)` }
     f[`lip${i}`] = { transform: `translate(${shown ? x.toFixed(1) : 1460} 0)` }
+    f[`curl${i}`] = { transform: `translate(${shown ? x.toFixed(1) : 1460} 0)`, opacity: Math.sin(seg(t, TEARS[i], TEARS[i] + TEAR + 0.2) * Math.PI) }
   })
 
   // Slow camera on each shot. The key visual drifts on one continuous
@@ -108,21 +109,32 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
 <g ${k.n(`lip${i}`)}>
   <path d="${tornShape(seed, 16, 16)}" fill="#1b1a12" opacity="0.32" filter="url(#${k.ref('shade')})"/>
   <path d="${tornShape(seed + 3, 22, 14)}" fill="${PAPER}"/>
+  <path d="${tornShape(seed + 3, 22, 14)}" fill="url(#${k.ref('fibre')})" class="mt-overlay" opacity="0.7"/>
 </g>
-<g clip-path="url(#${k.ref(`clip${i}`)})">${shot(i + 1)}</g>`
+<g clip-path="url(#${k.ref(`clip${i}`)})">${shot(i + 1)}<g ${k.n(`curl${i}`)}><polygon points="${-120},-60 ${60},-60 ${60 + 920 * 0.2},860 ${-120 + 920 * 0.2},860" fill="url(#${k.ref('curl')})"/></g></g>`
   }).join('\n')
   const leaves = LEAVES.map((leaf) => {
     const [w, h] = LEAF_SIZE[leaf]
-    return `<g ${k.n(`leaf-${leaf}`)}><image href="${k.src(`leaf-${leaf}`)}" width="${w}" height="${h}"/></g>`
+    return `<g ${k.n(`leaf-${leaf}`)}><image href="${k.src(`leaf-${leaf}`)}" x="5" y="8" width="${w}" height="${h}" opacity="0.35" filter="url(#${k.ref('leafshade')})"/><image href="${k.src(`leaf-${leaf}`)}" width="${w}" height="${h}"/></g>`
   }).join('\n')
   return `
 <defs>
+  <pattern id="${k.ref('fibre')}" patternUnits="userSpaceOnUse" width="180" height="180"><image href="${k.src('tex-paper')}" width="180" height="180"/></pattern>
+  <linearGradient id="${k.ref('curl')}" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
+    <stop offset="0.68" stop-color="#fff" stop-opacity="0.28"/>
+    <stop offset="0.75" stop-color="#000" stop-opacity="0.18"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="${k.ref('leafshade')}" x="-30%" y="-30%" width="160%" height="160%"><feColorMatrix type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.08  0 0 0 0 0.03  0 0 0 1 0"/><feGaussianBlur stdDeviation="4"/></filter>
   <filter id="${k.ref('shade')}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
 </defs>
 <rect width="1280" height="800" fill="#c7c38f"/>
 ${shot(0)}
 ${layers}
 ${leaves}
+${texture(k, 'tex-paper', { opacity: 0.22, tile: 260, blend: 'soft-light' })}
+${vignette(k, 0.32, '#140f05')}
 `
 }
 
@@ -133,6 +145,7 @@ export const kaleOfTheWildScene: MotionScene = {
   fastForward: 1.22,
   grain: 0.16,
   assets: {
+    ...TEXTURES,
     key: `${ASSET_ROOT}/kale/key.webp`,
     wasabi: `${ASSET_ROOT}/kale/wasabi.webp`,
     lemon: `${ASSET_ROOT}/kale/lemon.webp`,

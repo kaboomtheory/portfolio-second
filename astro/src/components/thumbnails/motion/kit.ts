@@ -165,3 +165,37 @@ export function seeded(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
+
+// ---------------------------------------------------------------- finish
+
+/** Seamless texture tiles (grey around mid), for overlay and soft-light passes. */
+export const TEXTURES = {
+  'tex-plaster': `${ASSET_ROOT}/tex/plaster.webp`,
+  'tex-paper': `${ASSET_ROOT}/tex/paper.webp`,
+  'tex-stock': `${ASSET_ROOT}/tex/stock.webp`,
+} as const
+export type TextureKey = keyof typeof TEXTURES
+
+/**
+ * A texture laid over an area with a blend (overlay by default). Opacity is
+ * how strongly it shows; `tile` is the repeat size in card pixels.
+ */
+export function texture(
+  k: MarkupKit,
+  key: TextureKey,
+  opts: { opacity: number, blend?: 'overlay' | 'soft-light' | 'multiply' | 'screen', tile?: number, x?: number, y?: number, w?: number, h?: number, clip?: string, n?: string },
+) {
+  const tile = opts.tile ?? 256
+  const id = k.ref(`${key}-${tile}`)
+  const { x = 0, y = 0, w = W, h = H } = opts
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${tile}" height="${tile}"><image href="${k.src(key)}" width="${tile}" height="${tile}"/></pattern>`
+    + `<rect ${opts.n ? k.n(opts.n) : ''} x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})" class="mt-${opts.blend ?? 'overlay'}" opacity="${opts.opacity}"${opts.clip ? ` clip-path="${opts.clip}"` : ''}/>`
+}
+
+/** A soft lens vignette: darkens the corners toward `color`. */
+export function vignette(k: MarkupKit, strength: number, color = '#000', cx = 0.5, cy = 0.5) {
+  const id = k.ref(`vig-${Math.round(strength * 100)}`)
+  return `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="0.78">`
+    + `<stop offset="0.45" stop-color="${color}" stop-opacity="0"/><stop offset="1" stop-color="${color}" stop-opacity="${strength}"/></radialGradient>`
+    + `<rect width="${W}" height="${H}" fill="url(#${id})"/>`
+}

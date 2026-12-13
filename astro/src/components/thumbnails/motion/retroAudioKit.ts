@@ -11,7 +11,7 @@
  * The photography lives in Sanity (it is not in the repo), so the images load
  * from the Sanity CDN at a card-sized width.
  */
-import { ease, lerp, seeded, seg, tf, wrap } from './kit.ts'
+import { TEXTURES, ease, lerp, seeded, seg, texture, tf, vignette, wrap } from './kit.ts'
 import type { Frame, MotionScene } from './kit.ts'
 
 const CYCLE = 10.6
@@ -83,11 +83,21 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   const tiles = []
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
-      tiles.push(`<g ${k.n(`t${row}-${col}`)}><rect x="${-CELL / 2 - 0.5}" y="${-CELL / 2 - 0.5}" width="${CELL + 1}" height="${CELL + 1}" fill="${TILE_COLORS[row * COLS + col]}"/></g>`)
+      tiles.push(`<g ${k.n(`t${row}-${col}`)}>`
+        + `<rect x="${-CELL / 2 + 6}" y="${-CELL / 2 + 10}" width="${CELL}" height="${CELL}" fill="#140a06" opacity="0.45" filter="url(#${k.ref('tileshadow')})"/>`
+        + `<rect x="${-CELL / 2 - 0.5}" y="${-CELL / 2 - 0.5}" width="${CELL + 1}" height="${CELL + 1}" fill="${TILE_COLORS[row * COLS + col]}"/>`
+        + `<rect x="${-CELL / 2 - 0.5}" y="${-CELL / 2 - 0.5}" width="${CELL + 1}" height="${CELL + 1}" fill="url(#${k.ref('tilepaper')})" class="mt-overlay" opacity="0.7"/>`
+        + `<rect x="${-CELL / 2 - 0.5}" y="${-CELL / 2 - 0.5}" width="${CELL + 1}" height="${CELL + 1}" fill="url(#${k.ref('tilelight')})"/>`
+        + '</g>')
     }
   }
   return `
 <defs>
+  <pattern id="${k.ref('tilepaper')}" patternUnits="userSpaceOnUse" width="160" height="160"><image href="${k.src('tex-stock')}" width="160" height="160"/></pattern>
+  <linearGradient id="${k.ref('tilelight')}" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/>
+  </linearGradient>
+  <filter id="${k.ref('tileshadow')}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
   <linearGradient id="${k.ref('glint')}" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="#fff6e0" stop-opacity="0"/>
     <stop offset="0.5" stop-color="#fff6e0" stop-opacity="0.32"/>
@@ -115,6 +125,8 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   </g>
 </g>
 ${tiles.join('')}
+${texture(k, 'tex-paper', { opacity: 0.16, tile: 260, blend: 'soft-light' })}
+${vignette(k, 0.38, '#140a04')}
 `
 }
 
@@ -126,6 +138,7 @@ export const retroAudioKitScene: MotionScene = {
   fastForward: 1.15,
   grain: 0.14,
   assets: {
+    ...TEXTURES,
     lunchbox: `${SANITY}/50ea6a0a5ed210f955530b15da068a8b328d37e4-3000x2417.webp?w=1600&q=78`,
     giftbox: `${SANITY}/601a134d8e2044559fee3398be1d2fa89e7e08bc-2500x2500.webp?w=1400&q=78`,
   },

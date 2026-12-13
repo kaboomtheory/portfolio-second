@@ -43,7 +43,7 @@ function assetsFor(name, scene) {
   return map
 }
 
-const STYLE = '<style>.mt-multiply{mix-blend-mode:multiply}.mt-screen{mix-blend-mode:screen}.mt-isolate{isolation:isolate}</style>'
+const STYLE = '<style>.mt-multiply{mix-blend-mode:multiply}.mt-screen{mix-blend-mode:screen}.mt-overlay{mix-blend-mode:overlay}.mt-soft-light{mix-blend-mode:soft-light}.mt-isolate{isolation:isolate}</style>'
 
 function svgAt(scene, assets, clock, w, h) {
   const body = kit.buildMarkup({ ...scene, rest: clock }, { id: 'p', assets })
