@@ -8,7 +8,7 @@ photography, with a gesture that belongs to the product.
 | --- | --- |
 | `victor-retro-audio-kit` | Lunchbox, then unboxing: glint on the tin and the speaker ring breathing, then the box's patchwork tiles wave over the frame to the open gift box |
 | `Emerson` | The listing, end to end: every A+ module on one angled page, scrolling across Emerson's navy key art |
-| `Victor` | Crate digging: the record player's A+ modules as sleeves in a crate, flipping forward from the logo sleeve |
+| `Victor` | Crate digging: the record player's A+ modules as sleeves with a vinyl record sliding inside, flipping forward from the logo sleeve |
 | `cubby` | The hero you deserve: Cubby's eyes blink in the dark and look up at the Cubby signal in the window |
 | `puchicafe` | Dawn to dusk: light, medium and dark roast as morning sun, midday sun and moon, one day per loop |
 | `kale-of-the-wild` | Torn paper trail: ragged paper tears from the key visual to each flavour's flat lay, leaves riding the tear |
@@ -17,9 +17,8 @@ photography, with a gesture that belongs to the product.
 
 The scenes live in `astro/src/components/thumbnails/motion/`. `kit.ts` holds the
 shared pieces, each scene is a pure function of a looping clock, and
-`MotionThumb.vue` plays one on a card: it plays while the card is on screen,
-speeds up on hover or keyboard focus, and holds the resting frame with reduced
-motion. Only SVG attributes move, so the cards keep working under the site's
+`MotionThumb.vue` plays one on a card: it runs on hover or keyboard focus. Touch screens play one loop per visit.
+Reduced motion keeps the selected still. Only SVG attributes move, so the cards keep working under the site's
 hash-based CSP.
 
 ## Assets

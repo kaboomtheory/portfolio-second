@@ -7,9 +7,8 @@ import type { MotionScene } from '~/components/thumbnails/motion/kit'
  * Card thumbnail that plays one of the motion studies in this folder.
  *
  * The server renders the resting frame, so the grid shows a finished image
- * before any script runs. On the client the study plays only while the card
- * is on screen and the tab is visible; hovering or focusing the card's link
- * speeds it up. With reduced motion it stays on the resting frame.
+ * before any script runs. Hover or focus plays the selected card. Touch screens
+ * get one pass per visit. Reduced motion always keeps the resting image.
  */
 const props = defineProps<{
   scene: MotionScene
@@ -33,8 +32,10 @@ onMounted(() => {
   const cache = { last: new Map<string, string>() } as Parameters<typeof applyFrame>[2]
   const host: HTMLElement | null = svg.closest('a') ?? svg.parentElement
   let clock = scene.rest
-  let speed = 1
-  let hurry = false
+  const touch = window.matchMedia('(hover: none)')
+  let hovering = false
+  let focused = false
+  let elapsed = 0
   let onScreen = false
   let raf = 0
   let lastTime = 0
@@ -44,14 +45,29 @@ onMounted(() => {
   function frame(now: number) {
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 0
     lastTime = now
-    speed += ((hurry ? scene.fastForward : 1) - speed) * Math.min(1, dt * 4)
-    clock = wrap(clock + dt * speed, scene.cycle)
+    const active = hovering || focused
+    elapsed += dt * (active ? scene.fastForward : 1)
+    if (!active && elapsed >= scene.cycle) {
+      raf = 0
+      clock = scene.rest
+      paint()
+      return
+    }
+    clock = wrap(scene.rest + elapsed, scene.cycle)
     paint()
     raf = requestAnimationFrame(frame)
   }
 
   function sync() {
-    const run = onScreen && !motion.matches && document.visibilityState === 'visible'
+    const play = hovering || focused || touch.matches
+    const reset = !onScreen || motion.matches || !play
+    if (reset && elapsed > 0) {
+      elapsed = 0
+      clock = scene.rest
+      paint()
+    }
+    const run = !reset && document.visibilityState === 'visible'
+      && (hovering || focused || elapsed < scene.cycle)
     if (run && !raf) {
       lastTime = 0
       raf = requestAnimationFrame(frame)
@@ -61,17 +77,9 @@ onMounted(() => {
     }
   }
 
-  function onMotionChange() {
-    if (motion.matches) {
-      clock = scene.rest
-      paint()
-    }
-    sync()
-  }
-
   const observer = new IntersectionObserver(
     ([entry]) => {
-      onScreen = entry.isIntersecting
+      onScreen = entry.isIntersecting && entry.intersectionRatio >= 0.25
       sync()
     },
     { threshold: 0.25 },
@@ -79,23 +87,29 @@ onMounted(() => {
   observer.observe(svg)
 
   const pointerOn = (event: PointerEvent) => {
-    if (event.pointerType !== 'touch') hurry = true
+    if (event.pointerType === 'touch') return
+    hovering = true
+    sync()
   }
   const pointerOff = () => {
-    hurry = host?.matches(':focus-within') ?? false
+    hovering = false
+    sync()
   }
   const focusOn = () => {
-    hurry = true
+    focused = host?.matches(':focus-visible') ?? false
+    sync()
   }
   const focusOff = () => {
-    hurry = host?.matches(':hover') ?? false
+    focused = false
+    sync()
   }
 
   host?.addEventListener('pointerenter', pointerOn)
   host?.addEventListener('pointerleave', pointerOff)
   host?.addEventListener('focusin', focusOn)
   host?.addEventListener('focusout', focusOff)
-  motion.addEventListener('change', onMotionChange)
+  touch.addEventListener('change', sync)
+  motion.addEventListener('change', sync)
   document.addEventListener('visibilitychange', sync)
 
   teardown = () => {
@@ -105,7 +119,8 @@ onMounted(() => {
     host?.removeEventListener('pointerleave', pointerOff)
     host?.removeEventListener('focusin', focusOn)
     host?.removeEventListener('focusout', focusOff)
-    motion.removeEventListener('change', onMotionChange)
+    touch.removeEventListener('change', sync)
+    motion.removeEventListener('change', sync)
     document.removeEventListener('visibilitychange', sync)
   }
 })
@@ -121,7 +136,7 @@ onBeforeUnmount(() => {
       ref="svgRef"
       class="motion-thumb__scene"
       :viewBox="`0 0 ${W} ${H}`"
-      preserveAspectRatio="xMidYMid slice"
+      :preserveAspectRatio="props.scene.alignLeft ? 'xMinYMid slice' : 'xMidYMid slice'"
       role="img"
       :aria-label="props.label"
       focusable="false"

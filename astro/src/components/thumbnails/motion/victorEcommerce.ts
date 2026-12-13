@@ -30,8 +30,8 @@ const TILES_RIGHT = [
 const TILE = 132
 const SLEEVES = ['logo', 'battery', 'records', 'bt-out', 'stereo', 'since'] as const
 const N = SLEEVES.length
-const SIZE = 440
-const BASE = 730
+const SIZE = 586
+const BASE = 724
 const HOLD = 1.25
 const STEP = 2.1
 const CYCLE = STEP * N
@@ -55,17 +55,17 @@ function frame(t: number): Frame {
       const sx = 1 + Math.sin(a) * 0.1
       const drop = flip * 120
       f.s0 = {
-        transform: `translate(640 ${BASE + drop}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-SIZE / 2} ${-SIZE})`,
+        transform: `translate(485 ${BASE + drop}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-SIZE / 2} ${-SIZE})`,
         opacity: 1 - seg(flip, 0.75, 1),
       }
       f.shade0 = { opacity: flip * 0.55 }
       continue
     }
     const pos = r - advance
-    const lift = pos * 36
+    const lift = pos * 44
     const scale = 1 - pos * 0.05
     f[`s${r}`] = {
-      transform: `translate(640 ${BASE - lift}) scale(${scale.toFixed(4)}) translate(${-SIZE / 2} ${-SIZE})`,
+      transform: `translate(485 ${BASE - lift}) scale(${scale.toFixed(4)}) translate(${-SIZE / 2} ${-SIZE})`,
       opacity: r >= N - 1 ? advance * 0.9 : 1,
     }
     f[`shade${r}`] = { opacity: Math.min(0.7, pos * 0.17) }
@@ -74,17 +74,23 @@ function frame(t: number): Frame {
   const drift = Math.sin((t / CYCLE) * Math.PI * 2) * 6
   f.tilesL = { transform: `translate(${-drift} 0)` }
   f.tilesR = { transform: `translate(${drift} 0)` }
+  // The record slips back into the sleeve during each change.
+  const tuck = ease.inOut(seg(u, HOLD - 0.43, HOLD + 0.24)) - ease.out(seg(u, HOLD + 0.29, STEP))
+  f.record = { transform: `translate(${875 - tuck * 390} 422)` }
+  f.label = { transform: `rotate(${360 * t / CYCLE})` }
   f.floor = { opacity: lerp(0.5, 0.62, flip) }
   return f
 }
 
 function markup(k: Parameters<MotionScene['markup']>[0]) {
   const tiles = (grid: string[][], x0: number) => grid.map((row, y) => row.map((c, x) =>
-    `<rect x="${x0 + x * TILE}" y="${-60 + y * TILE}" width="${TILE + 1}" height="${TILE + 1}" fill="${c}"/>`).join('')).join('')
+    `<rect x="${x0 + x * TILE}" y="${70 + y * TILE}" width="${TILE + 1}" height="${TILE + 1}" fill="${c}"/>`).join('')).join('')
   const sleeveArt = (s: string) => s === 'logo'
     ? `<rect width="${SIZE}" height="${SIZE}" fill="${BROWN}"/>
        <image href="${k.src('logo')}" x="${SIZE * 0.17}" y="${SIZE * 0.24}" width="${SIZE * 0.66}" height="${SIZE * 0.45}"/>`
     : `<image href="${k.src(s)}" width="${SIZE}" height="${SIZE}"/>`
+  const grooves = Array.from({ length: 32 }, (_, i) =>
+    `<circle r="${109 + i * 5.3}" fill="none" stroke="#fff" stroke-opacity="${i % 8 ? 0.09 : 0.24}" stroke-width="1.4"/>`).join('')
   const slot = (r: number) => `
 <g ${k.n(`s${r}`)}>
   <rect x="-3" y="-3" width="${SIZE + 6}" height="${SIZE + 6}" fill="#000" opacity="0.35" filter="url(#${k.ref('edge')})"/>
@@ -95,6 +101,11 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   const slots = Array.from({ length: N }, (_, r) => slot(N - 1 - r)).join('')
   return `
 <defs>
+  <linearGradient id="${k.ref('vinyl')}" x1="0" y1="0" x2="0.88" y2="1">
+    <stop stop-color="#08080a"/><stop offset=".36" stop-color="#181519"/>
+    <stop offset=".5" stop-color="#464041"/><stop offset=".64" stop-color="#121116"/>
+    <stop offset="1" stop-color="#08080a"/>
+  </linearGradient>
   <linearGradient id="${k.ref('sheen')}" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#fff" stop-opacity="0.14"/>
     <stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
@@ -113,20 +124,30 @@ function markup(k: Parameters<MotionScene['markup']>[0]) {
   <filter id="${k.ref('floorblur')}" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="16"/></filter>
 </defs>
 <rect width="1280" height="800" fill="${BROWN}"/>
-<g ${k.n('tilesL')} opacity="0.92">${tiles(TILES_LEFT, -40)}</g>
-<g ${k.n('tilesR')} opacity="0.92">${tiles(TILES_RIGHT, 1280 - 3 * TILE + 40)}</g>
+<g ${k.n('tilesL')} opacity="0.72">${tiles(TILES_LEFT, -40)}</g>
+<g ${k.n('tilesR')} opacity="0.72">${tiles(TILES_RIGHT, 1280 - 3 * TILE + 40)}</g>
 <rect x="${1280 / 2 - 330}" width="660" height="800" fill="${BROWN}"/>
 <rect x="${1280 / 2 - 330}" width="660" height="800" fill="url(#${k.ref('pool')})"/>
 <rect width="1280" height="800" fill="url(#${k.ref('vign')})"/>
-<ellipse ${k.n('floor')} cx="640" cy="${BASE + 10}" rx="260" ry="22" fill="#000" filter="url(#${k.ref('floorblur')})"/>
+<ellipse ${k.n('floor')} cx="600" cy="${BASE + 10}" rx="495" ry="22" fill="#000" filter="url(#${k.ref('floorblur')})"/>
+<g ${k.n('record')}>
+  <circle r="285" fill="${k.url('vinyl')}" stroke="#0a090b" stroke-width="6"/>
+  ${grooves}
+  <g ${k.n('label')}>
+    <circle r="101" fill="#f05c51"/>
+    <circle r="90" fill="none" stroke="#ffdfa9" stroke-width="3"/>
+    <path d="M-60 0 A60 60 0 0 1 60 0" fill="none" stroke="#ffdfa9" stroke-width="22"/>
+    <circle r="10" fill="#1a1012"/>
+  </g>
+</g>
 ${slots}
 `
 }
 
 export const victorEcommerceScene: MotionScene = {
   cycle: CYCLE,
-  rest: 0.5,
-  fastForward: 2.4,
+  rest: 0.76,
+  fastForward: 1.28,
   grain: 0.16,
   assets: {
     logo: `${ASSET_ROOT}/victor/logo.webp`,

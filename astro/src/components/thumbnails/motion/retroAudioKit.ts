@@ -14,12 +14,12 @@
 import { ease, lerp, seeded, seg, tf, wrap } from './kit.ts'
 import type { Frame, MotionScene } from './kit.ts'
 
-const CYCLE = 10
+const CYCLE = 10.6
 /** Tile colours sampled from the gift box lid. */
 const PATCHWORK = ['#e3675f', '#5b4441', '#e9dd99', '#ecf5f3', '#d9ca8d', '#d98d7a', '#edd2b2', '#b37668', '#7bccbd', '#3a2326']
-const COLS = 16
-const ROWS = 10
-const CELL = 80
+const COLS = 8
+const ROWS = 5
+const CELL = 160
 /** Tile waves: when each starts covering, and when it starts clearing. */
 const WAVES = [
   { cover: 4.2, clear: 5.15 },
@@ -70,7 +70,7 @@ function frame(t: number): Frame {
   const g = seg(t, 1.6, 2.9)
   f.glint = { transform: tf(lerp(TIN.x - 260, TIN.x + TIN.w + 60, ease.inOut(g)), 0, 1, 0), opacity: Math.sin(g * Math.PI) }
   // The speaker's light ring breathes.
-  f.ring = { opacity: 0.35 + 0.25 * Math.sin(t * 2.6) }
+  f.ring = { opacity: 0.35 + 0.25 * Math.sin(t / CYCLE * Math.PI * 8) }
 
   // Gift box: pull back from the tiled lid.
   const giftT = seg(t, WAVES[0].clear, WAVES[1].clear + 0.4)
@@ -122,8 +122,8 @@ const SANITY = 'https://cdn.sanity.io/images/ns0czoug/production'
 
 export const retroAudioKitScene: MotionScene = {
   cycle: CYCLE,
-  rest: 1.0,
-  fastForward: 2.2,
+  rest: 1.65,
+  fastForward: 1.15,
   grain: 0.14,
   assets: {
     lunchbox: `${SANITY}/50ea6a0a5ed210f955530b15da068a8b328d37e4-3000x2417.webp?w=1600&q=78`,
