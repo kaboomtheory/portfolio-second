@@ -15,6 +15,12 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1280}
         height={800}
+        defaultProps={{
+          name: 'Victor Cassette Speaker',
+          client: 'NAXA Electronics',
+          role: 'Visual Designer',
+          tags: ['Product Design', 'Packaging', 'Email', 'Digital Marketing', 'Branding'],
+        }}
       />
     </>
   )

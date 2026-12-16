@@ -15,7 +15,7 @@ npm run render:victor   # out/victor-cassette.{mp4,webm} + poster.jpg (needs ffm
 
 | id | source | notes |
 | --- | --- | --- |
-| `VictorCassette` | `src/victor/` | 6 s at 30 fps, 120 bpm. Assets from `design/victor-cassette`. |
+| `VictorCassette` | `src/victor/` | 6 s at 30 fps. Quiet labeled product shot; labels are props from the Sanity project. |
 
 `src/victor/motion.ts` holds the timing: the play envelope, the key press
 spring, the beat, and the tape run. Every periodic term repeats a whole number
